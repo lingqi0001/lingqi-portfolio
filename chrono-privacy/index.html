@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy for Chrono (晨序清单) — local-first reminders, calendar, countdowns, and focus timer by Lingqi Mo.">
+  <title>Privacy Policy — Chrono | Lingqi Mo</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Theme Init Script (Must be in head to avoid flash of theme style) -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('theme');
+      if (savedTheme) {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      }
+    })();
+  </script>
+
+  <!-- Shared Portfolio Styles -->
+  <link rel="stylesheet" href="../css/styles.css?v=30">
+
+  <style>
+    /* Page-specific refinements on top of styles.css */
+    .policy-hero {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-border-radius);
+      padding: 36px 38px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      margin-bottom: 24px;
+    }
+
+    .policy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      background: rgba(186, 166, 149, 0.22);
+      border: 1px solid rgba(186, 166, 149, 0.38);
+      margin-bottom: 16px;
+    }
+
+    [data-theme="dark"] .policy-badge {
+      background: rgba(222, 203, 183, 0.1);
+      border-color: rgba(222, 203, 183, 0.2);
+    }
+
+    .policy-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+      line-height: 1.15;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .policy-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 760px;
+      line-height: 1.7;
+    }
+
+    .policy-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .policy-meta-row strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .glance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .glance-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .glance-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .glance-value {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .glance-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .policy-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-border-radius);
+      padding: 36px 38px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .policy-section + .policy-section {
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .policy-section h2 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(163, 127, 101, 0.18);
+      color: var(--text-primary);
+      border: 1px solid rgba(163, 127, 101, 0.28);
+    }
+
+    [data-theme="dark"] .section-num {
+      background: rgba(212, 163, 115, 0.16);
+      border-color: rgba(212, 163, 115, 0.3);
+    }
+
+    .policy-section p {
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .policy-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .policy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .policy-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
+    .policy-list li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 11px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #a37f65;
+    }
+
+    [data-theme="dark"] .policy-list li::before {
+      background: #d4a373;
+    }
+
+    .perm-table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .perm-table th {
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(125, 125, 125, 0.05);
+    }
+
+    .perm-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      vertical-align: top;
+      line-height: 1.6;
+    }
+
+    .perm-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .policy-callout {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(186, 166, 149, 0.14);
+      border: 1px solid rgba(186, 166, 149, 0.3);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .policy-callout {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(222, 203, 183, 0.16);
+    }
+
+    .policy-link {
+      color: #8c5e3c;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    [data-theme="dark"] .policy-link {
+      color: #e0b386;
+    }
+
+    .policy-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .back-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-decoration: none;
+      background: rgba(186, 166, 149, 0.14);
+      border: 1px solid var(--glass-border);
+      transition: background 0.2s ease;
+    }
+
+    .back-nav-btn:hover {
+      background: rgba(186, 166, 149, 0.26);
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--card-dark);
+      color: var(--action-btn-text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Language visibility */
+    .lang-zh { display: none; }
+    html[data-lang="zh"] .lang-en { display: none; }
+    html[data-lang="zh"] .lang-zh { display: block; }
+    html[data-lang="zh"] span.lang-zh,
+    html[data-lang="zh"] strong.lang-zh { display: inline; }
+    span.lang-en, strong.lang-en { display: inline; }
+    html[data-lang="zh"] span.lang-en,
+    html[data-lang="zh"] strong.lang-en { display: none; }
+
+    @media (max-width: 768px) {
+      .policy-hero, .policy-card {
+        padding: 24px 20px;
+        border-radius: 24px;
+      }
+      .email-pill { display: none; }
+      .back-nav-label-long { display: none; }
+    }
+  </style>
+
+  <script>
+    (function() {
+      const params = new URLSearchParams(window.location.search);
+      const paramLang = params.get('lang');
+      const savedLang = localStorage.getItem('chrono_privacy_lang');
+      const browserIsZh = (navigator.language || '').toLowerCase().startsWith('zh');
+      const lang = (paramLang === 'zh' || paramLang === 'en')
+        ? paramLang
+        : (savedLang === 'zh' || savedLang === 'en')
+          ? savedLang
+          : (browserIsZh ? 'zh' : 'en');
+      document.documentElement.setAttribute('data-lang', lang);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- Smooth Organic Sand Dunes Background -->
+  <div class="dune-bg">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dune-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f2e7dc" />
+          <stop offset="50%" stop-color="#e7d6c7" />
+          <stop offset="100%" stop-color="#dcbfa8" />
+        </linearGradient>
+        <linearGradient id="dune-grad-2" x1="10%" y1="100%" x2="90%" y2="0%">
+          <stop offset="0%" stop-color="#dcbfa8" />
+          <stop offset="50%" stop-color="#ebdccf" />
+          <stop offset="100%" stop-color="#f5ece3" />
+        </linearGradient>
+        <linearGradient id="dune-grad-3" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ecdcd0" />
+          <stop offset="50%" stop-color="#ceb29c" />
+          <stop offset="100%" stop-color="#bfa28c" />
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#dune-grad-1)" />
+      <path d="M0 250 C 400 150, 800 450, 1440 300 L 1440 900 L 0 900 Z" fill="url(#dune-grad-2)" opacity="0.65" />
+      <path d="M0 480 C 350 600, 950 350, 1440 550 L 1440 900 L 0 900 Z" fill="url(#dune-grad-3)" opacity="0.4" />
+      <path d="M0 720 C 500 600, 900 850, 1440 700 L 1440 900 L 0 900 Z" fill="url(#dune-grad-2)" opacity="0.3" />
+    </svg>
+  </div>
+
+  <!-- Floating Pill Header -->
+  <header class="container">
+    <div class="header-wrapper">
+      <div class="header-left">
+        <a href="../index.html" class="back-nav-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span class="lang-en">lmo2027.xyz<span class="back-nav-label-long"> · Portfolio</span></span>
+          <span class="lang-zh">lmo2027.xyz<span class="back-nav-label-long"> · 主页</span></span>
+        </a>
+      </div>
+
+      <div class="header-actions" style="margin-left: auto;">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <span class="lang-btn" id="btn-lang-en" onclick="setLang('en')">EN</span>
+          <span class="lang-btn" id="btn-lang-zh" onclick="setLang('zh')">中</span>
+        </div>
+        <button id="theme-toggle" class="action-btn-circle" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <div class="email-pill">
+          <span class="email-text">moss932888@gmail.com</span>
+          <button class="action-btn-circle" title="Copy Support Email" aria-label="Copy Support Email" onclick="copySupportEmail()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content" style="padding-top: 108px; max-width: 960px;">
+
+    <!-- Hero Card -->
+    <section class="policy-hero">
+      <div class="policy-badge">
+        <span class="lang-en">Chrono · Privacy Policy</span>
+        <span class="lang-zh">Chrono 晨序清单 · 隐私政策</span>
+      </div>
+
+      <h1 class="policy-title">
+        <span class="lang-en">Privacy Policy for Chrono</span>
+        <span class="lang-zh">Chrono（晨序清单）隐私政策</span>
+      </h1>
+
+      <p class="policy-subtitle lang-en">
+        Chrono is built as a local-first productivity app for reminders, calendars, countdowns, focus timers, and course schedules. Your tasks and personal records belong on your device unless you explicitly choose to enable Cloud Sync, share a list or template, or pair devices over your local Wi-Fi network.
+      </p>
+      <p class="policy-subtitle lang-zh">
+        Chrono（晨序清单）是一款以“本地优先”为核心理念设计的效率应用，涵盖提醒事项、日历日程、倒数日、专注计时器与课程表。除非你主动开启云同步、共享列表或模板，或在同一 Wi-Fi 下进行局域网设备配对同步，否则你的任务与个人记录始终保存在你自己的设备本地。
+      </p>
+
+      <div class="policy-meta-row">
+        <div>
+          <span class="lang-en"><strong>Effective Date:</strong> December 3, 2026</span>
+          <span class="lang-zh"><strong>生效日期：</strong>2026 年 12 月 3 日</span>
+        </div>
+        <div>
+          <span class="lang-en"><strong>Developer:</strong> Lingqi Mo</span>
+          <span class="lang-zh"><strong>开发者：</strong>Lingqi Mo（莫令琪）</span>
+        </div>
+        <div>
+          <span class="lang-en"><strong>Contact:</strong> <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></span>
+          <span class="lang-zh"><strong>联系邮箱：</strong><a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- At a Glance Grid -->
+    <section class="glance-grid" aria-label="Privacy Summary">
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Storage Model</span><span class="lang-zh">存储模式</span></span>
+        <span class="glance-value"><span class="lang-en">Local-First</span><span class="lang-zh">本地优先</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">Works fully offline without an account. Reminders, events, countdowns, and images stay on your device.</span>
+          <span class="lang-zh">无需注册登录即可完整离线使用，提醒、日程、倒数日及图片附件默认仅保存在本机。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Tracking &amp; Ads</span><span class="lang-zh">广告与追踪</span></span>
+        <span class="glance-value"><span class="lang-en">None</span><span class="lang-zh">零追踪 / 无广告</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">No third-party ad networks, no behavioral analytics SDKs, and no selling or renting of user data.</span>
+          <span class="lang-zh">不接入任何第三方广告网络或行为追踪 SDK，绝不出售或出租任何用户数据。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Sync Choices</span><span class="lang-zh">同步方式</span></span>
+        <span class="glance-value"><span class="lang-en">Optional Cloud or LAN</span><span class="lang-zh">可选云同步或局域网</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">Sync via HTTPS to the default or your self-hosted PocketBase server, or directly peer-to-peer over Wi-Fi.</span>
+          <span class="lang-zh">支持自选或默认 HTTPS 云端同步，或通过同一 Wi-Fi 加密直连同步，不经过云端。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Your Control</span><span class="lang-zh">数据控制权</span></span>
+        <span class="glance-value"><span class="lang-en">Export &amp; Delete Anytime</span><span class="lang-zh">随时导出与删除</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">Export portable JSON backups, revoke permissions in system settings, or request cloud account deletion anytime.</span>
+          <span class="lang-zh">支持随时导出 JSON 备份、在系统设置撤回权限，或联系我们删除云端账号及数据。</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Policy Body -->
+    <article class="policy-card">
+
+      <!-- Section 1 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">1</span>
+          <span class="lang-en">Scope &amp; Overview</span>
+          <span class="lang-zh">适用范围与概述</span>
+        </h2>
+        <div class="lang-en">
+          <p>This Privacy Policy applies to the <strong>Chrono</strong> application across iOS, Android, and Web platforms (including bundle/package identifiers <code>com.todo.app.ios</code> and <code>com.todo.app</code>), as well as optional cloud synchronization services hosted at <code>todo.lmo2027.xyz</code>, developed and maintained by <strong>Lingqi Mo</strong>.</p>
+          <p>By using Chrono, you understand how your information is stored locally and how optional sync, collaboration, and system permission features handle data solely to deliver the functionality you request.</p>
+        </div>
+        <div class="lang-zh">
+          <p>本隐私政策适用于由 <strong>Lingqi Mo（莫令琪）</strong> 开发并维护的 <strong>Chrono（晨序清单）</strong> 跨平台应用（涵盖 iOS 端 <code>com.todo.app.ios</code>、Android 端 <code>com.todo.app</code> 及 Web 端），以及部署于 <code>todo.lmo2027.xyz</code> 的可选云同步服务。</p>
+          <p>使用 Chrono 即表示你了解应用如何在设备本地存储数据，以及在你主动启用云同步、协作共享或特定系统权限时，应用如何仅为实现对应功能而处理相关数据。</p>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">2</span>
+          <span class="lang-en">Information Stored Locally on Your Device</span>
+          <span class="lang-zh">设备本地存储的信息</span>
+        </h2>
+        <div class="lang-en">
+          <p>When you use Chrono offline without signing in, all content you create is stored exclusively in your device's local application storage:</p>
+          <ul class="policy-list">
+            <li><strong>Tasks &amp; Organization:</strong> Reminders, titles, notes, URLs, subtasks, tags, priority levels, smart lists, list groups, and templates.</li>
+            <li><strong>Schedules &amp; Time Tools:</strong> Calendar events, custom calendars, countdown items, course schedules, focus/interval timer sessions, and Eisenhower quadrant layouts.</li>
+            <li><strong>Attachments &amp; Preferences:</strong> Images attached to reminders, countdown covers, or interval steps, as well as app appearance, language, startup page, and widget preferences.</li>
+          </ul>
+          <p>Local images remain strictly on your device and are not included in manual JSON exports, cloud templates, or basic JSON backups.</p>
+        </div>
+        <div class="lang-zh">
+          <p>当你未登录账号、离线使用 Chrono 时，你创建的所有内容均仅存储在你设备的应用本地存储空间中：</p>
+          <ul class="policy-list">
+            <li><strong>任务与整理数据：</strong>提醒事项、标题、备注、链接、子任务、标签、优先级、智能列表、列表分组及模板。</li>
+            <li><strong>日程与时间管理工具：</strong>日历日程、自定义日历、倒数日项目、课程表、专注/间歇计时器记录以及四象限视图配置。</li>
+            <li><strong>附件与偏好设置：</strong>附加到提醒事项、倒数日封面或计时器步骤的图片，以及外观主题、语言、启动页和桌面小组件偏好设置。</li>
+          </ul>
+          <p>本机图片附件始终保留在你的设备上，不会包含在手动 JSON 导出备份或共享模板中。</p>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">3</span>
+          <span class="lang-en">Optional Cloud Sync &amp; Collaboration</span>
+          <span class="lang-zh">可选的云同步与协作共享</span>
+        </h2>
+        <div class="lang-en">
+          <p>Creating an account and enabling Cloud Sync is completely optional. If you choose to register or sign in (to the default server <code>https://todo.lmo2027.xyz</code> or a self-hosted PocketBase server URL you specify):</p>
+          <ul class="policy-list">
+            <li><strong>Account Information:</strong> Your email address and password (hashed by PocketBase on the server; an authentication token is stored locally on your device to maintain your session).</li>
+            <li><strong>Cloud Sync Snapshot:</strong> When Cloud Sync is enabled, Chrono uploads and downloads an encrypted-in-transit (HTTPS) JSON snapshot (<code>todo_snapshots</code>) containing your reminders, lists, templates, calendar events, countdowns, timer records, and syncable settings so your devices stay in sync.</li>
+            <li><strong>Shared Lists:</strong> If you share a list with others, the shared list contents, your account email, and the emails of participants you invite or approve (along with join/link status) are stored on the server to enable collaboration. Anyone with an open share link can view or collaborate if you select "Anyone with the Link"; otherwise only invited participants have access. You can remove participants, deactivate unused links, or stop sharing at any time.</li>
+            <li><strong>Shared Templates:</strong> If you publish a template link, the template snapshot and your chosen inclusion options (whether to include dates/times, tags, or locations) are stored under a share token. Images are never included. If you opt to include locations, Chrono prompts you before sharing because saved addresses become visible to recipients.</li>
+          </ul>
+          <div class="policy-callout">
+            <strong>Self-Hosted Servers:</strong> If you point Chrono to your own PocketBase server URL instead of <code>todo.lmo2027.xyz</code>, your cloud sync data goes exclusively to the server you control, governed by your own server administration.
+          </div>
+        </div>
+        <div class="lang-zh">
+          <p>注册账号与开启云同步完全自愿。仅当你主动选择创建账号或登录（使用默认服务器 <code>https://todo.lmo2027.xyz</code> 或你自行填写的自托管 PocketBase 服务器地址）时，才会涉及以下数据处理：</p>
+          <ul class="policy-list">
+            <li><strong>账号信息：</strong>你的邮箱地址与密码（密码由服务端 PocketBase 安全哈希处理；设备本地仅保存登录令牌用于维持登录状态）。</li>
+            <li><strong>云端同步快照：</strong>开启云同步后，应用会通过 HTTPS 加密通道上传与下载你的数据快照（<code>todo_snapshots</code>），包含提醒事项、列表、模板、日历日程、倒数日、计时器数据及可同步设置，以实现多端一致。</li>
+            <li><strong>共享列表协作：</strong>当你主动共享某个列表时，该列表内容、创建者邮箱以及你邀请或批准的参与者邮箱（及共享链接使用状态）会保存在服务器以供协作。若你选择“拥有链接的任何人”，持有链接者即可访问；否则仅受邀参与者可访问。你可随时移除成员、清除未使用链接或停止共享。</li>
+            <li><strong>共享模板：</strong>当你生成模板分享链接时，模板数据及你选择的包含项（日期时间、标签、位置）会与分享口令关联保存（始终不包含图片）。若你选择包含位置信息，应用会在分享前明确弹窗提示，因为完整地址将对接收者可见。</li>
+          </ul>
+          <div class="policy-callout">
+            <strong>自托管服务器说明：</strong>如果你将服务器地址配置为你自己搭建的 PocketBase 实例而非 <code>todo.lmo2027.xyz</code>，所有云端数据将仅传输至你自行控制的服务器。
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">4</span>
+          <span class="lang-en">Local Network (LAN) Sync &amp; Manual Backups</span>
+          <span class="lang-zh">局域网直连同步与手动备份</span>
+        </h2>
+        <div class="lang-en">
+          <ul class="policy-list">
+            <li><strong>Local Network Sync:</strong> When you open the Local Network Sync screen on two devices connected to the same Wi-Fi network, Chrono discovers nearby instances via Bonjour/mDNS (<code>_chronosync._tcp</code>) and verifies a pairing code on both screens. Synced data travels directly between your devices over an encrypted local connection without passing through any cloud server. You can clear paired devices at any time.</li>
+            <li><strong>Manual File Backup &amp; Restore:</strong> You can manually export or import <code>todo-backup</code> JSON files at any time. Exported files remain entirely on your device or wherever you choose to save them; please store them securely as they may contain personal reminders and schedules.</li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <ul class="policy-list">
+            <li><strong>局域网直连同步：</strong>当两台设备连接同一 Wi-Fi 并同时打开“局域网同步”页面时，Chrono 会通过 Bonjour/mDNS（<code>_chronosync._tcp</code>）发现附近设备，并在双方屏幕确认配对码后建立加密连接。数据在设备间直接传输，完全不经过云端服务器。你可以随时清除已配对设备。</li>
+            <li><strong>手动备份与恢复：</strong>你可以随时手动导出或导入 <code>todo-backup</code> 格式的 JSON 备份文件。导出文件完全由你自行保存与管理；由于其中包含个人待办与日程内容，请妥善保管。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">5</span>
+          <span class="lang-en">Calendar Subscriptions (.ics) &amp; External Requests</span>
+          <span class="lang-zh">订阅日历（.ics）与外部网络请求</span>
+        </h2>
+        <div class="lang-en">
+          <p>Chrono does not connect to external servers in the background unless you configure a feature that requires it:</p>
+          <ul class="policy-list">
+            <li><strong>iCalendar (.ics) Feeds &amp; Public Holidays:</strong> If you add an <code>https://</code> or <code>webcal://</code> subscription URL or enable public holiday feeds, the app fetches the calendar feed from the URL you selected. In browser/Web environments subject to CORS restrictions, authenticated users may route HTTPS subscription fetches through the sync server's <code>/api/todo/ics</code> proxy, which rejects private/local network addresses and streams the calendar file without permanently storing the feed content on the server.</li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <p>除非你主动配置需要联网的功能，否则 Chrono 不会在后台向外部服务器发起请求：</p>
+          <ul class="policy-list">
+            <li><strong>iCalendar（.ics）订阅与公共节假日：</strong>当你手动添加 <code>https://</code> 或 <code>webcal://</code> 日历订阅地址，或开启公共节假日日历时，应用会从对应地址拉取日程数据。在受浏览器同源策略（CORS）限制的 Web 环境下，已登录用户可通过同步服务器的 <code>/api/todo/ics</code> 代理接口代为拉取公网 HTTPS 订阅（该接口会屏蔽内网地址并直接转发日历流，不在服务器永久留存订阅内容）。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 6 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">6</span>
+          <span class="lang-en">Device Permissions We Request</span>
+          <span class="lang-zh">设备权限使用说明</span>
+        </h2>
+        <div class="lang-en">
+          <p>Chrono requests system permissions only when you use the corresponding feature, and you can continue using core features even if optional permissions are declined:</p>
+        </div>
+        <div class="lang-zh">
+          <p>Chrono 仅在你使用相应功能时按需申请系统权限。即使拒绝可选权限，你仍可正常使用核心待办与日历功能：</p>
+        </div>
+
+        <div class="perm-table-wrap">
+          <table class="perm-table">
+            <thead>
+              <tr>
+                <th><span class="lang-en">Permission</span><span class="lang-zh">权限名称</span></th>
+                <th><span class="lang-en">Purpose &amp; Data Handling</span><span class="lang-zh">使用目的与处理方式</span></th>
+                <th><span class="lang-en">Optional?</span><span class="lang-zh">是否可选</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Notifications &amp; Alarms</span><span class="lang-zh">通知与闹钟权限</span></strong><br>
+                  <small style="color: var(--text-secondary);">POST_NOTIFICATIONS, SCHEDULE_EXACT_ALARM, USE_FULL_SCREEN_INTENT, SYSTEM_ALERT_WINDOW, RECEIVE_BOOT_COMPLETED</small>
+                </td>
+                <td>
+                  <span class="lang-en">Delivers scheduled reminder alerts, urgent full-screen alarms, countdown notifications, and timer completions on time (including restoring schedules after device reboot).</span>
+                  <span class="lang-zh">用于按时触发普通提醒通知、紧急提醒全屏闹钟、倒数日提醒及计时器结束提示（含设备重启后自动恢复本地调度）。</span>
+                </td>
+                <td><span class="lang-en">Only for alerts</span><span class="lang-zh">仅提醒功能需要</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Contacts</span><span class="lang-zh">通讯录权限</span></strong><br>
+                  <small style="color: var(--text-secondary);">READ_CONTACTS / NSContactsUsageDescription</small>
+                </td>
+                <td>
+                  <span class="lang-en">Used only when you pick a contact for "When Messaging" reminders or import birthdays on iOS. Processed locally on-device; you can also type a contact name manually without granting access.</span>
+                  <span class="lang-zh">仅在你使用“发送信息时”提醒选择联系人，或在 iOS 端导入联系人生日时读取。仅在本地处理，不上传服务器；也可直接手动输入姓名而无需授权。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Location (While Using)</span><span class="lang-zh">位置信息（使用期间）</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSLocationWhenInUseUsageDescription</small>
+                </td>
+                <td>
+                  <span class="lang-en">Used only if you configure location-based reminders (arriving at or leaving a place) on supported platforms. Not used for advertising or background tracking.</span>
+                  <span class="lang-zh">仅在支持平台启用“到达/离开某地”位置提醒时使用，绝不用于广告定位或后台轨迹追踪。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Camera &amp; Photos</span><span class="lang-zh">相机与照片选择器</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSCameraUsageDescription / Photo Picker</small>
+                </td>
+                <td>
+                  <span class="lang-en">Used only when you take a photo or choose an image to attach to a reminder, countdown cover, or timer interval. Images remain stored locally on your device.</span>
+                  <span class="lang-zh">仅在你主动拍照或从相册选取图片作为提醒附件、倒数日封面或计时器步骤配图时使用，图片保存在本机。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Local Network</span><span class="lang-zh">本地网络权限</span></strong><br>
+                  <small style="color: var(--text-secondary);">ACCESS_LOCAL_NETWORK / NSLocalNetworkUsageDescription</small>
+                </td>
+                <td>
+                  <span class="lang-en">Enables discovering and syncing directly with your nearby devices on the same Wi-Fi, or connecting to a self-hosted local sync server you enter.</span>
+                  <span class="lang-zh">用于在同一 Wi-Fi 下发现并直连同步你的其他设备，或连接你手动填写的局域网自建同步服务器。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">7</span>
+          <span class="lang-en">No Analytics, No Advertising, No Data Selling</span>
+          <span class="lang-zh">无统计分析、无广告、不出售数据</span>
+        </h2>
+        <div class="lang-en">
+          <p>Chrono does <strong>not</strong> integrate third-party analytics SDKs, crash-reporting trackers, behavioral profiling libraries, or advertising networks. We do not sell, rent, or trade your personal information or task data to any third party.</p>
+        </div>
+        <div class="lang-zh">
+          <p>Chrono <strong>不集成</strong>任何第三方数据分析 SDK、行为画像库、崩溃追踪器或广告网络。我们不会向任何第三方出售、出租或交易你的个人信息或任务数据。</p>
+        </div>
+      </section>
+
+      <!-- Section 8 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">8</span>
+          <span class="lang-en">Data Security, Retention &amp; Deletion</span>
+          <span class="lang-zh">数据安全、保留期限与删除权利</span>
+        </h2>
+        <div class="lang-en">
+          <ul class="policy-list">
+            <li><strong>Security:</strong> Release builds enforce HTTPS for cloud synchronization, and Local Network Sync encrypts traffic between paired devices after code verification.</li>
+            <li><strong>Retention:</strong> Local data remains on your device until you delete individual items, clear app data, or uninstall Chrono. If you sign out of Cloud Sync, Chrono lets you choose whether to keep or remove synced reminders on your device.</li>
+            <li><strong>Account &amp; Cloud Data Deletion:</strong> You can delete shared lists or shared templates directly inside the app. To permanently delete your cloud account and all server-side snapshots on <code>todo.lmo2027.xyz</code>, please email <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a> from your registered email address, and we will process your deletion request promptly.</li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <ul class="policy-list">
+            <li><strong>传输安全：</strong>正式版本强制通过 HTTPS 进行云端同步；局域网同步在核对配对码后对设备间传输流量进行加密。</li>
+            <li><strong>保留期限：</strong>本地数据将保留在你的设备上，直至你手动删除条目、清除应用数据或卸载应用。退出云同步登录时，你可自主选择在设备上保留或移除已同步的提醒事项。</li>
+            <li><strong>账号与云端数据删除：</strong>你可以在应用内直接删除共享列表或停止模板共享。如需彻底删除你在 <code>todo.lmo2027.xyz</code> 上的账号及全部服务端同步快照，请使用注册邮箱发送邮件至 <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a>，我们将及时为你处理并删除。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 9 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">9</span>
+          <span class="lang-en">Children's Privacy</span>
+          <span class="lang-zh">儿童隐私保护</span>
+        </h2>
+        <div class="lang-en">
+          <p>Chrono is a general-purpose productivity tool and is not directed to children under 13 years of age (or the applicable minimum age in your jurisdiction). We do not knowingly collect personal data from children. If you believe a child has registered a cloud sync account without parental consent, please contact us to have it removed.</p>
+        </div>
+        <div class="lang-zh">
+          <p>Chrono 是一款通用效率工具，并非面向 13 周岁以下（或你所在司法辖区规定的最低年龄以下）儿童设计。我们不会故意收集儿童的个人信息。如果你认为有儿童在未经监护人同意的情况下注册了云同步账号，请联系我们予以删除。</p>
+        </div>
+      </section>
+
+      <!-- Section 10 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">10</span>
+          <span class="lang-en">Updates &amp; Contact Us</span>
+          <span class="lang-zh">政策更新与联系方式</span>
+        </h2>
+        <div class="lang-en">
+          <p>We may update this Privacy Policy from time to time to reflect app improvements or legal requirements. Any updates will be published at <a class="policy-link" href="https://lmo2027.xyz/chrono-privacy">https://lmo2027.xyz/chrono-privacy</a> with an updated effective date.</p>
+          <p>If you have any questions, privacy requests, or feedback regarding Chrono, please contact:</p>
+          <ul class="policy-list">
+            <li><strong>Developer:</strong> Lingqi Mo</li>
+            <li><strong>Email:</strong> <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></li>
+            <li><strong>Website:</strong> <a class="policy-link" href="https://lmo2027.xyz">https://lmo2027.xyz</a></li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <p>我们可能会随着应用功能的完善或法律法规要求不时更新本隐私政策。更新后的内容将发布于 <a class="policy-link" href="https://lmo2027.xyz/chrono-privacy">https://lmo2027.xyz/chrono-privacy</a> 并更新生效日期。</p>
+          <p>如果你对本隐私政策或 Chrono 的数据处理方式有任何疑问、请求或反馈，请通过以下方式联系我们：</p>
+          <ul class="policy-list">
+            <li><strong>开发者：</strong>Lingqi Mo（莫令琪）</li>
+            <li><strong>联系邮箱：</strong><a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></li>
+            <li><strong>官方网站：</strong><a class="policy-link" href="https://lmo2027.xyz">https://lmo2027.xyz</a></li>
+          </ul>
+        </div>
+      </section>
+
+    </article>
+
+    <footer class="policy-footer">
+      <span class="lang-en">© 2026 Lingqi Mo · Chrono Privacy Policy</span>
+      <span class="lang-zh">© 2026 Lingqi Mo · Chrono（晨序清单）隐私政策</span>
+    </footer>
+
+  </main>
+
+  <div id="copy-toast" class="copy-toast"></div>
+
+  <script>
+    function setLang(lang) {
+      const normalized = lang === 'zh' ? 'zh' : 'en';
+      document.documentElement.setAttribute('data-lang', normalized);
+      document.documentElement.setAttribute('lang', normalized === 'zh' ? 'zh-CN' : 'en');
+      localStorage.setItem('chrono_privacy_lang', normalized);
+      document.getElementById('btn-lang-en').classList.toggle('active', normalized === 'en');
+      document.getElementById('btn-lang-zh').classList.toggle('active', normalized === 'zh');
+      document.title = normalized === 'zh'
+        ? '隐私政策 — Chrono 晨序清单 | Lingqi Mo'
+        : 'Privacy Policy — Chrono | Lingqi Mo';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('copy-toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copySupportEmail() {
+      const email = 'moss932888@gmail.com';
+      const isZh = document.documentElement.getAttribute('data-lang') === 'zh';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => {
+          showToast(isZh ? '已复制邮箱：' + email : 'Copied: ' + email);
+        }).catch(() => {
+          window.location.href = 'mailto:' + email;
+        });
+      } else {
+        window.location.href = 'mailto:' + email;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const initialLang = document.documentElement.getAttribute('data-lang') || 'en';
+      setLang(initialLang);
+
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
