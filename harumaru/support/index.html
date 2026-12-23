@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Support & FAQ for Harumaru — macOS desktop journal for reminders, calendar, courses, countdowns, Matrix views, and focus timer by Lingqi Mo.">
+  <title>Support — Harumaru | Lingqi Mo</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Theme & Language Init Script -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('harumaru_privacy_theme');
+      if (savedTheme) {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      }
+      const params = new URLSearchParams(window.location.search);
+      const paramLang = params.get('lang');
+      const savedLang = localStorage.getItem('harumaru_privacy_lang');
+      const browserIsZh = (navigator.language || '').toLowerCase().startsWith('zh');
+      const lang = (paramLang === 'zh' || paramLang === 'en')
+        ? paramLang
+        : (savedLang === 'zh' || savedLang === 'en')
+          ? savedLang
+          : (browserIsZh ? 'zh' : 'en');
+      document.documentElement.setAttribute('data-lang', lang);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --card-bg: rgba(246, 238, 230, 0.65);
+      --card-dark: #2c2724;
+      --text-primary: #332b25;
+      --text-secondary: #857467;
+      --glass-border: rgba(186, 166, 149, 0.34);
+      --glass-shadow: 0 20px 50px -12px rgba(100, 85, 75, 0.08);
+      --card-border-radius: 32px;
+      --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --action-btn-text: #fff;
+      --lang-btn-active-text: #fff;
+    }
+
+    [data-theme="dark"] {
+      --card-bg: rgba(30, 26, 23, 0.72);
+      --card-dark: #eee7e1;
+      --text-primary: #f5ece3;
+      --text-secondary: #beb0a2;
+      --glass-border: rgba(222, 203, 183, 0.16);
+      --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.45);
+      --action-btn-text: #24201d;
+      --lang-btn-active-text: #24201d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-y: scroll;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #f2e7dc;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    [data-theme="dark"] body {
+      background: #171412;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(163, 127, 101, 0.14);
+    }
+
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .dune-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .dune-bg svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    [data-theme="dark"] .dune-bg {
+      opacity: 0.16;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header.container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 48px);
+      max-width: 960px;
+      z-index: 1000;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header-wrapper {
+      width: 100%;
+      background: #f1e6da;
+      border: 1px solid rgba(186, 166, 149, 0.45);
+      border-radius: 40px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow:
+        0 30px 60px -15px rgba(100, 85, 75, 0.15),
+        0 12px 24px -8px rgba(100, 85, 75, 0.1),
+        0 1px 2px rgba(255, 255, 255, 0.7) inset,
+        0 -1px 1px rgba(186, 166, 149, 0.3) inset;
+    }
+
+    [data-theme="dark"] .header-wrapper {
+      background: #24201d;
+      border: 1px solid rgba(222, 203, 183, 0.15);
+      box-shadow:
+        0 30px 60px -15px rgba(0, 0, 0, 0.55),
+        0 12px 24px -8px rgba(0, 0, 0, 0.45),
+        0 1px 2px rgba(255, 255, 255, 0.08) inset,
+        0 -1px 1px rgba(0, 0, 0, 0.25) inset;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 4px 4px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--card-dark);
+      color: var(--action-btn-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .nav-pill-link {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--glass-border);
+      transition: background 0.2s ease;
+    }
+
+    [data-theme="dark"] .nav-pill-link {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-pill-link:hover {
+      background: rgba(186, 166, 149, 0.28);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    [data-theme="dark"] .lang-switch {
+      background: rgba(30, 26, 23, 0.65);
+    }
+
+    .lang-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--card-dark);
+      color: var(--lang-btn-active-text);
+    }
+
+    .action-btn-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    [data-theme="dark"] .action-btn-circle {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .action-btn-circle:hover {
+      background: rgba(186, 166, 149, 0.28);
+    }
+
+    #theme-toggle .sun-icon { display: none; }
+    #theme-toggle .moon-icon { display: block; }
+    [data-theme="dark"] #theme-toggle .sun-icon { display: block; }
+    [data-theme="dark"] #theme-toggle .moon-icon { display: none; }
+
+    .email-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 3px 3px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--glass-border);
+    }
+
+    [data-theme="dark"] .email-pill {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .email-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .main-content {
+      padding-top: 104px;
+    }
+
+    .hero-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-border-radius);
+      padding: 36px 38px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      background: rgba(186, 166, 149, 0.22);
+      border: 1px solid rgba(186, 166, 149, 0.38);
+      margin-bottom: 16px;
+    }
+
+    [data-theme="dark"] .badge {
+      background: rgba(222, 203, 183, 0.1);
+      border-color: rgba(222, 203, 183, 0.2);
+    }
+
+    .hero-title {
+      font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .hero-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 760px;
+      line-height: 1.7;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: var(--card-dark);
+      color: var(--action-btn-text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: rgba(186, 166, 149, 0.18);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--glass-border);
+      cursor: pointer;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .faq-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 24px 26px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .faq-card h2 {
+      font-size: 1.12rem;
+      margin-bottom: 10px;
+    }
+
+    .faq-card p {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .faq-card strong {
+      color: var(--text-primary);
+    }
+
+    .shortcut-table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .shortcut-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .shortcut-table th {
+      padding: 11px 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(125, 125, 125, 0.05);
+    }
+
+    .shortcut-table td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .shortcut-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .contact-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-border-radius);
+      padding: 30px 34px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      margin-bottom: 24px;
+    }
+
+    .contact-card:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .contact-card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .contact-card p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin-bottom: 10px;
+    }
+
+    .policy-link {
+      color: #8c5e3c;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    [data-theme="dark"] .policy-link {
+      color: #e0b386;
+    }
+
+    .page-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--card-dark);
+      color: var(--action-btn-text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .lang-zh { display: none; }
+    html[data-lang="zh"] .lang-en { display: none; }
+    html[data-lang="zh"] .lang-zh { display: block; }
+    html[data-lang="zh"] span.lang-zh,
+    html[data-lang="zh"] strong.lang-zh { display: inline; }
+    span.lang-en, strong.lang-en { display: inline; }
+    html[data-lang="zh"] span.lang-en,
+    html[data-lang="zh"] strong.lang-en { display: none; }
+
+    @media (max-width: 768px) {
+      header.container { width: calc(100% - 28px); }
+      .container { padding: 0 14px; }
+      .hero-card, .contact-card {
+        padding: 24px 20px;
+        border-radius: 24px;
+      }
+      .email-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dune-bg">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dune-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f2e7dc" />
+          <stop offset="50%" stop-color="#e7d6c7" />
+          <stop offset="100%" stop-color="#dcbfa8" />
+        </linearGradient>
+        <linearGradient id="dune-grad-2" x1="10%" y1="100%" x2="90%" y2="0%">
+          <stop offset="0%" stop-color="#dcbfa8" />
+          <stop offset="50%" stop-color="#ebdccf" />
+          <stop offset="100%" stop-color="#f5ece3" />
+        </linearGradient>
+        <linearGradient id="dune-grad-3" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ecdcd0" />
+          <stop offset="50%" stop-color="#ceb29c" />
+          <stop offset="100%" stop-color="#bfa28c" />
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#dune-grad-1)" />
+      <path d="M0 250 C 400 150, 800 450, 1440 300 L 1440 900 L 0 900 Z" fill="url(#dune-grad-2)" opacity="0.65" />
+      <path d="M0 480 C 350 600, 950 350, 1440 550 L 1440 900 L 0 900 Z" fill="url(#dune-grad-3)" opacity="0.4" />
+      <path d="M0 720 C 500 600, 900 850, 1440 700 L 1440 900 L 0 900 Z" fill="url(#dune-grad-2)" opacity="0.3" />
+    </svg>
+  </div>
+
+  <header class="container">
+    <div class="header-wrapper">
+      <a href="/harumaru/privacy" class="brand-pill">
+        <span class="brand-avatar">H</span>
+        <span class="brand-text">
+          <span class="brand-title">Harumaru</span>
+          <span class="brand-sub">
+            <span class="lang-en">App Support</span>
+            <span class="lang-zh">技术支持</span>
+          </span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <a href="/harumaru/privacy" class="nav-pill-link">
+          <span class="lang-en">Privacy Policy</span>
+          <span class="lang-zh">隐私政策</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <span class="lang-btn" id="btn-lang-en" onclick="setLang('en')">EN</span>
+          <span class="lang-btn" id="btn-lang-zh" onclick="setLang('zh')">中</span>
+        </div>
+        <button id="theme-toggle" class="action-btn-circle" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <div class="email-pill">
+          <span class="email-text">moss932888@gmail.com</span>
+          <button class="action-btn-circle" title="Copy Support Email" aria-label="Copy Support Email" onclick="copySupportEmail()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-card">
+      <div class="badge">
+        <span class="lang-en">Harumaru · macOS · Technical Support</span>
+        <span class="lang-zh">Harumaru · macOS · 技术支持</span>
+      </div>
+      <h1 class="hero-title">
+        <span class="lang-en">Harumaru Support &amp; Help Center</span>
+        <span class="lang-zh">Harumaru 支持与帮助中心</span>
+      </h1>
+      <p class="hero-subtitle lang-en">
+        Need help with importing Chrono data, the desktop side dock, encrypted Local Network Sync, timetables, or settings in Harumaru? Browse the quick guide below or email developer Lingqi Mo directly.
+      </p>
+      <p class="hero-subtitle lang-zh">
+        在使用 Harumaru 的 Chrono 数据导入、桌面侧边停靠、局域网加密同步、课程表或系统设置时遇到问题？请查看下方常见指南，或直接邮件联系开发者 Lingqi Mo。
+      </p>
+      <div class="cta-row">
+        <a class="primary-btn" href="mailto:moss932888@gmail.com?subject=Harumaru%20Support">
+          <span class="lang-en">Email Support (moss932888@gmail.com)</span>
+          <span class="lang-zh">发送支持邮件 (moss932888@gmail.com)</span>
+        </a>
+        <a class="secondary-btn" href="/harumaru/privacy">
+          <span class="lang-en">View Privacy Policy</span>
+          <span class="lang-zh">查看隐私政策</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="faq-grid" aria-label="Frequently Asked Questions">
+      <article class="faq-card">
+        <h2>
+          <span class="lang-en">Importing Data from Chrono on Mac</span>
+          <span class="lang-zh">如何从本机 Chrono 导入数据？</span>
+        </h2>
+        <p class="lang-en">
+          Choose <strong>File → Bring in your Chrono data…</strong> (or open <strong>Settings → General</strong>) and select <code>~/Library/Containers/com.lingqi.chrono/Data</code>. Chrono's own files are never changed. Harumaru saves <code>before-import-*.json</code> backups inside its container before replacing journal data.
+        </p>
+        <p class="lang-zh">
+          点击菜单栏<strong>文件 → 导入 Chrono 数据…</strong>（或在<strong>设置 → 通用</strong>中操作），选择 <code>~/Library/Containers/com.lingqi.chrono/Data</code>。Chrono 本身不会被修改，Harumaru 会在覆盖前自动在自身容器内保存 <code>before-import-*.json</code> 备份。
+        </p>
+      </article>
+
+      <article class="faq-card">
+        <h2>
+          <span class="lang-en">Desktop Side Dock &amp; Floating Spread</span>
+          <span class="lang-zh">桌面侧边停靠与悬浮双页模式</span>
+        </h2>
+        <p class="lang-en">
+          Turn on <strong>Show at the side of the desktop</strong> in <strong>Settings → General</strong>. Drag the tab to any screen edge (Left, Right, Top, Bottom). When open, drag the cover or spine to the center to float as a two-page spread. Pull the edge wider on Left/Right dock to expand between single-page and two-page view.
+        </p>
+        <p class="lang-zh">
+          在<strong>设置 → 通用</strong>中开启<strong>显示在桌面边缘</strong>。将标签拖至屏幕任意边缘（左/右/上/下）即可停靠；展开后拖动封面或书脊至屏幕中央，可变为悬浮双页摊开模式；左右停靠时拉宽边缘可在单页与双页间平滑切换。
+        </p>
+      </article>
+
+      <article class="faq-card">
+        <h2>
+          <span class="lang-en">Local Network (LAN) Sync</span>
+          <span class="lang-zh">局域网直连同步与配对</span>
+        </h2>
+        <p class="lang-en">
+          Connect both devices to the same Wi-Fi, allow <strong>Local Network</strong> permission on macOS, and open <strong>Settings → Local Network Sync</strong>. Click <strong>Sync</strong> beside the discovered device, verify that both screens show the same <strong>6-digit pairing code</strong>, and confirm. You can enable <strong>Auto Sync on Changes</strong> per paired device or choose <strong>Forget</strong> via right-click.
+        </p>
+        <p class="lang-zh">
+          将两台设备连入同一 Wi-Fi，允许 macOS 的<strong>本地网络</strong>权限，打开<strong>设置 → 局域网同步</strong>。点击发现设备旁的<strong>同步</strong>，核对双方屏幕上的 <strong>6 位配对码</strong>一致后确认即可加密直连。可为已配对设备单独开启<strong>变更时自动同步</strong>，右键设备可选择<strong>忘记</strong>。
+        </p>
+      </article>
+
+      <article class="faq-card">
+        <h2>
+          <span class="lang-en">iCloud Sync &amp; Sync Conflicts</span>
+          <span class="lang-zh">iCloud 同步状态与冲突处理</span>
+        </h2>
+        <p class="lang-en">
+          In <strong>Settings → iCloud</strong>, signed builds with the CloudKit entitlement can sync directly with your private iCloud database. Unsigned copies automatically disable iCloud Sync so the app stays safe; use LAN Sync instead. If both devices edit the same item, open <strong>Settings → Sync Conflicts</strong> to pick which version stays or revert auto-settled changes.
+        </p>
+        <p class="lang-zh">
+          在<strong>设置 → iCloud</strong> 中，具备 CloudKit 签名的版本可使用你的私有 iCloud 数据库同步；未签名版本会自动禁用 iCloud 同步，建议改用局域网直连同步。若两端同时修改了同一内容，可在<strong>设置 → 同步冲突</strong>中手动选择保留版本或撤回自动合并结果。
+        </p>
+      </article>
+
+      <article class="faq-card">
+        <h2>
+          <span class="lang-en">Timetables, CSV/ICS Import &amp; Holidays</span>
+          <span class="lang-zh">课表导入导出与公共节假日</span>
+        </h2>
+        <p class="lang-en">
+          Open <strong>Timetable Settings → Import and share</strong> to paste from Excel, open UTF-8 <code>.csv</code> / <code>.tsv</code> / Chrono <code>.json</code> files, import an <code>https://</code> or <code>webcal://</code> <code>.ics</code> link (or paste ICS text), or export <code>Chrono.json</code>. Under <strong>Add holiday</strong>, choose dates, pick a region to load public holidays, or pick from existing calendar events.
+        </p>
+        <p class="lang-zh">
+          在<strong>课表设置 → 导入与分享</strong>中可从 Excel 粘贴、打开 UTF-8 <code>.csv</code> / <code>.tsv</code> / Chrono <code>.json</code> 文件、通过 <code>https://</code> 或 <code>webcal://</code> <code>.ics</code> 链接导入（或直接粘贴 ICS 文本），也可导出 <code>Chrono.json</code>。在<strong>添加节假日</strong>中支持手动选日期、按地区拉取公共节假日或从已有日历事件中勾选。
+        </p>
+      </article>
+
+      <article class="faq-card">
+        <h2>
+          <span class="lang-en">Language &amp; Handwriting Fonts</span>
+          <span class="lang-zh">切换语言与手写字体说明</span>
+        </h2>
+        <p class="lang-en">
+          Harumaru supports 11 languages (Simplified/Traditional Chinese, English, Japanese, Korean, German, French, Spanish, Italian, Dutch, Arabic) in <strong>Settings → General</strong>; reopen the app to apply. On first launch, macOS automatically downloads standard handwriting fonts (<code>HanziPenSC</code> / <code>HannotateSC</code>, or <code>Klee</code> for Japanese); <code>STKaitiSC</code> is used as a fallback until download finishes.
+        </p>
+        <p class="lang-zh">
+          可在<strong>设置 → 通用</strong>中切换 11 种界面语言（简/繁中文、英、日、韩、德、法、西、意、荷、阿），重启应用后生效。首次启动时系统会自动下载 macOS 内置手写字体（<code>HanziPenSC</code> / <code>HannotateSC</code>，日文下为 <code>Klee</code>），下载完成前暂用 <code>STKaitiSC</code> 替代。
+        </p>
+      </article>
+    </section>
+
+    <section class="contact-card">
+      <h2>
+        <span class="lang-en">Keyboard Shortcuts</span>
+        <span class="lang-zh">常用快捷键</span>
+      </h2>
+      <div class="shortcut-table-wrap">
+        <table class="shortcut-table">
+          <thead>
+            <tr>
+              <th><span class="lang-en">Shortcut</span><span class="lang-zh">快捷键</span></th>
+              <th><span class="lang-en">Action</span><span class="lang-zh">功能</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>⌘ N</code> / <code>⇧ ⌘ N</code></td><td><span class="lang-en">New Reminder / New Event</span><span class="lang-zh">新建提醒 / 新建日程</span></td></tr>
+            <tr><td><code>⇧ ⌘ C</code> / <code>⇧ ⌘ F</code></td><td><span class="lang-en">Mark selected reminder Completed / Star</span><span class="lang-zh">完成 / 标星当前选中的提醒</span></td></tr>
+            <tr><td><code>1</code> – <code>9</code></td><td><span class="lang-en">Switch chapters in tab order</span><span class="lang-zh">按标签顺序切换章节</span></td></tr>
+            <tr><td><code>[</code> / <code>]</code></td><td><span class="lang-en">Previous Day / Next Day</span><span class="lang-zh">前一天 / 后一天</span></td></tr>
+            <tr><td><code>+</code> / <code>-</code> / <code>0</code></td><td><span class="lang-en">Larger Book / Smaller Book / Reset Size</span><span class="lang-zh">放大手账 / 缩小手账 / 恢复默认尺寸</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="contact-card">
+      <h2>
+        <span class="lang-en">Contact Developer</span>
+        <span class="lang-zh">联系开发者</span>
+      </h2>
+      <p class="lang-en">
+        When emailing support, please include your Mac model, macOS version (requires macOS 15.0+), Harumaru version, and a brief description of the issue (plus whether it involves Chrono import or LAN sync) so we can resolve it quickly.
+      </p>
+      <p class="lang-zh">
+        发送支持邮件时，建议附带你的 Mac 型号、macOS 版本（需 macOS 15.0+）、Harumaru 版本号及问题简述（如是否涉及 Chrono 导入或局域网同步），以便更快定位与解决。
+      </p>
+      <p>
+        <strong><span class="lang-en">Developer:</span><span class="lang-zh">开发者：</span></strong> Lingqi Mo &nbsp;·&nbsp;
+        <strong><span class="lang-en">Email:</span><span class="lang-zh">邮箱：</span></strong> <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a> &nbsp;·&nbsp;
+        <strong><span class="lang-en">Privacy Policy:</span><span class="lang-zh">隐私政策：</span></strong> <a class="policy-link" href="/harumaru/privacy">https://lmo2027.xyz/harumaru/privacy</a>
+      </p>
+    </section>
+
+    <footer class="page-footer">
+      <span class="lang-en">© 2026 Lingqi Mo · Harumaru Support</span>
+      <span class="lang-zh">© 2026 Lingqi Mo · Harumaru 技术支持</span>
+    </footer>
+  </main>
+
+  <div id="copy-toast" class="copy-toast"></div>
+
+  <script>
+    function setLang(lang) {
+      const normalized = lang === 'zh' ? 'zh' : 'en';
+      document.documentElement.setAttribute('data-lang', normalized);
+      document.documentElement.setAttribute('lang', normalized === 'zh' ? 'zh-CN' : 'en');
+      localStorage.setItem('harumaru_privacy_lang', normalized);
+      document.getElementById('btn-lang-en').classList.toggle('active', normalized === 'en');
+      document.getElementById('btn-lang-zh').classList.toggle('active', normalized === 'zh');
+      document.title = normalized === 'zh'
+        ? '技术支持 — Harumaru | Lingqi Mo'
+        : 'Support — Harumaru | Lingqi Mo';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('copy-toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copySupportEmail() {
+      const email = 'moss932888@gmail.com';
+      const isZh = document.documentElement.getAttribute('data-lang') === 'zh';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => {
+          showToast(isZh ? '已复制邮箱：' + email : 'Copied: ' + email);
+        }).catch(() => {
+          window.location.href = 'mailto:' + email;
+        });
+      } else {
+        window.location.href = 'mailto:' + email;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const initialLang = document.documentElement.getAttribute('data-lang') || 'en';
+      setLang(initialLang);
+
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('harumaru_privacy_theme', next);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
