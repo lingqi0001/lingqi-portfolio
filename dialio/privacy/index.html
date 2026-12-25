@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy for Dialio — a local-first countdown, stopwatch, and interval timer for iOS, iPadOS, watchOS, and macOS by Lingqi Mo.">
+  <title>Privacy Policy — Dialio | Lingqi Mo</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Theme & Language Init Script -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('dialio_privacy_theme');
+      if (savedTheme) {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      }
+      const params = new URLSearchParams(window.location.search);
+      const paramLang = params.get('lang');
+      const savedLang = localStorage.getItem('dialio_privacy_lang');
+      const browserIsZh = (navigator.language || '').toLowerCase().startsWith('zh');
+      const lang = (paramLang === 'zh' || paramLang === 'en')
+        ? paramLang
+        : (savedLang === 'zh' || savedLang === 'en')
+          ? savedLang
+          : (browserIsZh ? 'zh' : 'en');
+      document.documentElement.setAttribute('data-lang', lang);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --card-bg: rgba(246, 238, 230, 0.65);
+      --card-dark: #2c2724;
+      --text-primary: #332b25;
+      --text-secondary: #857467;
+      --glass-border: rgba(186, 166, 149, 0.34);
+      --glass-shadow: 0 20px 50px -12px rgba(100, 85, 75, 0.08);
+      --card-border-radius: 32px;
+      --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --action-btn-text: #fff;
+      --lang-btn-active-text: #fff;
+    }
+
+    [data-theme="dark"] {
+      --card-bg: rgba(30, 26, 23, 0.72);
+      --card-dark: #eee7e1;
+      --text-primary: #f5ece3;
+      --text-secondary: #beb0a2;
+      --glass-border: rgba(222, 203, 183, 0.16);
+      --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.45);
+      --action-btn-text: #24201d;
+      --lang-btn-active-text: #24201d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-y: scroll;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #f2e7dc;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    [data-theme="dark"] body {
+      background: #171412;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(163, 127, 101, 0.14);
+    }
+
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Organic Sand Dunes Background */
+    .dune-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .dune-bg svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    [data-theme="dark"] .dune-bg {
+      opacity: 0.16;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Floating Pill Header */
+    header.container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 48px);
+      max-width: 960px;
+      z-index: 1000;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header-wrapper {
+      width: 100%;
+      background: #f1e6da;
+      border: 1px solid rgba(186, 166, 149, 0.45);
+      border-radius: 40px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow:
+        0 30px 60px -15px rgba(100, 85, 75, 0.15),
+        0 12px 24px -8px rgba(100, 85, 75, 0.1),
+        0 1px 2px rgba(255, 255, 255, 0.7) inset,
+        0 -1px 1px rgba(186, 166, 149, 0.3) inset;
+    }
+
+    [data-theme="dark"] .header-wrapper {
+      background: #24201d;
+      border: 1px solid rgba(222, 203, 183, 0.15);
+      box-shadow:
+        0 30px 60px -15px rgba(0, 0, 0, 0.55),
+        0 12px 24px -8px rgba(0, 0, 0, 0.45),
+        0 1px 2px rgba(255, 255, 255, 0.08) inset,
+        0 -1px 1px rgba(0, 0, 0, 0.25) inset;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 4px 4px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--card-dark);
+      color: var(--action-btn-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .nav-pill-link {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--glass-border);
+      transition: background 0.2s ease;
+    }
+
+    [data-theme="dark"] .nav-pill-link {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-pill-link:hover {
+      background: rgba(186, 166, 149, 0.28);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    [data-theme="dark"] .lang-switch {
+      background: rgba(30, 26, 23, 0.65);
+    }
+
+    .lang-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--card-dark);
+      color: var(--lang-btn-active-text);
+    }
+
+    .action-btn-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    [data-theme="dark"] .action-btn-circle {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .action-btn-circle:hover {
+      background: rgba(186, 166, 149, 0.28);
+    }
+
+    #theme-toggle .sun-icon { display: none; }
+    #theme-toggle .moon-icon { display: block; }
+    [data-theme="dark"] #theme-toggle .sun-icon { display: block; }
+    [data-theme="dark"] #theme-toggle .moon-icon { display: none; }
+
+    .email-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 3px 3px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--glass-border);
+    }
+
+    [data-theme="dark"] .email-pill {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .email-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .main-content {
+      padding-top: 104px;
+    }
+
+    /* Cards */
+    .policy-hero {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-border-radius);
+      padding: 36px 38px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      margin-bottom: 24px;
+    }
+
+    .policy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      background: rgba(186, 166, 149, 0.22);
+      border: 1px solid rgba(186, 166, 149, 0.38);
+      margin-bottom: 16px;
+    }
+
+    [data-theme="dark"] .policy-badge {
+      background: rgba(222, 203, 183, 0.1);
+      border-color: rgba(222, 203, 183, 0.2);
+    }
+
+    .policy-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+      line-height: 1.15;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .policy-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 780px;
+      line-height: 1.7;
+    }
+
+    .policy-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .policy-meta-row strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .glance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .glance-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .glance-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .glance-value {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .glance-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .policy-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-border-radius);
+      padding: 36px 38px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .policy-section + .policy-section {
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .policy-section h2 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(163, 127, 101, 0.18);
+      color: var(--text-primary);
+      border: 1px solid rgba(163, 127, 101, 0.28);
+    }
+
+    [data-theme="dark"] .section-num {
+      background: rgba(212, 163, 115, 0.16);
+      border-color: rgba(212, 163, 115, 0.3);
+    }
+
+    .policy-section p {
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .policy-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .policy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .policy-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
+    .policy-list li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 11px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #a37f65;
+    }
+
+    [data-theme="dark"] .policy-list li::before {
+      background: #d4a373;
+    }
+
+    .perm-table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .perm-table th {
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(125, 125, 125, 0.05);
+    }
+
+    .perm-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      vertical-align: top;
+      line-height: 1.6;
+    }
+
+    .perm-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .policy-callout {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(186, 166, 149, 0.16);
+      border: 1px solid rgba(186, 166, 149, 0.34);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .policy-callout {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(222, 203, 183, 0.18);
+    }
+
+    .policy-link {
+      color: #8c5e3c;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    [data-theme="dark"] .policy-link {
+      color: #e0b386;
+    }
+
+    .policy-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--card-dark);
+      color: var(--action-btn-text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Language visibility */
+    .lang-zh { display: none; }
+    html[data-lang="zh"] .lang-en { display: none; }
+    html[data-lang="zh"] .lang-zh { display: block; }
+    html[data-lang="zh"] span.lang-zh,
+    html[data-lang="zh"] strong.lang-zh { display: inline; }
+    span.lang-en, strong.lang-en { display: inline; }
+    html[data-lang="zh"] span.lang-en,
+    html[data-lang="zh"] strong.lang-en { display: none; }
+
+    @media (max-width: 768px) {
+      header.container {
+        width: calc(100% - 28px);
+      }
+      .container {
+        padding: 0 14px;
+      }
+      .policy-hero, .policy-card {
+        padding: 24px 20px;
+        border-radius: 24px;
+      }
+      .email-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Smooth Organic Sand Dunes Background -->
+  <div class="dune-bg">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dune-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f2e7dc" />
+          <stop offset="50%" stop-color="#e7d6c7" />
+          <stop offset="100%" stop-color="#dcbfa8" />
+        </linearGradient>
+        <linearGradient id="dune-grad-2" x1="10%" y1="100%" x2="90%" y2="0%">
+          <stop offset="0%" stop-color="#dcbfa8" />
+          <stop offset="50%" stop-color="#ebdccf" />
+          <stop offset="100%" stop-color="#f5ece3" />
+        </linearGradient>
+        <linearGradient id="dune-grad-3" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ecdcd0" />
+          <stop offset="50%" stop-color="#ceb29c" />
+          <stop offset="100%" stop-color="#bfa28c" />
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#dune-grad-1)" />
+      <path d="M0 250 C 400 150, 800 450, 1440 300 L 1440 900 L 0 900 Z" fill="url(#dune-grad-2)" opacity="0.65" />
+      <path d="M0 480 C 350 600, 950 350, 1440 550 L 1440 900 L 0 900 Z" fill="url(#dune-grad-3)" opacity="0.4" />
+      <path d="M0 720 C 500 600, 900 850, 1440 700 L 1440 900 L 0 900 Z" fill="url(#dune-grad-2)" opacity="0.3" />
+    </svg>
+  </div>
+
+  <!-- Floating Pill Header -->
+  <header class="container">
+    <div class="header-wrapper">
+      <a href="/dialio/privacy" class="brand-pill">
+        <span class="brand-avatar">D</span>
+        <span class="brand-text">
+          <span class="brand-title">Dialio</span>
+          <span class="brand-sub">
+            <span class="lang-en">Privacy Policy</span>
+            <span class="lang-zh">隐私政策</span>
+          </span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <a href="/dialio/support" class="nav-pill-link">
+          <span class="lang-en">Support</span>
+          <span class="lang-zh">技术支持</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <span class="lang-btn" id="btn-lang-en" onclick="setLang('en')">EN</span>
+          <span class="lang-btn" id="btn-lang-zh" onclick="setLang('zh')">中</span>
+        </div>
+        <button id="theme-toggle" class="action-btn-circle" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <div class="email-pill">
+          <span class="email-text">moss932888@gmail.com</span>
+          <button class="action-btn-circle" title="Copy Support Email" aria-label="Copy Support Email" onclick="copySupportEmail()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+
+    <!-- Hero Card -->
+    <section class="policy-hero">
+      <div class="policy-badge">
+        <span class="lang-en">Dialio · Focus Timer · Privacy Policy</span>
+        <span class="lang-zh">Dialio · 计时器应用 · 隐私政策</span>
+      </div>
+
+      <h1 class="policy-title">
+        <span class="lang-en">Privacy Policy for Dialio</span>
+        <span class="lang-zh">Dialio 隐私政策</span>
+      </h1>
+
+      <p class="policy-subtitle lang-en">
+        Dialio is a local-first countdown, stopwatch, and interval timer app for iOS, iPadOS, watchOS, and macOS (Mac Catalyst) built on the Chrono timer engine. All presets, interval sequences, focus logs, and dial styles stay on your device by default—with no account required, optional private iCloud Sync, encrypted Local Network Sync, and Apple Watch sync.
+      </p>
+      <p class="policy-subtitle lang-zh">
+        Dialio 是一款基于 Chrono 计时引擎打造的本地优先倒计时、秒表与间歇训练计时器，支持 iOS、iPadOS、watchOS 与 macOS（Mac Catalyst）。所有预设、间歇序列、计时记录与表盘风格默认仅保存在设备本地，无需注册账号，支持可选私有 iCloud 同步、加密局域网直连同步及 Apple Watch 同步。
+      </p>
+
+      <div class="policy-meta-row">
+        <div>
+          <span class="lang-en"><strong>Effective Date:</strong> December 25, 2026</span>
+          <span class="lang-zh"><strong>生效日期：</strong>2026 年 12 月 25 日</span>
+        </div>
+        <div>
+          <span class="lang-en"><strong>Platforms:</strong> iOS, iPadOS, watchOS, macOS (<code>com.lingqi.dialio</code>)</span>
+          <span class="lang-zh"><strong>适用平台：</strong>iOS、iPadOS、watchOS、macOS（<code>com.lingqi.dialio</code>）</span>
+        </div>
+        <div>
+          <span class="lang-en"><strong>Developer:</strong> Lingqi Mo</span>
+          <span class="lang-zh"><strong>开发者：</strong>Lingqi Mo（莫令琪）</span>
+        </div>
+        <div>
+          <span class="lang-en"><strong>Contact:</strong> <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></span>
+          <span class="lang-zh"><strong>联系邮箱：</strong><a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- At a Glance Grid -->
+    <section class="glance-grid" aria-label="Privacy Summary">
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Storage Model</span><span class="lang-zh">存储模式</span></span>
+        <span class="glance-value"><span class="lang-en">Local-First</span><span class="lang-zh">本地优先</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">Works offline with no sign-up or developer cloud account. Your timers and logs remain on your device.</span>
+          <span class="lang-zh">无需注册或登录开发者账号，完全离线可用，计时数据与记录默认仅保存在本机。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Sync Options</span><span class="lang-zh">同步方式</span></span>
+        <span class="glance-value"><span class="lang-en">iCloud, LAN &amp; Apple Watch</span><span class="lang-zh">iCloud / 局域网 / 手表</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">No third-party cloud server. Sync via your private iCloud (CloudKit), encrypted Wi-Fi LAN Sync, or WatchConnectivity.</span>
+          <span class="lang-zh">无第三方云服务器。仅通过个人私有 iCloud、加密局域网直连或 WatchConnectivity 同步。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Tracking &amp; Ads</span><span class="lang-zh">追踪与广告</span></span>
+        <span class="glance-value"><span class="lang-en">Zero Tracking</span><span class="lang-zh">零追踪 / 无广告</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">No analytics SDKs, no crash trackers, no ad networks, and no selling or sharing of personal data.</span>
+          <span class="lang-zh">不接入任何统计 SDK、崩溃追踪器或广告网络，绝不出售或共享个人信息。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Timer Focused</span><span class="lang-zh">专注计时</span></span>
+        <span class="glance-value"><span class="lang-en">Minimal Active Access</span><span class="lang-zh">按需最小权限</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">Dialio does not access your calendar, reminders, contacts, camera, or location—notifications ring when a timer ends.</span>
+          <span class="lang-zh">Dialio 不访问你的日历、提醒事项、通讯录、相机或位置信息，仅用通知在计时结束时响铃。</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Policy Body -->
+    <article class="policy-card">
+
+      <!-- Section 1 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">1</span>
+          <span class="lang-en">Scope &amp; Overview</span>
+          <span class="lang-zh">适用范围与概述</span>
+        </h2>
+        <div class="lang-en">
+          <p>This Privacy Policy applies to the <strong>Dialio</strong> application across iOS, iPadOS, watchOS, and macOS (Mac Catalyst), including main app bundle identifier <code>com.lingqi.dialio</code>, widget extension <code>com.lingqi.dialio.widgets</code>, Apple Watch app <code>com.lingqi.dialio.watchkitapp</code> (watchOS 10.0+), and App Group <code>group.com.lingqi.dialio</code>, developed and maintained by <strong>Lingqi Mo</strong>.</p>
+          <p>Dialio is a standalone timer companion to Chrono. It runs completely offline without any developer-operated server or account system, and preserves the full shared Chrono snapshot locally so syncing with Chrono never drops data Dialio does not display.</p>
+        </div>
+        <div class="lang-zh">
+          <p>本隐私政策适用于由 <strong>Lingqi Mo（莫令琪）</strong> 开发并维护的 <strong>Dialio</strong> 应用，涵盖 iOS、iPadOS、watchOS 及 macOS（Mac Catalyst）平台，包括主应用 <code>com.lingqi.dialio</code>、小组件扩展 <code>com.lingqi.dialio.widgets</code>、Apple Watch 应用 <code>com.lingqi.dialio.watchkitapp</code>（watchOS 10.0+）及 App Group <code>group.com.lingqi.dialio</code>。</p>
+          <p>Dialio 是 Chrono 的独立计时器应用，无需注册账号或连接开发者服务器即可离线使用；在本地完整保留共享 Chrono 快照，以确保与 Chrono 同步时不会丢失 Dialio 未展示的其他内容。</p>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">2</span>
+          <span class="lang-en">Information Stored Locally on Your Device</span>
+          <span class="lang-zh">设备本地存储的信息</span>
+        </h2>
+        <div class="lang-en">
+          <p>All data you create, customize, or sync in Dialio is stored locally inside the app's container (and shared with its Home Screen widget via App Group <code>group.com.lingqi.dialio</code>):</p>
+          <ul class="policy-list">
+            <li><strong>Timer Data &amp; Logs:</strong> Countdown presets, interval training sequences, timer shortcuts, focus/time logs, active timer state, dial style, palette (including custom face/accent colors), and startup mode (<code>startup.timerMode</code>).</li>
+            <li><strong>Example Interval Fingerprint (<code>dialio.demoInterval</code>):</strong> On first launch, Dialio seeds a sample interval and saves a local copy so untouched example data is automatically skipped on your first sync with Chrono.</li>
+            <li><strong>Shared Chrono Snapshot:</strong> Full snapshot records (<code>reminders.json</code>, <code>calendar.json</code>, <code>countdowns.json</code>, courses, and wallpaper/theme settings) kept intact so syncing with Chrono never erases items you manage in Chrono—including shortcut links created in Chrono.</li>
+            <li><strong>Display &amp; App Preferences:</strong> Appearance (System/Light/Dark), interface style (Liquid Glass or Pixel), and language selection.</li>
+          </ul>
+          <p>Widget data stays strictly on-device via App Group <code>group.com.lingqi.dialio</code> and URL scheme <code>dialio-widget://</code>.</p>
+        </div>
+        <div class="lang-zh">
+          <p>你在 Dialio 中创建、自定义或同步的所有数据均保存在设备本地的应用容器内（并通过 App Group <code>group.com.lingqi.dialio</code> 与主屏幕小组件本地共享）：</p>
+          <ul class="policy-list">
+            <li><strong>计时器数据与记录：</strong>倒计时预设、间歇训练序列、计时快捷方式、专注/计时记录、当前运行状态、表盘风格、配色（含自定义表盘与强调色）及启动默认模式（<code>startup.timerMode</code>）。</li>
+            <li><strong>示例间歇指纹（<code>dialio.demoInterval</code>）：</strong>首次启动时预置一条示例间歇序列并保存本地副本，以便首次与 Chrono 同步时自动跳过未修改的示例内容。</li>
+            <li><strong>共享 Chrono 快照：</strong>在本地完整保留 <code>reminders.json</code>、<code>calendar.json</code>、<code>countdowns.json</code>、课程及壁纸主题设置，确保与 Chrono 同步时不会误删你在 Chrono 中管理的内容（包括在 Chrono 中设置的快捷方式关联）。</li>
+            <li><strong>显示与偏好设置：</strong>深浅色模式、界面风格（液态玻璃或像素风）与语言设置。</li>
+          </ul>
+          <p>小组件数据仅通过 App Group <code>group.com.lingqi.dialio</code> 与 URL Scheme <code>dialio-widget://</code> 在本机之间传递。</p>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">3</span>
+          <span class="lang-en">Syncing (iCloud, LAN &amp; Apple Watch)</span>
+          <span class="lang-zh">同步方式（iCloud、局域网与 Apple Watch）</span>
+        </h2>
+        <div class="lang-en">
+          <p>Dialio does <strong>not</strong> include a developer cloud account or third-party server (PocketBase) sync. Data leaves your device only through the following user-controlled options:</p>
+          <ul class="policy-list">
+            <li><strong>iCloud Sync (CloudKit Private Database):</strong> On signed builds carrying the CloudKit entitlement (<code>iCloud.com.lingqi.chrono</code>), enabling iCloud Sync keeps your dials, shortcuts, interval timers, focus logs, and shared Chrono snapshot synced through your own <strong>private iCloud database</strong>. Unsigned or sideloaded builds disable CloudKit automatically. Developer Lingqi Mo cannot access or read your private iCloud data.</li>
+            <li><strong>Local Network (LAN) Sync:</strong> When you enable discovery and sync two devices on the same Wi-Fi network, Dialio finds nearby Chrono or Dialio devices via Bonjour/mDNS (<code>_chronosync._tcp</code>), negotiates keys via <strong>P-256 ECDH &amp; HKDF-SHA256</strong>, verifies a <strong>6-digit pairing code</strong> on both screens, and encrypts every frame with <strong>AES-256-GCM</strong>. No cloud server is involved.</li>
+            <li><strong>Apple Watch Sync (WatchConnectivity):</strong> On iOS, Dialio exchanges live timer state directly with the companion <strong>Dialio</strong> Apple Watch app (<code>com.lingqi.dialio.watchkitapp</code>). The Watch app can also run independently when away from your iPhone and resyncs pending timer changes when reconnected.</li>
+            <li><strong>Manual Backup &amp; Restore:</strong> You can export or import portable <code>todo-backup</code> JSON files at any time.</li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <p>Dialio <strong>不包含</strong>开发者云账号或第三方服务器（PocketBase）同步功能。数据仅通过以下由你主动控制的途径离开本机：</p>
+          <ul class="policy-list">
+            <li><strong>iCloud 同步（CloudKit 私有数据库）：</strong>在具备 CloudKit 权限（<code>iCloud.com.lingqi.chrono</code>）的已签名版本中，开启 iCloud 同步后会通过你个人账户下的 <strong>iCloud 私有数据库</strong>同步表盘、快捷方式、间歇序列、计时记录及共享 Chrono 快照。未签名或侧载版本会自动禁用 CloudKit。开发者无法访问或读取你的私有 iCloud 数据。</li>
+            <li><strong>局域网（LAN）加密直连同步：</strong>两台设备连接同一 Wi-Fi 并开启发现后，Dialio 会通过 Bonjour/mDNS（<code>_chronosync._tcp</code>）发现附近的 Chrono 或 Dialio 设备，经 <strong>P-256 ECDH 与 HKDF-SHA256</strong> 协商密钥，在双方屏幕核对 <strong>6 位配对码</strong>后使用 <strong>AES-256-GCM</strong> 加密直连传输，全程不经过云端服务器。</li>
+            <li><strong>Apple Watch 同步（WatchConnectivity）：</strong>iOS 端会与配套的 <strong>Dialio</strong> 手表应用（<code>com.lingqi.dialio.watchkitapp</code>）直接同步计时状态；手表端亦支持脱离 iPhone 独立运行，重连后自动补传待同步的状态变更。</li>
+            <li><strong>手动备份与恢复：</strong>你可随时导出或导入兼容跨平台的 <code>todo-backup</code> JSON 备份文件。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">4</span>
+          <span class="lang-en">External Network Requests</span>
+          <span class="lang-zh">外部网络请求</span>
+        </h2>
+        <div class="lang-en">
+          <ul class="policy-list">
+            <li><strong>App Store Update Check:</strong> At most once every 6 hours on launch/foreground (or when manually tapped in Settings), Dialio queries Apple's public iTunes Lookup API (<code>https://itunes.apple.com/lookup</code>) using Dialio's public App Store ID (<code>6852206591</code>) to check whether a newer release is available. No API key, sign-in, or personal data is sent.</li>
+          </ul>
+          <p>Dialio does not fetch external calendar subscriptions, holiday feeds, analytics endpoints, or advertising assets.</p>
+        </div>
+        <div class="lang-zh">
+          <ul class="policy-list">
+            <li><strong>App Store 版本检查：</strong>在启动或回到前台时（最多每 6 小时一次，或在设置中手动检查），Dialio 会使用自身公开的 App Store ID（<code>6852206591</code>）请求 Apple 公开接口 <code>https://itunes.apple.com/lookup</code>，以检查是否有新版本。不发送任何密钥、登录态或个人信息。</li>
+          </ul>
+          <p>Dialio 不会请求外部日历订阅、节假日源、统计分析接口或广告资源。</p>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">5</span>
+          <span class="lang-en">Device Permissions We Request</span>
+          <span class="lang-zh">设备权限使用说明</span>
+        </h2>
+        <div class="lang-en">
+          <p>Dialio requests system permissions only when needed for timer functionality:</p>
+        </div>
+        <div class="lang-zh">
+          <p>Dialio 仅在计时功能需要时按需申请系统权限：</p>
+        </div>
+
+        <div class="perm-table-wrap">
+          <table class="perm-table">
+            <thead>
+              <tr>
+                <th><span class="lang-en">Permission / Entitlement</span><span class="lang-zh">权限 / 能力</span></th>
+                <th><span class="lang-en">Purpose &amp; Data Handling</span><span class="lang-zh">使用目的与处理方式</span></th>
+                <th><span class="lang-en">Optional?</span><span class="lang-zh">是否可选</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Notifications &amp; Time-Sensitive Alerts</span><span class="lang-zh">通知与时效性提醒权限</span></strong><br>
+                  <small style="color: var(--text-secondary);">UserNotifications, com.apple.developer.usernotifications.time-sensitive</small>
+                </td>
+                <td>
+                  <span class="lang-en">Requested when you first start a countdown or interval timer so Dialio can ring when time is up while in the background.</span>
+                  <span class="lang-zh">在你首次启动倒计时或间歇计时时请求，用于应用在后台时按时响铃提醒。</span>
+                </td>
+                <td><span class="lang-en">Only for timer alerts</span><span class="lang-zh">仅结束响铃需要</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Local Network</span><span class="lang-zh">本地网络权限</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSLocalNetworkUsageDescription, _chronosync._tcp / macOS network.client &amp; network.server</small>
+                </td>
+                <td>
+                  <span class="lang-en">Used only to discover and sync directly with your nearby Chrono or Dialio devices on the same Wi-Fi.</span>
+                  <span class="lang-zh">仅用于在同一 Wi-Fi 下发现并加密直连同步附近的 Chrono 或 Dialio 设备。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Live Activities &amp; Widgets</span><span class="lang-zh">实时活动与小组件</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSSupportsLiveActivities, App Group (group.com.lingqi.dialio)</small>
+                </td>
+                <td>
+                  <span class="lang-en">Displays active timer progress locally on your Lock Screen, Dynamic Island, and Home Screen widgets.</span>
+                  <span class="lang-zh">仅在本地锁屏、灵动岛与桌面小组件显示当前计时进度。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Photo Library (Add / Picker)</span><span class="lang-zh">照片图库（选取 / 保存）</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSPhotoLibraryAddUsageDescription / Photo Picker</small>
+                </td>
+                <td>
+                  <span class="lang-en">Used only when you pick an image for an interval step or save an image to your Photo Library. Images stay on your device (or sync privately if you enable Media sync).</span>
+                  <span class="lang-zh">仅在你主动为间歇步骤选取配图或保存图片至照片图库时使用。图片保存在本机（开启媒体同步时仅在你的设备间私有同步）。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">User-Selected Files &amp; Printing (macOS)</span><span class="lang-zh">文件读写与打印（macOS）</span></strong><br>
+                  <small style="color: var(--text-secondary);">com.apple.security.files.user-selected.read-write, com.apple.security.print</small>
+                </td>
+                <td>
+                  <span class="lang-en">Grants access strictly to files selected via system panels when exporting or importing JSON backups.</span>
+                  <span class="lang-zh">仅允许访问你在系统面板中选定的文件，用于导出或导入 JSON 备份。</span>
+                </td>
+                <td><span class="lang-en">Only on user action</span><span class="lang-zh">仅主动操作时</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="policy-callout">
+          <span class="lang-en"><strong>Shared-Target Declarations Not Used by Dialio:</strong> Because Dialio is built from the same Xcode project as Chrono, its manifest includes keys for <code>AlarmKit</code>, <code>Calendar</code>, <code>Reminders</code>, <code>Contacts</code>, <code>Location</code>, and <code>Camera</code>. Dialio is strictly a timer and does <strong>not</strong> access or request any of those features.</span>
+          <span class="lang-zh"><strong>共用工程中未使用的声明说明：</strong>由于 Dialio 与 Chrono 共用同一 Xcode 工程，清单文件中包含 <code>AlarmKit</code>、日历、提醒事项、通讯录、位置及相机等键名；但 Dialio 只是计时器，<strong>不会</strong>请求或使用上述任何数据或权限。</span>
+        </div>
+      </section>
+
+      <!-- Section 6 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">6</span>
+          <span class="lang-en">No Analytics, No Advertising, No Data Selling</span>
+          <span class="lang-zh">无统计分析、无广告、不出售数据</span>
+        </h2>
+        <div class="lang-en">
+          <p>Dialio does <strong>not</strong> integrate third-party analytics SDKs, crash-reporting trackers, behavioral profiling libraries, or advertising networks. We do not sell, rent, or trade your personal information or timer logs to any third party.</p>
+        </div>
+        <div class="lang-zh">
+          <p>Dialio <strong>不集成</strong>任何第三方数据分析 SDK、崩溃追踪器、行为画像库或广告网络。我们不会向任何第三方出售、出租或交易你的个人信息或计时记录。</p>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">7</span>
+          <span class="lang-en">Data Security, Retention &amp; Deletion</span>
+          <span class="lang-zh">数据安全、保留期限与删除权利</span>
+        </h2>
+        <div class="lang-en">
+          <ul class="policy-list">
+            <li><strong>Security:</strong> Release builds enforce HTTPS for update checks, and LAN Sync encrypts direct device-to-device traffic with AES-256-GCM after 6-digit pairing code verification.</li>
+            <li><strong>Retention &amp; Deletion:</strong> Local data remains on your device until you delete individual presets/logs, clear app data, or uninstall Dialio. You can forget paired LAN devices anytime, or turn off iCloud Sync and manage iCloud data in System Settings → Apple Account → iCloud.</li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <ul class="policy-list">
+            <li><strong>传输安全：</strong>正式版本对外检查更新强制使用 HTTPS；局域网同步在核对 6 位配对码后使用 AES-256-GCM 对设备间流量端到端加密。</li>
+            <li><strong>保留与删除：</strong>本地数据保留在你的设备上，直至你手动删除预设或计时记录、清除应用数据或卸载应用。你可随时忘记已配对局域网设备，或在系统设置 → Apple 账户 → iCloud 中关闭并管理 iCloud 数据。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 8 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">8</span>
+          <span class="lang-en">Children's Privacy</span>
+          <span class="lang-zh">儿童隐私保护</span>
+        </h2>
+        <div class="lang-en">
+          <p>Dialio is a general-purpose timer utility and is not directed to children under 13 years of age (or the applicable minimum age in your jurisdiction). We do not knowingly collect personal data from children.</p>
+        </div>
+        <div class="lang-zh">
+          <p>Dialio 是一款通用计时工具，并非面向 13 周岁以下（或你所在司法辖区规定的最低年龄以下）儿童设计，我们不会故意收集儿童的个人信息。</p>
+        </div>
+      </section>
+
+      <!-- Section 9 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">9</span>
+          <span class="lang-en">Updates &amp; Contact Us</span>
+          <span class="lang-zh">政策更新与联系方式</span>
+        </h2>
+        <div class="lang-en">
+          <p>We may update this Privacy Policy as Dialio improves or legal requirements change. Updates will be published at <a class="policy-link" href="https://lmo2027.xyz/dialio/privacy">https://lmo2027.xyz/dialio/privacy</a> with a revised effective date.</p>
+          <ul class="policy-list">
+            <li><strong>Developer:</strong> Lingqi Mo</li>
+            <li><strong>Email:</strong> <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></li>
+            <li><strong>Support Page:</strong> <a class="policy-link" href="/dialio/support">https://lmo2027.xyz/dialio/support</a></li>
+            <li><strong>Chrono Privacy Policy:</strong> <a class="policy-link" href="https://lingqi0001.github.io/chrono-privacy/">https://lingqi0001.github.io/chrono-privacy/</a></li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <p>随着 Dialio 功能完善或法律法规要求变化，我们可能会不时修订本隐私政策，并在 <a class="policy-link" href="https://lmo2027.xyz/dialio/privacy">https://lmo2027.xyz/dialio/privacy</a> 发布最新版本及生效日期。</p>
+          <ul class="policy-list">
+            <li><strong>开发者：</strong>Lingqi Mo（莫令琪）</li>
+            <li><strong>联系邮箱：</strong><a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></li>
+            <li><strong>技术支持页面：</strong><a class="policy-link" href="/dialio/support">https://lmo2027.xyz/dialio/support</a></li>
+            <li><strong>Chrono 隐私政策：</strong><a class="policy-link" href="https://lingqi0001.github.io/chrono-privacy/">https://lingqi0001.github.io/chrono-privacy/</a></li>
+          </ul>
+        </div>
+      </section>
+
+    </article>
+
+    <footer class="policy-footer">
+      <span class="lang-en">© 2026 Lingqi Mo · Dialio Privacy Policy</span>
+      <span class="lang-zh">© 2026 Lingqi Mo · Dialio 隐私政策</span>
+    </footer>
+
+  </main>
+
+  <div id="copy-toast" class="copy-toast"></div>
+
+  <script>
+    function setLang(lang) {
+      const normalized = lang === 'zh' ? 'zh' : 'en';
+      document.documentElement.setAttribute('data-lang', normalized);
+      document.documentElement.setAttribute('lang', normalized === 'zh' ? 'zh-CN' : 'en');
+      localStorage.setItem('dialio_privacy_lang', normalized);
+      document.getElementById('btn-lang-en').classList.toggle('active', normalized === 'en');
+      document.getElementById('btn-lang-zh').classList.toggle('active', normalized === 'zh');
+      document.title = normalized === 'zh'
+        ? '隐私政策 — Dialio | Lingqi Mo'
+        : 'Privacy Policy — Dialio | Lingqi Mo';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('copy-toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copySupportEmail() {
+      const email = 'moss932888@gmail.com';
+      const isZh = document.documentElement.getAttribute('data-lang') === 'zh';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => {
+          showToast(isZh ? '已复制邮箱：' + email : 'Copied: ' + email);
+        }).catch(() => {
+          window.location.href = 'mailto:' + email;
+        });
+      } else {
+        window.location.href = 'mailto:' + email;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const initialLang = document.documentElement.getAttribute('data-lang') || 'en';
+      setLang(initialLang);
+
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('dialio_privacy_theme', next);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
