@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Privacy Policy for Suro (书络) — a local-first timetable, homework, and exam schedule app for iOS, iPadOS, and macOS by Lingqi Mo.">
+  <title>Privacy Policy — Suro | Lingqi Mo</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Theme & Language Init Script -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('suro_privacy_theme');
+      if (savedTheme) {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } else {
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+      }
+      const params = new URLSearchParams(window.location.search);
+      const paramLang = params.get('lang');
+      const savedLang = localStorage.getItem('suro_privacy_lang');
+      const browserIsZh = (navigator.language || '').toLowerCase().startsWith('zh');
+      const lang = (paramLang === 'zh' || paramLang === 'en')
+        ? paramLang
+        : (savedLang === 'zh' || savedLang === 'en')
+          ? savedLang
+          : (browserIsZh ? 'zh' : 'en');
+      document.documentElement.setAttribute('data-lang', lang);
+    })();
+  </script>
+
+  <style>
+    :root {
+      --card-bg: rgba(246, 238, 230, 0.65);
+      --card-dark: #2c2724;
+      --text-primary: #332b25;
+      --text-secondary: #857467;
+      --glass-border: rgba(186, 166, 149, 0.34);
+      --glass-shadow: 0 20px 50px -12px rgba(100, 85, 75, 0.08);
+      --card-border-radius: 32px;
+      --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --action-btn-text: #fff;
+      --lang-btn-active-text: #fff;
+    }
+
+    [data-theme="dark"] {
+      --card-bg: rgba(30, 26, 23, 0.72);
+      --card-dark: #eee7e1;
+      --text-primary: #f5ece3;
+      --text-secondary: #beb0a2;
+      --glass-border: rgba(222, 203, 183, 0.16);
+      --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.45);
+      --action-btn-text: #24201d;
+      --lang-btn-active-text: #24201d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      overflow-y: scroll;
+      overflow-x: hidden;
+    }
+
+    body {
+      background: #f2e7dc;
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    [data-theme="dark"] body {
+      background: #171412;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(163, 127, 101, 0.14);
+    }
+
+    [data-theme="dark"] code {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Organic Sand Dunes Background */
+    .dune-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .dune-bg svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    [data-theme="dark"] .dune-bg {
+      opacity: 0.16;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Floating Pill Header */
+    header.container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 48px);
+      max-width: 960px;
+      z-index: 1000;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header-wrapper {
+      width: 100%;
+      background: #f1e6da;
+      border: 1px solid rgba(186, 166, 149, 0.45);
+      border-radius: 40px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow:
+        0 30px 60px -15px rgba(100, 85, 75, 0.15),
+        0 12px 24px -8px rgba(100, 85, 75, 0.1),
+        0 1px 2px rgba(255, 255, 255, 0.7) inset,
+        0 -1px 1px rgba(186, 166, 149, 0.3) inset;
+    }
+
+    [data-theme="dark"] .header-wrapper {
+      background: #24201d;
+      border: 1px solid rgba(222, 203, 183, 0.15);
+      box-shadow:
+        0 30px 60px -15px rgba(0, 0, 0, 0.55),
+        0 12px 24px -8px rgba(0, 0, 0, 0.45),
+        0 1px 2px rgba(255, 255, 255, 0.08) inset,
+        0 -1px 1px rgba(0, 0, 0, 0.25) inset;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 4px 4px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--card-dark);
+      color: var(--action-btn-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .nav-pill-link {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--glass-border);
+      transition: background 0.2s ease;
+    }
+
+    [data-theme="dark"] .nav-pill-link {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-pill-link:hover {
+      background: rgba(186, 166, 149, 0.28);
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.48);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    [data-theme="dark"] .lang-switch {
+      background: rgba(30, 26, 23, 0.65);
+    }
+
+    .lang-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--card-dark);
+      color: var(--lang-btn-active-text);
+    }
+
+    .action-btn-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    [data-theme="dark"] .action-btn-circle {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .action-btn-circle:hover {
+      background: rgba(186, 166, 149, 0.28);
+    }
+
+    #theme-toggle .sun-icon { display: none; }
+    #theme-toggle .moon-icon { display: block; }
+    [data-theme="dark"] #theme-toggle .sun-icon { display: block; }
+    [data-theme="dark"] #theme-toggle .moon-icon { display: none; }
+
+    .email-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 3px 3px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1px solid var(--glass-border);
+    }
+
+    [data-theme="dark"] .email-pill {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .email-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .main-content {
+      padding-top: 104px;
+    }
+
+    /* Cards */
+    .policy-hero {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-border-radius);
+      padding: 36px 38px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      margin-bottom: 24px;
+    }
+
+    .policy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      background: rgba(186, 166, 149, 0.22);
+      border: 1px solid rgba(186, 166, 149, 0.38);
+      margin-bottom: 16px;
+    }
+
+    [data-theme="dark"] .policy-badge {
+      background: rgba(222, 203, 183, 0.1);
+      border-color: rgba(222, 203, 183, 0.2);
+    }
+
+    .policy-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.9rem, 3.6vw, 2.65rem);
+      line-height: 1.15;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+    }
+
+    .policy-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 780px;
+      line-height: 1.7;
+    }
+
+    .policy-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--glass-border);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .policy-meta-row strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .glance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .glance-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 20px 22px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .glance-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .glance-value {
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .glance-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .policy-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-border-radius);
+      padding: 36px 38px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .policy-section + .policy-section {
+      margin-top: 32px;
+      padding-top: 28px;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    .policy-section h2 {
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      margin-bottom: 12px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(163, 127, 101, 0.18);
+      color: var(--text-primary);
+      border: 1px solid rgba(163, 127, 101, 0.28);
+    }
+
+    [data-theme="dark"] .section-num {
+      background: rgba(212, 163, 115, 0.16);
+      border-color: rgba(212, 163, 115, 0.3);
+    }
+
+    .policy-section p {
+      color: var(--text-primary);
+      font-size: 0.96rem;
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+
+    .policy-section p:last-child {
+      margin-bottom: 0;
+    }
+
+    .policy-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .policy-list li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
+    .policy-list li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 11px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #a37f65;
+    }
+
+    [data-theme="dark"] .policy-list li::before {
+      background: #d4a373;
+    }
+
+    .perm-table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .perm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    .perm-table th {
+      padding: 12px 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(125, 125, 125, 0.05);
+    }
+
+    .perm-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      vertical-align: top;
+      line-height: 1.6;
+    }
+
+    .perm-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .policy-callout {
+      margin-top: 14px;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: rgba(186, 166, 149, 0.16);
+      border: 1px solid rgba(186, 166, 149, 0.34);
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    [data-theme="dark"] .policy-callout {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(222, 203, 183, 0.18);
+    }
+
+    .policy-link {
+      color: #8c5e3c;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    [data-theme="dark"] .policy-link {
+      color: #e0b386;
+    }
+
+    .policy-footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--card-dark);
+      color: var(--action-btn-text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Language visibility */
+    .lang-zh { display: none; }
+    html[data-lang="zh"] .lang-en { display: none; }
+    html[data-lang="zh"] .lang-zh { display: block; }
+    html[data-lang="zh"] span.lang-zh,
+    html[data-lang="zh"] strong.lang-zh { display: inline; }
+    span.lang-en, strong.lang-en { display: inline; }
+    html[data-lang="zh"] span.lang-en,
+    html[data-lang="zh"] strong.lang-en { display: none; }
+
+    @media (max-width: 768px) {
+      header.container {
+        width: calc(100% - 28px);
+      }
+      .container {
+        padding: 0 14px;
+      }
+      .policy-hero, .policy-card {
+        padding: 24px 20px;
+        border-radius: 24px;
+      }
+      .email-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Smooth Organic Sand Dunes Background -->
+  <div class="dune-bg">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="dune-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f2e7dc" />
+          <stop offset="50%" stop-color="#e7d6c7" />
+          <stop offset="100%" stop-color="#dcbfa8" />
+        </linearGradient>
+        <linearGradient id="dune-grad-2" x1="10%" y1="100%" x2="90%" y2="0%">
+          <stop offset="0%" stop-color="#dcbfa8" />
+          <stop offset="50%" stop-color="#ebdccf" />
+          <stop offset="100%" stop-color="#f5ece3" />
+        </linearGradient>
+        <linearGradient id="dune-grad-3" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ecdcd0" />
+          <stop offset="50%" stop-color="#ceb29c" />
+          <stop offset="100%" stop-color="#bfa28c" />
+        </linearGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#dune-grad-1)" />
+      <path d="M0 250 C 400 150, 800 450, 1440 300 L 1440 900 L 0 900 Z" fill="url(#dune-grad-2)" opacity="0.65" />
+      <path d="M0 480 C 350 600, 950 350, 1440 550 L 1440 900 L 0 900 Z" fill="url(#dune-grad-3)" opacity="0.4" />
+      <path d="M0 720 C 500 600, 900 850, 1440 700 L 1440 900 L 0 900 Z" fill="url(#dune-grad-2)" opacity="0.3" />
+    </svg>
+  </div>
+
+  <!-- Floating Pill Header -->
+  <header class="container">
+    <div class="header-wrapper">
+      <a href="/suro/privacy" class="brand-pill">
+        <span class="brand-avatar">S</span>
+        <span class="brand-text">
+          <span class="brand-title">Suro</span>
+          <span class="brand-sub">
+            <span class="lang-en">Privacy Policy</span>
+            <span class="lang-zh">书络 · 隐私政策</span>
+          </span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <a href="/suro/support" class="nav-pill-link">
+          <span class="lang-en">Support</span>
+          <span class="lang-zh">技术支持</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <span class="lang-btn" id="btn-lang-en" onclick="setLang('en')">EN</span>
+          <span class="lang-btn" id="btn-lang-zh" onclick="setLang('zh')">中</span>
+        </div>
+        <button id="theme-toggle" class="action-btn-circle" title="Toggle Theme" aria-label="Toggle Theme">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <div class="email-pill">
+          <span class="email-text">moss932888@gmail.com</span>
+          <button class="action-btn-circle" title="Copy Support Email" aria-label="Copy Support Email" onclick="copySupportEmail()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+
+    <!-- Hero Card -->
+    <section class="policy-hero">
+      <div class="policy-badge">
+        <span class="lang-en">Suro · Timetable App · Privacy Policy</span>
+        <span class="lang-zh">Suro 书络 · 课表应用 · 隐私政策</span>
+      </div>
+
+      <h1 class="policy-title">
+        <span class="lang-en">Privacy Policy for Suro</span>
+        <span class="lang-zh">Suro（书络）隐私政策</span>
+      </h1>
+
+      <p class="policy-subtitle lang-en">
+        Suro is a local-first timetable app for iOS, iPadOS, and macOS (Mac Catalyst) built on the Chrono engine. It puts your weekly classes, homework, exams, schedule changes, widgets, and countdown Live Activities in one calm place. Your data stays on your device by default, with optional private iCloud Sync, encrypted Local Network Sync, and optional server sync when you choose them.
+      </p>
+      <p class="policy-subtitle lang-zh">
+        Suro（书络）是一款基于 Chrono 核心构建的本地优先课表应用，支持 iOS、iPadOS 与 macOS（Mac Catalyst），将一周课表、课程作业、考试、调停课变动、桌面小组件与实时活动倒计时汇集于一处。你的数据默认保存在设备本地，仅在你主动开启时使用私有 iCloud 同步、加密局域网直连同步或可选服务器同步。
+      </p>
+
+      <div class="policy-meta-row">
+        <div>
+          <span class="lang-en"><strong>Effective Date:</strong> December 24, 2026</span>
+          <span class="lang-zh"><strong>生效日期：</strong>2026 年 12 月 24 日</span>
+        </div>
+        <div>
+          <span class="lang-en"><strong>Platforms:</strong> iOS, iPadOS, macOS (<code>com.lingqi.suro</code>)</span>
+          <span class="lang-zh"><strong>适用平台：</strong>iOS、iPadOS、macOS（<code>com.lingqi.suro</code>）</span>
+        </div>
+        <div>
+          <span class="lang-en"><strong>Developer:</strong> Lingqi Mo</span>
+          <span class="lang-zh"><strong>开发者：</strong>Lingqi Mo（莫令琪）</span>
+        </div>
+        <div>
+          <span class="lang-en"><strong>Contact:</strong> <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></span>
+          <span class="lang-zh"><strong>联系邮箱：</strong><a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- At a Glance Grid -->
+    <section class="glance-grid" aria-label="Privacy Summary">
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Storage Model</span><span class="lang-zh">存储模式</span></span>
+        <span class="glance-value"><span class="lang-en">Local-First</span><span class="lang-zh">本地优先</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">Works offline without creating an account. Courses, homework, exams, and custom backgrounds live on your device.</span>
+          <span class="lang-zh">无需注册登录即可离线使用，课程、作业、考试及自定义背景默认仅保存在本机。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Sync Options</span><span class="lang-zh">同步方式</span></span>
+        <span class="glance-value"><span class="lang-en">iCloud, LAN &amp; Optional Server</span><span class="lang-zh">iCloud / 局域网 / 可选服务器</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">Syncs seamlessly with Chrono using your private iCloud database (CloudKit), encrypted Wi-Fi LAN Sync, or optional HTTPS server sync.</span>
+          <span class="lang-zh">可通过个人私有 iCloud（CloudKit）、加密局域网直连或可选 HTTPS 服务器与 Chrono 无缝同步。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Tracking &amp; Ads</span><span class="lang-zh">追踪与广告</span></span>
+        <span class="glance-value"><span class="lang-en">Zero Tracking</span><span class="lang-zh">零追踪 / 无广告</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">No third-party analytics SDKs, no ad networks, no crash trackers, and no selling or sharing of personal data.</span>
+          <span class="lang-zh">不接入任何第三方统计 SDK、广告网络或崩溃追踪器，绝不出售或共享用户数据。</span>
+        </span>
+      </div>
+      <div class="glance-card">
+        <span class="glance-label"><span class="lang-en">Your Control</span><span class="lang-zh">数据控制权</span></span>
+        <span class="glance-value"><span class="lang-en">Export &amp; Delete Anytime</span><span class="lang-zh">随时导出与删除</span></span>
+        <span class="glance-desc">
+          <span class="lang-en">Export portable JSON backups, clear example courses in one tap, revoke permissions anytime, or delete synced data.</span>
+          <span class="lang-zh">支持导出跨平台 JSON 备份、一键清除示例课程、随时撤回权限或清理同步数据。</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Policy Body -->
+    <article class="policy-card">
+
+      <!-- Section 1 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">1</span>
+          <span class="lang-en">Scope &amp; Overview</span>
+          <span class="lang-zh">适用范围与概述</span>
+        </h2>
+        <div class="lang-en">
+          <p>This Privacy Policy applies to the <strong>Suro</strong> application across iOS, iPadOS, and macOS (Mac Catalyst), including bundle identifier <code>com.lingqi.suro</code>, widget extension <code>com.lingqi.suro.widgets</code>, and App Group <code>group.com.lingqi.suro</code> (localized as <em>书络</em> in Simplified Chinese and <em>書絡</em> in Traditional Chinese), developed and maintained by <strong>Lingqi Mo</strong>.</p>
+          <p>Suro is designed as a focused timetable companion to Chrono. It runs offline without requiring an account, and preserves the full shared Chrono data snapshot locally so syncing with Chrono never drops data that Suro does not display.</p>
+        </div>
+        <div class="lang-zh">
+          <p>本隐私政策适用于由 <strong>Lingqi Mo（莫令琪）</strong> 开发并维护的 <strong>Suro</strong> 应用（简体中文名：<em>书络</em>，繁體中文名：<em>書絡</em>），涵盖 iOS、iPadOS 与 macOS（Mac Catalyst）平台，包含主应用 <code>com.lingqi.suro</code>、小组件扩展 <code>com.lingqi.suro.widgets</code> 及 App Group <code>group.com.lingqi.suro</code>。</p>
+          <p>Suro 是 Chrono 的独立课表应用，无需注册账号即可离线使用。为确保与 Chrono 双向同步时不丢失 Suro 未展示的内容，Suro 会在本机完整保留共享数据快照。</p>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">2</span>
+          <span class="lang-en">Information Stored Locally on Your Device</span>
+          <span class="lang-zh">设备本地存储的信息</span>
+        </h2>
+        <div class="lang-en">
+          <p>All content you create, import, or sync in Suro is stored locally inside the app's container (and shared with its Home Screen widget via App Group <code>group.com.lingqi.suro</code>):</p>
+          <ul class="policy-list">
+            <li><strong>Timetable &amp; Academic Data:</strong> Terms, bell/period schedules, courses, rooms, teachers, class times, schedule changes (cancelled, moved, and make-up classes), exams, holidays, and linked homework reminders.</li>
+            <li><strong>Shared Chrono Snapshot:</strong> Full snapshot records (<code>reminders.json</code>, <code>calendar.json</code>, <code>countdowns.json</code>, timer logs, and wallpaper/theme settings) kept intact so syncing with Chrono never erases reminders, countdowns, or study time you manage in Chrono.</li>
+            <li><strong>Example Courses Fingerprint (<code>suro.demoPrints</code>):</strong> On first launch, Suro seeds example courses and saves local hashes of them so untouched examples are automatically excluded during your first sync with Chrono.</li>
+            <li><strong>Appearance &amp; Preferences:</strong> Selected UI style (Liquid Glass or Pixel), custom course colors, wallpaper or chosen background photo, alert preferences, language, and widget state.</li>
+          </ul>
+          <p>Widget data is shared strictly on-device between Suro and <code>SuroWidgets</code> via App Group <code>group.com.lingqi.suro</code> and URL scheme <code>suro-widget://</code>.</p>
+        </div>
+        <div class="lang-zh">
+          <p>你在 Suro 中创建、导入或同步的所有内容均保存在设备本地的应用容器内（并通过 App Group <code>group.com.lingqi.suro</code> 与桌面小组件本地共享）：</p>
+          <ul class="policy-list">
+            <li><strong>课表与学业数据：</strong>学期信息、作息节次、课程、教室、教师、上课时间、调停课/补课记录、考试、假期及关联的课程作业。</li>
+            <li><strong>共享 Chrono 快照：</strong>在本地完整保留 <code>reminders.json</code>、<code>calendar.json</code>、<code>countdowns.json</code>、计时记录与外观壁纸设置，确保与 Chrono 同步时不会误删你在 Chrono 中管理的提醒、倒数日或学习时长。</li>
+            <li><strong>示例课程指纹（<code>suro.demoPrints</code>）：</strong>首次启动时预置示例课程并记录本地哈希指纹，以便在你首次与 Chrono 同步时自动忽略未修改的示例课程。</li>
+            <li><strong>外观与偏好设置：</strong>界面风格（液态玻璃或像素风）、自定义课程配色、壁纸或自选背景照片、提醒设置、语言偏好及小组件状态。</li>
+          </ul>
+          <p>小组件数据仅通过 App Group <code>group.com.lingqi.suro</code> 及 URL Scheme <code>suro-widget://</code> 在本机 Suro 主应用与 <code>SuroWidgets</code> 之间传递。</p>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">3</span>
+          <span class="lang-en">iCloud Sync, LAN Sync &amp; Optional Server Sync</span>
+          <span class="lang-zh">iCloud 同步、局域网同步与可选服务器同步</span>
+        </h2>
+        <div class="lang-en">
+          <ul class="policy-list">
+            <li><strong>iCloud Sync (CloudKit Private Database):</strong> On signed builds carrying the CloudKit entitlement (<code>iCloud.com.lingqi.chrono</code>), you can optionally enable iCloud Sync to keep your courses, homework, study time from Chrono, and other selected categories in sync through your own <strong>private iCloud database</strong>. Unsigned or sideloaded builds disable CloudKit automatically. Developer Lingqi Mo cannot access or read your private iCloud data.</li>
+            <li><strong>Local Network (LAN) Sync:</strong> When you enable discovery and open Sync on two devices on the same Wi-Fi network, Suro discovers nearby Chrono or Suro devices via Bonjour/mDNS (<code>_chronosync._tcp</code>), negotiates keys via <strong>P-256 ECDH &amp; HKDF-SHA256</strong>, verifies a <strong>6-digit pairing code</strong> on both screens, and encrypts traffic directly with <strong>AES-256-GCM</strong>. Untouched Suro example courses are excluded on first sync. No cloud server is involved.</li>
+            <li><strong>Optional Self-Hosted / PocketBase Cloud Sync:</strong> If you explicitly configure an HTTPS sync server URL and sign in (where available), the app syncs an encrypted-in-transit snapshot (<code>todo_snapshots</code>) and stores your email, password hash (server-side), and local session token solely for syncing. To determine cloud service region availability, Suro reads the App Store storefront country code (<code>Storefront.current</code>) strictly <strong>in memory</strong>—never inferred from language, locale, or IP, and never persisted to a user profile.</li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <ul class="policy-list">
+            <li><strong>iCloud 同步（CloudKit 私有数据库）：</strong>在具备 CloudKit 权限（<code>iCloud.com.lingqi.chrono</code>）的已签名版本中，你可以开启 iCloud 同步，通过你个人账户下的 <strong>iCloud 私有数据库</strong>与 Chrono 同步课程、作业、专注学习时长及其他勾选分类。未签名或侧载版本会自动禁用 CloudKit。开发者无法访问或读取你的私有 iCloud 数据。</li>
+            <li><strong>局域网（LAN）加密直连同步：</strong>两台设备连接同一 Wi-Fi 并开启发现后，Suro 会通过 Bonjour/mDNS（<code>_chronosync._tcp</code>）发现附近的 Chrono 或 Suro 设备，经 <strong>P-256 ECDH 与 HKDF-SHA256</strong> 协商密钥，在双方屏幕核对 <strong>6 位配对码</strong>后使用 <strong>AES-256-GCM</strong> 加密直连传输。首次同步会自动排除未修改的示例课程，全程不经过云端服务器。</li>
+            <li><strong>可选自托管 / PocketBase 云同步：</strong>仅当你主动填写 HTTPS 同步服务器地址并登录时（视可用地区而定），应用会通过 HTTPS 传输快照（<code>todo_snapshots</code>），并仅用于同步保存邮箱、服务端密码哈希与本地登录令牌。判断云服务地区可用性时，Suro 仅在<strong>内存中</strong>读取 App Store 商店国家代码（<code>Storefront.current</code>），绝不依据语言、地区或 IP 推断，也不会写入用户资料。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">4</span>
+          <span class="lang-en">External Requests (App Store Check, Holidays &amp; .ics Feeds)</span>
+          <span class="lang-zh">外部网络请求（版本检查、节假日与 .ics 订阅）</span>
+        </h2>
+        <div class="lang-en">
+          <p>Suro contacts external servers only for the following limited features:</p>
+          <ul class="policy-list">
+            <li><strong>App Store Update Check:</strong> At most once every 6 hours on launch/foreground (or when manually tapped in Settings), Suro queries Apple's public iTunes Lookup API (<code>https://itunes.apple.com/lookup</code>) using Suro's public App Store ID (<code>6851880616</code>) to check whether a newer version is available. No API key, sign-in, or personal data is sent.</li>
+            <li><strong>Public Holiday Feeds:</strong> When you load holidays by region, Suro fetches public <code>.ics</code> files in fallback order from Apple public iCloud holiday feeds (<code>calendars.icloud.com/holidays/</code>), mainland China mirrors (<code>cdn.jsdmirror.com</code>, <code>fastly.jsdelivr.com</code>, <code>www.shuyz.com</code> for China only), and Google public holiday calendars (<code>calendar.google.com/calendar/ical/</code>), with a built-in China fallback when offline.</li>
+            <li><strong>User-Provided Calendar Feeds (<code>.ics</code>):</strong> When you enter an <code>https://</code> or <code>webcal://</code> link to import classes or calendars, Suro fetches that URL directly from your device. Pasting ICS text or importing CSV/TSV/JSON files works completely offline.</li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <p>除可选同步外，Suro 仅在以下有限场景下发起外部网络请求：</p>
+          <ul class="policy-list">
+            <li><strong>App Store 版本检查：</strong>在启动或回到前台时（最多每 6 小时一次，或在设置中手动检查），Suro 会使用自身公开的 App Store ID（<code>6851880616</code>）请求 Apple 公开接口 <code>https://itunes.apple.com/lookup</code>，以检查是否有新版本。不发送任何密钥、登录态或个人信息。</li>
+            <li><strong>公共节假日日历：</strong>当你按地区加载节假日时，Suro 会按顺序拉取公开 <code>.ics</code> 源：Apple 公开 iCloud 节假日源（<code>calendars.icloud.com/holidays/</code>）、中国大陆镜像源（仅中国地区：<code>cdn.jsdmirror.com</code>、<code>fastly.jsdelivr.com</code>、<code>www.shuyz.com</code>）以及 Google 公开节假日日历（<code>calendar.google.com/calendar/ical/</code>），中国大陆离线时回退到内置数据。</li>
+            <li><strong>手动添加的日历订阅（<code>.ics</code>）：</strong>当你在课表导入中填入 <code>https://</code> 或 <code>webcal://</code> 链接时，由设备直接请求该地址；粘贴 ICS 文本或导入 CSV/TSV/JSON 文件完全离线处理。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">5</span>
+          <span class="lang-en">Device Permissions We Request</span>
+          <span class="lang-zh">设备权限使用说明</span>
+        </h2>
+        <div class="lang-en">
+          <p>Because Suro shares the core Chrono engine, the following system permissions may be declared or requested on demand. All optional permissions can be declined or revoked in System Settings without losing access to core timetable features:</p>
+        </div>
+        <div class="lang-zh">
+          <p>由于 Suro 与 Chrono 共用核心引擎，应用按需声明或申请以下系统权限。拒绝或随时在系统设置中撤回可选权限，不会影响核心课表功能的使用：</p>
+        </div>
+
+        <div class="perm-table-wrap">
+          <table class="perm-table">
+            <thead>
+              <tr>
+                <th><span class="lang-en">Permission / Entitlement</span><span class="lang-zh">权限 / 能力</span></th>
+                <th><span class="lang-en">Purpose &amp; Data Handling</span><span class="lang-zh">使用目的与处理方式</span></th>
+                <th><span class="lang-en">Optional?</span><span class="lang-zh">是否可选</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Notifications &amp; Time-Sensitive Alerts</span><span class="lang-zh">通知与时效性提醒权限</span></strong><br>
+                  <small style="color: var(--text-secondary);">UserNotifications, com.apple.developer.usernotifications.time-sensitive</small>
+                </td>
+                <td>
+                  <span class="lang-en">Delivers class notifications, exam alerts, schedule-change notices, and linked homework reminders locally on-device.</span>
+                  <span class="lang-zh">用于在本地按时发送上课提醒、考试提醒、调停课变动通知及关联的课程作业提醒。</span>
+                </td>
+                <td><span class="lang-en">Only for alerts</span><span class="lang-zh">仅提醒功能需要</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Alarms (AlarmKit)</span><span class="lang-zh">系统闹钟权限（AlarmKit）</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSAlarmKitUsageDescription</small>
+                </td>
+                <td>
+                  <span class="lang-en">Rings a system alarm for urgent class, exam, or reminder alerts on supported Apple devices. Scheduled locally.</span>
+                  <span class="lang-zh">在支持的 Apple 设备上，于紧急课程、考试或提醒到期时响起系统闹钟。完全在本地调度。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Local Network</span><span class="lang-zh">本地网络权限</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSLocalNetworkUsageDescription, _chronosync._tcp / macOS network.client &amp; network.server</small>
+                </td>
+                <td>
+                  <span class="lang-en">Discovers and syncs directly with nearby Chrono/Suro devices on the same Wi-Fi, or connects to calendar subscriptions and sync servers you choose.</span>
+                  <span class="lang-zh">用于在同一 Wi-Fi 下发现并加密直连同步附近的 Chrono/Suro 设备，或连接你选择的日历订阅和同步服务器。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Live Activities &amp; Widgets</span><span class="lang-zh">实时活动与小组件</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSSupportsLiveActivities, App Group (group.com.lingqi.suro)</small>
+                </td>
+                <td>
+                  <span class="lang-en">Shows countdowns until class starts or ends on the Lock Screen, Dynamic Island, and Home Screen locally on-device.</span>
+                  <span class="lang-zh">仅在本地锁屏、灵动岛与主屏幕小组件显示距离上课或下课的倒计时。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Apple Calendar &amp; Reminders (EventKit)</span><span class="lang-zh">Apple 日历与提醒事项（EventKit）</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSCalendarsFullAccess*, NSCalendarsWriteOnly*, NSReminders*</small>
+                </td>
+                <td>
+                  <span class="lang-en">Declared for the shared Chrono engine to optionally read/write Apple Calendar events or Reminders locally on-device. Never uploaded to developer servers.</span>
+                  <span class="lang-zh">随共用 Chrono 引擎声明，仅在你启用相关功能时于本地读写 Apple 日历或提醒事项，不上传开发者服务器。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Camera &amp; Photos (Read / Save)</span><span class="lang-zh">相机与照片图库（选取 / 保存）</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSCameraUsageDescription, NSPhotoLibraryAddUsageDescription, Photo Picker</small>
+                </td>
+                <td>
+                  <span class="lang-en">Used when picking a custom timetable background photo, attaching an image to homework/reminders (shared engine), or saving exported images to your Photo Library.</span>
+                  <span class="lang-zh">用于选择自定义课表背景照片、为作业/提醒附加图片（共用引擎），或将导出图片保存至照片图库。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">Contacts &amp; Location (Shared Engine)</span><span class="lang-zh">通讯录与位置信息（共用引擎）</span></strong><br>
+                  <small style="color: var(--text-secondary);">NSContactsUsageDescription, NSLocationWhenInUseUsageDescription</small>
+                </td>
+                <td>
+                  <span class="lang-en">Declared by the shared Chrono engine for optional birthday import and location-based reminders. Processed locally only; never used for ads or background tracking.</span>
+                  <span class="lang-zh">由共用 Chrono 引擎声明，仅用于可选生日导入及基于位置的提醒。仅本地处理，绝不用于广告或后台追踪。</span>
+                </td>
+                <td><span class="lang-en">Yes (Optional)</span><span class="lang-zh">是（完全可选）</span></td>
+              </tr>
+              <tr>
+                <td>
+                  <strong><span class="lang-en">User-Selected Files &amp; Printing (macOS)</span><span class="lang-zh">文件读写与打印（macOS）</span></strong><br>
+                  <small style="color: var(--text-secondary);">com.apple.security.files.user-selected.read-write, com.apple.security.print</small>
+                </td>
+                <td>
+                  <span class="lang-en">Grants access strictly to files selected via system panels for importing/exporting timetables (CSV/TSV/JSON), <code>.ics</code> calendars, backups, or printing.</span>
+                  <span class="lang-zh">仅允许访问你在系统面板中选定的文件，用于导入/导出课表（CSV/TSV/JSON）、<code>.ics</code> 日历、备份或打印。</span>
+                </td>
+                <td><span class="lang-en">Only on user action</span><span class="lang-zh">仅主动操作时</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 6 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">6</span>
+          <span class="lang-en">No Analytics, No Advertising, No Data Selling</span>
+          <span class="lang-zh">无统计分析、无广告、不出售数据</span>
+        </h2>
+        <div class="lang-en">
+          <p>Suro does <strong>not</strong> integrate third-party analytics SDKs, behavioral tracking, crash-reporting trackers, or advertising networks. We do not sell, rent, or trade your personal information, timetable, or academic data to any third party.</p>
+        </div>
+        <div class="lang-zh">
+          <p>Suro <strong>不集成</strong>任何第三方统计分析 SDK、行为追踪库、崩溃追踪器或广告网络。我们不会向任何第三方出售、出租或交易你的个人信息、课程表或学业数据。</p>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">7</span>
+          <span class="lang-en">Data Security, Retention &amp; Deletion</span>
+          <span class="lang-zh">数据安全、保留期限与删除权利</span>
+        </h2>
+        <div class="lang-en">
+          <ul class="policy-list">
+            <li><strong>Security:</strong> Release builds enforce HTTPS for external connections, and LAN Sync encrypts traffic directly between paired devices with AES-256-GCM after 6-digit pairing code verification.</li>
+            <li><strong>Local Data:</strong> Remains on your device until you clear example courses, delete items or courses, clear app data, or uninstall Suro.</li>
+            <li><strong>Synced / Cloud Data:</strong> You can forget paired LAN devices anytime, turn off iCloud Sync (managing iCloud storage in System Settings → Apple Account → iCloud), or delete records on any self-hosted sync server you configured. Email <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a> for assistance with account or cloud data deletion.</li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <ul class="policy-list">
+            <li><strong>传输安全：</strong>正式版本对外连接强制使用 HTTPS；局域网同步在核对 6 位配对码后使用 AES-256-GCM 对设备间流量端到端加密。</li>
+            <li><strong>本地保留：</strong>数据仅保留在你的设备上，直至你一键清除示例课程、手动删除课程或作业、清除应用数据或卸载应用。</li>
+            <li><strong>同步与云端删除：</strong>你可随时忘记已配对局域网设备、关闭 iCloud 同步（并在系统设置 → Apple 账户 → iCloud 中管理或删除数据），或直接删除自托管同步服务器中的记录；如需协助删除相关云端账号数据，请邮件联系 <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a>。</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 8 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">8</span>
+          <span class="lang-en">Children's Privacy</span>
+          <span class="lang-zh">儿童隐私保护</span>
+        </h2>
+        <div class="lang-en">
+          <p>Suro is a general-purpose education and timetable utility and is not directed to children under 13 years of age (or the applicable minimum age in your jurisdiction). We do not knowingly collect personal data from children. If you believe a child has submitted personal data without parental consent, please contact us to have it removed.</p>
+        </div>
+        <div class="lang-zh">
+          <p>Suro 是一款通用教育与课表工具，并非面向 13 周岁以下（或你所在司法辖区规定的最低年龄以下）儿童设计。我们不会故意收集儿童的个人信息。如果你认为有儿童在未经监护人同意的情况下提交了个人信息，请联系我们予以删除。</p>
+        </div>
+      </section>
+
+      <!-- Section 9 -->
+      <section class="policy-section">
+        <h2>
+          <span class="section-num">9</span>
+          <span class="lang-en">Updates &amp; Contact Us</span>
+          <span class="lang-zh">政策更新与联系方式</span>
+        </h2>
+        <div class="lang-en">
+          <p>We may update this Privacy Policy as Suro improves or legal requirements change. Updates will be published at <a class="policy-link" href="https://lmo2027.xyz/suro/privacy">https://lmo2027.xyz/suro/privacy</a> with a revised effective date.</p>
+          <ul class="policy-list">
+            <li><strong>Developer:</strong> Lingqi Mo</li>
+            <li><strong>Email:</strong> <a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></li>
+            <li><strong>Support Page:</strong> <a class="policy-link" href="/suro/support">https://lmo2027.xyz/suro/support</a></li>
+            <li><strong>Chrono Privacy Policy:</strong> <a class="policy-link" href="https://lingqi0001.github.io/chrono-privacy/">https://lingqi0001.github.io/chrono-privacy/</a></li>
+          </ul>
+        </div>
+        <div class="lang-zh">
+          <p>随着 Suro 功能完善或法律法规要求变化，我们可能会不时修订本隐私政策，并在 <a class="policy-link" href="https://lmo2027.xyz/suro/privacy">https://lmo2027.xyz/suro/privacy</a> 发布最新版本及生效日期。</p>
+          <ul class="policy-list">
+            <li><strong>开发者：</strong>Lingqi Mo（莫令琪）</li>
+            <li><strong>联系邮箱：</strong><a class="policy-link" href="mailto:moss932888@gmail.com">moss932888@gmail.com</a></li>
+            <li><strong>技术支持页面：</strong><a class="policy-link" href="/suro/support">https://lmo2027.xyz/suro/support</a></li>
+            <li><strong>Chrono 隐私政策：</strong><a class="policy-link" href="https://lingqi0001.github.io/chrono-privacy/">https://lingqi0001.github.io/chrono-privacy/</a></li>
+          </ul>
+        </div>
+      </section>
+
+    </article>
+
+    <footer class="policy-footer">
+      <span class="lang-en">© 2026 Lingqi Mo · Suro Privacy Policy</span>
+      <span class="lang-zh">© 2026 Lingqi Mo · Suro（书络）隐私政策</span>
+    </footer>
+
+  </main>
+
+  <div id="copy-toast" class="copy-toast"></div>
+
+  <script>
+    function setLang(lang) {
+      const normalized = lang === 'zh' ? 'zh' : 'en';
+      document.documentElement.setAttribute('data-lang', normalized);
+      document.documentElement.setAttribute('lang', normalized === 'zh' ? 'zh-CN' : 'en');
+      localStorage.setItem('suro_privacy_lang', normalized);
+      document.getElementById('btn-lang-en').classList.toggle('active', normalized === 'en');
+      document.getElementById('btn-lang-zh').classList.toggle('active', normalized === 'zh');
+      document.title = normalized === 'zh'
+        ? '隐私政策 — Suro 书络 | Lingqi Mo'
+        : 'Privacy Policy — Suro | Lingqi Mo';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('copy-toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copySupportEmail() {
+      const email = 'moss932888@gmail.com';
+      const isZh = document.documentElement.getAttribute('data-lang') === 'zh';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => {
+          showToast(isZh ? '已复制邮箱：' + email : 'Copied: ' + email);
+        }).catch(() => {
+          window.location.href = 'mailto:' + email;
+        });
+      } else {
+        window.location.href = 'mailto:' + email;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const initialLang = document.documentElement.getAttribute('data-lang') || 'en';
+      setLang(initialLang);
+
+      const themeToggle = document.getElementById('theme-toggle');
+      if (themeToggle) {
+        themeToggle.addEventListener('click', function() {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('suro_privacy_theme', next);
+        });
+      }
+    });
+  </script>
+</body>
+</html>
