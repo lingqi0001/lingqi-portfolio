@@ -6,8 +6,8 @@ import { program, texture, swarm, grid } from './gl.js'
 import { EW, EH, FLAP, SKINS, PINK, BLUSH, flake } from './letter.js'
 import { board, random, petal, daisy, leaf, plum, star4, circle, P2 } from './press.js'
 import { Tube, smoothPts } from './tube.js'
-import { Wax, FULL } from './wax.js?v=1227h'
-import { Snow } from './snow.js?v=1227h'
+import { Wax, FULL } from './wax.js?v=1227i'
+import { Snow } from './snow.js?v=1227i'
 import { clamp, mix, smooth } from './water.js'
 const { PI, sin, cos, abs, min, max, hypot, random: any } = Math, tubes = w => w.tool('tube', gl => new Tube(gl))
 export const OPENS = [['snow', '拨雪'], ['string', '绕绳'], ['wax', '火漆'], ['tear', '撕口']]
@@ -19,7 +19,11 @@ class WaxGear {
   get tip() { return { pour: this.full > .05 ? '停在一处，攒够一团蜡' : '按住勺子，拖到哪滴到哪', hover: '按住章，一直压到底', press: '按住章，一直压到底', stuck: '往上提，把章拿起来' }[this.st] || '' }
   begin() { this.st = 'pour' }
   auto() { this.free = 1 }
-  press(p) { this.touch = 1; if (this.st === 'pour') { this.drip = p; this.fresh = this.lean < .3 } if (p) { this.y0 = this.y1 = p[1]; this.x0 = this.x1 = p[0]; this.c0 = [...this.wax.c] } if (this.st === 'hover') this.st = 'press' }
+  // 不满意：把这块蜡整个揭掉，从头滴
+  get redo() { return !this.free && (this.wax.vol > 0 && this.st === 'pour' || this.st === 'wait' || this.st === 'come' || this.st === 'hover') }
+  again() { this.done(); this.closed = false; this.st = 'peel'; this.t = 0; this.drip = null; this.touch = 0; this.full = 0; this.free = 0; this.wax.hot = 0 }
+  fresh0() { const wax = new Wax(this.skin); wax.edge = this.wax.edge; Object.assign(this, { wax, st: 'pour', t: 0, z: .2, tw: .5, fall: 0, lean: 0, sunk: 0, at: [0, 0], from: null, run: 0, got: 0, beat: 0, c0: null }) }
+  press(p) { if (this.st === 'peel') return; this.touch = 1; if (this.st === 'pour') { this.drip = p; this.fresh = this.lean < .3 } if (p) { this.y0 = this.y1 = p[1]; this.x0 = this.x1 = p[0]; this.c0 = [...this.wax.c] } if (this.st === 'hover') this.st = 'press' }
   drag(a, b) { if (!b) return; if (this.drip) this.drip = b; this.y1 = b[1]; this.x1 = b[0] }
   lift() { this.drip = null; this.touch = 0 }
   // near：镜头凑近多少；章压得越深越近
@@ -27,6 +31,7 @@ class WaxGear {
   step(dt, { buzz }) {
     if (this.cast) { for (let i = 0; i < 2 && this.cast; i++) if (this.cast.next().done) this.cast = null; return }
     const w = this.wax; let { st } = this; this.t += dt; const ease = k => 1 - Math.exp(-dt * k)
+    if (st === 'peel') { this.fall = this.lean = 0; if (this.t > .5) this.fresh0(); return }
     if (st === 'pour') {
       const p = this.drip || this.free && [MID[0] + .004 * sin(this.t * 5), MID[1] + .003 * cos(this.t * 4)]
       if (p) {                                                                                   // 在正中附近往中间收一收，好看；拖远了就完全听手指的
@@ -82,7 +87,7 @@ class WaxGear {
   mid(w, F) { this.part(w, F, 'bag') }
   over(w, F) {
     const { wax, st, at, fall } = this, n = [F.Rf[6], F.Rf[7], F.Rf[8]], c = (x, y) => F.tip([x, TIP + y, .0002]); this.closed && this.done()
-    if (wax.parts) this.part(w, F, 'air'); else if (wax.vol > 0 && F.flap < 1.5) wax.draw(w, F, lidAt(F), F.Rf)
+    if (wax.parts) this.part(w, F, 'air'); else if (st === 'peel') { const u = this.t / .5, e = u * u; wax.draw(w, F, add(lidAt(F), n, .003 + .10 * e).map((v, i) => v + F.Rf[i] * .22 * e), mul(F.Rf, mul(rz(-.5 * e), ry(.9 * e)))) } else if (wax.vol > 0 && F.flap < 1.5) wax.draw(w, F, lidAt(F), F.Rf)
     if (fall > 0 && st !== 'idle') { const on = st === 'pour' && this.lean > .62, lo = on ? LIP - (LIP - .003) * fall : .003, hi = on ? LIP : .003 + (LIP - .003) * fall, pts = [], col = SKINS[this.skin].wax.map(v => v * 1.5); for (let i = 0; i <= 24; i++) { const z = lo + (hi - lo) * i / 24; pts.push(add(c(at[0] + .0010 * sin(z * 90 + w.s.time * 4) * i / 24, at[1]), n, z)) } tubes(w).draw(w, F.P, pts, .00125, col, col, { twist: 0 }) }
     const show = st === 'pour' && (this.drip || this.full > 0) ? this.full : st === 'press' ? this.sunk : st === 'hover' ? 0 : null
     if (show != null && !this.free) {                                                             // 绕一圈的线：走满就够了
@@ -115,7 +120,7 @@ class SnowGear extends WaxGear {
   cover(k) { this.snow ||= new Snow(0); this.snow.grow(k) }                                     // 寄出去的路上慢慢落满
   brush(a, b) { if (a && b) this.snow?.push(...a, ...b) }
   get swept() { return !this.snow || this.snow.left < .42 }
-  step(dt, hand) { super.step(dt, hand); if (this.st === 'idle' && !this.packed && !this.snow) this.show(dt); else if (this.demo) { this.demo.step(dt); if (this.demo.left < .03 && !this.demo.bits.length) this.demo = null }
+  step(dt, hand) { super.step(dt, hand); if (this.st === 'idle' && !this.packed && !this.snow && (hand.pick || this.demo && !this.demo.tilt)) this.show(dt); else if (this.demo) { this.demo.step(dt); if (this.demo.left < .03 && !this.demo.bits.length) this.demo = null }
     const s = this.snow; if (!s) return; s.step(dt); if (s.tilt && !s.bits.length && s.left < .02) this.snow = null }
   front(w, F) { this.snow?.draw(w, mul(F.Q, ry(PI)), F.P, F.k) }
 }

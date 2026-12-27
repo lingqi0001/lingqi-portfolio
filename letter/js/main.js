@@ -5,19 +5,20 @@ import { World, loadArt, TRAY, LINE, LETTER, EYE, ASPECT, onLetter, onWater, fac
 import { Sway, EMPTY, WAIT } from './hang.js'
 import { Tray, Ripple, DEV, clamp, mix, smooth } from './water.js'
 import { THEMES, SKINS, kindOf, EW, EH, front } from './letter.js'
-import { gear, fits, OPENS } from './gear.js?v=1227h'
+import { gear, fits, OPENS } from './gear.js?v=1227i'
 import { Card, NAME } from './card.js?v=1227d'
 import { Edit } from './edit.js?v=1227d'
 import { onGlyphs } from './glyphs.js'
 import { onStickers } from './stickers.js'
 import { open, sheet, jpeg } from './photo.js'
-import { save, load } from './post.js'
+import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
 import * as api from './api.js'
 import { need, why } from './account.js?v=1227d'
 import { showLetters, share, copyLink } from './letters.js?v=1227f'
+import { play, bed, tick } from './sound.js?v=1227i'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
-const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box')
+const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box'), backB = $('#back'), twinB = $('#twin')
 const buzz = ms => { try { navigator.vibrate?.(ms) } catch {} }
 const src = n => window.ART?.[n] || `assets/${/\.\w+$/.test(n) ? n : n + '.webp'}`
 const PI = Math.PI, OPEN = 2.86, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -87,7 +88,7 @@ function ui(o = {}) {
   deco ? edit.open(ink[PAPER[stage][0]], PAPER[stage][1]) : edit.close(); $('#deco').hidden = !deco
   const t = deco ? edit.tip : o.tip || '', cls = deco ? `deco ${edit.mode}${edit.kb ? ' kb' : ''}` : '', relay = cls !== stageEl.className; stageEl.className = cls
   if (t !== said) tip.textContent = ''
-  say(t); show(mainB, main); show(sideB, side); show($('#copy'), o.copy); $('#actions').hidden = !side && !o.copy; show(boxB, box); pick.hidden = !swatches; out.hidden = !files; kindsEl.hidden = !kinds; keep()
+  say(t); show(mainB, main); show(twinB, o.twin); show(sideB, side); show($('#copy'), o.copy); $('#actions').hidden = !side && !o.copy; show(boxB, box); show(backB, o.back && ['返回', o.back]); pick.hidden = !swatches; out.hidden = !files; kindsEl.hidden = !kinds; keep()
   stageEl.style.setProperty('--main', THEMES[s.next || s.theme].main); const pair = stageEl.classList.toggle('two', !!swatches) !== two; if (pair) two = !two
   to(s, { dim: t || main || side || files || swatches || kinds ? 1 : 0 }, .5, 'soft')
   if (relay) { measure(); moved = 1 } else if (pair || bare !== boxB.hidden) measure()
@@ -156,7 +157,7 @@ function paintNote(time) {
 const paintName = (o = {}) => { posted = o; world.card('name', front(nameC, env.skin, ink.to, o)) }
 const PAPER = { write: ['note', () => [s.photo, S().w, S().h]], address: ['to', () => [s.env, EW, EH]] }
 const unit = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width - .5, (.5 - (e.clientY - r.top) / r.height) * s.H] }
-const edit = new Edit({ s, unit, say: t => say(t), buzz, theme: () => s.theme === 'plain' ? season() : s.theme, lay: () => { measure(); moved = 1 }, change: () => { if (stage === 'write') writing(); if (stage === 'address') addressing() }, paint: () => { dirty[edit.card === ink.to ? 'name' : 'note'] = 1 } })
+const edit = new Edit({ s, unit, say: t => say(t), buzz, theme: () => s.theme === 'plain' ? season() : s.theme, lay: () => { measure(); moved = 1 }, change: () => { if (stage === 'write') writing(); if (stage === 'address') addressing() }, paint: () => { dirty[edit.card === ink.to ? 'name' : 'note'] = 1; if (PAPER[stage]) jot() } })
 for (const f of [onGlyphs, onStickers]) f(() => { dirty.note = 1; if (nameC.width > 300) dirty.name = 1 })      // 字形和贴纸到得晚，到了就补画
 // 写背面时纸摆在哪。键盘弹出来地方很小：纸不缩小，跟着光标那一行上下挪
 function desk() {
@@ -165,13 +166,28 @@ function desk() {
   return Object.assign(facing(c, d, { dx: 0, dy: H > room() ? clamp(mid() - (h / 2 - y * w) * F / d, up - H / 2, low + H / 2) : mid() }), { roll: 0 })
 }
 
+// ---------- 存稿：每一步都记在手机里，刷新、切走、被系统收走都接得回来 ----------
+// work 正在做的这封 { photo, step }；kept 手机里存着的那封，回到开头时问要不要接着做
+let work = null, kept = null, jotting = 0
+const STEPS = ['look', 'write', 'choose', 'address']
+function jot(step) { if (!work) return; if (step) work.step = step; clearTimeout(jotting); jotting = setTimeout(flush, step ? 0 : 400) }
+function flush() {
+  clearTimeout(jotting); if (!work?.photo || !work.step) return
+  kept = { photo: work.photo, step: work.step, theme: s.next || s.theme, skin: env.skin, open: env.open, wax: work.step === 'address' && env.gear.wax?.mark() || null, note: ink.note.data, to: ink.to.data }
+  keepDraft(kept).catch(e => console.warn('存稿没存上', e))
+}
+const done = () => { clearTimeout(jotting); work = kept = null; dropDraft().catch(() => {}) }
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush() }); addEventListener('pagehide', flush)
+const begin = async () => { const w = work = { photo: null, step: null }; w.photo = await jpeg(letter.canvas); if (work === w) jot() }
+
 // ---------- 寄 ----------
 const mailbox = ['我的信', () => showLetters(peruse)]
-const start = () => ({ tip: '拍张照片，寄给朋友洗出来', main: ['拍一张', () => $('#camera').click()], side: ['从相册选', () => $('#album').click()], box: mailbox })
+const start = () => kept ? { tip: '上次那封信还没寄出去', main: ['接着做', () => resume(kept)], side: ['重新拍一张', () => { kept = null; ui(start()) }], box: mailbox } : ({ tip: '拍张照片，寄给朋友洗出来', main: ['拍一张', () => $('#camera').click()], twin: ['从相册选', () => $('#album').click()], box: mailbox })
 const clear = () => history.replaceState(null, '', location.pathname + location.search)
 const wear = (skin, open, sealed, mark) => Object.assign(env, { skin, open, gear: gear(skin, open, sealed, mark), shut: sealed ? 1 : 0, curl: 0 })
 const blank = () => { const k = SKINS[env.skin].theme === s.theme ? env.skin : Object.keys(SKINS).find(k => SKINS[k].theme === s.theme); lid.goal = null; s.env2.on = 0; wear(k, SKINS[k].open); world.keep([k, env.gear.lid]); return Object.assign(env, lie(LETTER[1] - .015, { yaw: -.06 }), { on: 1, turn: 0, flap: 0, scale: 1, bend: 0, grip: 0 }) }
 function home(first) {
+  flush(); work = null
   go('home'); films?.stop(); films = null; replay = null; take = null
   letter = null; ink.note = new Card(1); ink.to = new Card(EH / EW, null, NAME); s.dev = new Float32Array(DEV * DEV); s.water.paper = null; world.setPhoto(null, { w: .1573, h: .2028, m: .0088 }); world.card('note', Object.assign(noteC, { width: 8, height: 8 }))
   halt(env); halt(ph); empty(); s.drops = []; s.snowing = 0; mail = null
@@ -187,24 +203,28 @@ async function chosen(file) {
   if (was === 'look') await on(to(ph, { z: ph.z - .34, y: ph.y - .10, roll: -.25 }, .38, 'in'))
   if (was === 'home') to(ph, { slide: 0 }, .4)                                                // 信封先推到左手边，等会儿再用
   if (was === 'home') { to(env, aside(), .85, 'io', .1); to(env, { flap: OPEN }, .4) }
-  const show = () => { letter = { canvas: c }; world.setPhoto(c, sheet(c)); ink.note = new Card(S().h / S().w); paintNote() }
+  const show = () => { letter = { canvas: c }; world.setPhoto(c, sheet(c)); ink.note = new Card(S().h / S().w, ink.note.data); paintNote(); begin().catch(() => {}) }
   if (was === 'home') { inHand(1.1); await on(wait(.45)) }
-  show(); halt(ph); const p = held(S().w, S().h)
+  show(); await on(present()); looking()
+}
+// 照片从下面拿到眼前
+async function present() {
+  play('grab', .7); halt(ph); const p = held(S().w, S().h)
   Object.assign(ph, p, { on: 1, layer: 'air', x: p.x + .10, y: p.y - .13, z: p.z - .30, yaw: p.yaw + .5, pitch: p.pitch - .7, roll: -.35, turn: 0, scale: 1, bend: 5, axis: .8, wave: .003, done: 1, hung: 0, wet: 0, sink: 0, alpha: 1, grip: 1 })
   to(s, { focus: near(p) }, .6, 'soft'); to(ph, { bend: 0, wave: 0 }, 1.2, 'soft'); buzz(8)
-  await on(to(ph, p, .95, 'land', 0, { y: .02 }))
-  looking()
+  await to(ph, p, .95, 'land', 0, { y: .02 })
 }
 function looking() {
-  go('look'); ui({ main: ['在背面写句话', write], side: ['换一张', () => $('#album').click()] })
+  go('look'); jot('look'); ui({ main: ['在背面写句话', write], back: () => home(), side: ['换一张', () => $('#album').click()] })
   settle(() => { see(V.hand(), .3, { focus: near(ph), blur: .75 }); to(ph, held(S().w, S().h), .3) })
 }
-const flipOver = (o, turn, dur = .85) => { const c = look; to(o, { x: o.x, y: o.y, z: o.z }, dur, 'line', 0, { y: Math.cos(c.pitch) * .055, z: Math.sin(c.pitch) * .055 + .012 }); to(o, { roll: 0 }, dur, 'line', 0, { roll: .07 }); return to(o, { turn }, dur, 'io') }
+const flipOver = (o, turn, dur = .85) => { const c = look; play('turn', .7, .8, .15); to(o, { x: o.x, y: o.y, z: o.z }, dur, 'line', 0, { y: Math.cos(c.pitch) * .055, z: Math.sin(c.pitch) * .055 + .012 }); to(o, { roll: 0 }, dur, 'line', 0, { roll: .07 }); return to(o, { turn }, dur, 'io') }
 async function write() {
   const on = go('turning'); ui(); await on(flipOver(ph, PI)); buzz(8)
-  go('write'); writing(); settle(() => { const p = desk(); see(V.hand(), .3, { focus: near(p), blur: .75 }); to(ph, p, .3) })
+  go('write'); jot('write'); writing(); settle(() => { const p = desk(); see(V.hand(), .3, { focus: near(p), blur: .75 }); to(ph, p, .3) })
 }
-function writing() { ui({ deco: 1, main: [ink.note.empty ? '先不写' : '写好了', packUp] }) }
+async function unwrite() { const on = go('turning'); ui(); await on(flipOver(ph, 0)); looking() }
+function writing() { ui({ deco: 1, back: unwrite, main: [ink.note.empty ? '先不写' : '写好了', packUp] }) }
 async function packUp() {
   const on = go('pack'); ui(); dirty.note = 1; await on(flipOver(ph, 0))
   say('影像先藏起来，等朋友洗出来'); s.dev = new Float32Array(DEV * DEV); await on(to(ph, { done: 0 }, 1.6, 'soft'))
@@ -212,17 +232,17 @@ async function packUp() {
   const y = LETTER[1] + EH / 2 + short() / 2 + .016
   to(ph, { bend: 1.6 }, .4, 'soft').then(() => to(ph, { bend: 0 }, .7, 'soft')); to(ph, { roll: land() ? 0 : PI / 2 }, 1.1, 'io', .15); to(ph, { grip: 0 }, .8)
   await on(to(ph, { x: 0, y, z: .012, yaw: 0, pitch: 0 }, 1.15, 'io', .15, { z: .05 }))
-  Object.assign(ph, { layer: 'letter', slide: y - LETTER[1] }); await on(to(ph, { slide: 0 }, .85, 'io')); buzz(8)
+  Object.assign(ph, { layer: 'letter', slide: y - LETTER[1] }); play('slide', .8, .9); await on(to(ph, { slide: 0 }, .85, 'io')); buzz(8); play('thud', .15, 1.6)
   choose()
 }
 // 上排样子，下排拆法，随便配。自己点过拆法以后，换样子就不再动它
 let wish = {}, mine = false, busy = 0, queued = false
 const mark = () => { for (const b of pick.querySelectorAll('button')) b.classList.toggle('now', b.dataset.k === wish.skin || b.dataset.k === wish.open) }
 function choose() {
-  go('choose'); queued = mine = false; busy = 0; wish = { skin: env.skin, open: env.open }
+  go('choose'); jot('choose'); queued = mine = false; busy = 0; wish = { skin: env.skin, open: env.open }
   const row = (list, tap) => { const d = document.createElement('div'); d.append(...list.map(([k, name, pic]) => { const b = document.createElement('button'); if (pic) b.append(document.createElement('i')); b.append(name); b.dataset.k = k; b.onclick = () => { if (stage === 'choose') { tap(k); mark(); change() } }; return b })); return d }
   pick.replaceChildren(row(Object.keys(SKINS).map(k => [k, SKINS[k].name, 1]), k => { wish.skin = k; if (!mine) wish.open = SKINS[k].open }), row(OPENS, k => { wish.open = k; mine = true })); mark()
-  ui({ tip: '选个信封', swatches: 1, main: ['选好了', seal] }); see(V.table(), .5); settle(() => see(V.table(), .3))
+  ui({ tip: '选个信封', swatches: 1, main: ['选好了', seal], back: unpack }); see(V.table(), .5); settle(() => see(V.table(), .3))
   for (const k in SKINS) { fetchArt(SKINS[k].theme).catch(() => {}); world.prep(k, SKINS[k].open !== 'tear') }      // 趁着挑的时候，把别的在后台备好
 }
 async function change() {
@@ -234,20 +254,57 @@ async function change() {
     if (me === run && wish.skin === skin && wish.open === open) await deal(skin, open, T)
   }
   if (me !== run) return
-  busy = 0; if (queued) seal()                                                                 // 信封正在换的时候点了选好了，换完马上接着封
+  busy = 0; jot(); if (queued) seal()                                                                 // 信封正在换的时候点了选好了，换完马上接着封
+}
+// 照片从信封里抽回来，接着写背面
+async function unpack() {
+  if (busy) return
+  const on = go('unpack'), y = LETTER[1] + EH / 2 + short() / 2 + .016; ui(); s.env2.on = 0; dirty.note = 1
+  play('slide', .8, 1.1); await on(to(ph, { slide: y - LETTER[1] }, .6, 'io')); Object.assign(ph, { layer: 'air', x: 0, y, z: .012, yaw: 0, pitch: 0, axis: land() ? PI / 2 : 0 })
+  const p = held(S().w, S().h); inHand(1.0, near(p)); to(env, aside(), .85, 'io', .1); to(ph, { grip: 1 }, .8); to(ph, { done: 1 }, .9, 'soft', .2); await on(to(ph, { ...p, turn: 0 }, 1.0, 'io', 0, { z: .05 }))
+  s.dev.fill(1); write()
+}
+// 封好了又想换：把封盖掀开，滑一个新的进来，封坏的那个撞到一边去
+async function unseal() {
+  const on = go('unseal'), g = env.gear, used = g.closed || g.wax?.vol > 0 || g.wound > .004; ui(); see(V.table(), 1.0)
+  Object.assign(ph, { on: 1, layer: 'letter', slide: 0, roll: land() ? 0 : PI / 2, turn: 0, bend: 0, axis: 0, wave: 0, scale: 1, done: 0, wet: 0, hung: 0, sink: 0, alpha: 1, grip: 0 }); env.shut = 0
+  if (g.lid) await on(to(env, { flap: OPEN }, .6, 'io')); else env.flap = OPEN
+  await on(world.prep(env.skin, g.lid)); if (used) await on(deal(env.skin, env.open, s.theme)); else wear(env.skin, env.open)
+  choose()
+}
+// 从写名字那一步退回来：信封翻回背面放到桌上，重新封一次
+async function reseal() {
+  const on = go('reseal'), old = env.gear; ui(); see(V.seal(), 1.0, { focus: .6, blur: .3 }); to(env, { grip: 0 }, .6); to(env, { turn: 0 }, .85, 'io'); await on(to(env, lie(LETTER[1]), 1.0, 'io', 0, { z: .05 })); buzz(8)
+  if (old.again) old.again(); else { wear(env.skin, env.open); env.gear.packed = 1; env.shut = 1; env.gear.begin() }
+  jot('choose'); go('seal'); sealing(); settle(() => see(V.seal(), .3, { focus: .6, blur: .3 }))
+}
+// 接着做上次那封
+async function resume(d) {
+  const on = go('open'); ui(); const T = SKINS[d.skin]?.theme; let c
+  try { [c] = await on(Promise.all([open(d.photo), T && fetchArt(T), T && world.prep(d.skin, d.open !== 'tear'), T && world.prep(d.skin, 'face')])) } catch { home(); return say('没接上，再点一次') }
+  const step = STEPS.includes(d.step) && T ? d.step : 'look', far = step === 'choose' || step === 'address'
+  if (T && T !== s.theme) { world.warm(T); s.next = T; stageEl.style.setProperty('--main', THEMES[T].main); await on(to(s, { fade: 1 }, .55, 'soft')); s.theme = T; s.next = null; s.fade = 0; world.tidy(T) }
+  letter = { canvas: c }; ink.note = new Card(sheet(c).h / sheet(c).w, d.note); ink.to = new Card(EH / EW, d.to, NAME); to(ph, { slide: 0 }, .4); await on(wait(.35))
+  if (!far) { to(env, aside(), .85, 'io', .1); inHand(1.1); await on(wait(.45)) }
+  world.setPhoto(c, sheet(c)); paintNote(); work = { photo: d.photo, step }
+  if (!far) { s.dev.fill(1); await on(present()); return step === 'write' ? write() : looking() }
+  Object.assign(ph, { on: 1, layer: 'letter', slide: 0, roll: land() ? 0 : PI / 2, turn: 0, bend: 0, done: 0, grip: 0 }); see(V.table(), 1.0)
+  if (step === 'choose') { await on(to(env, lie(LETTER[1]), .7, 'io')); if (d.skin !== env.skin || d.open !== env.open) await on(deal(d.skin, d.open, s.theme)); return choose() }
+  await on(to(env, aside(), .8, 'io')); halt(env); ph.on = 0; wear(d.skin, d.open, true, d.wax); env.gear.closed = true; env.gear.snow = null; world.keep([d.skin, env.gear.lid], [d.skin, 'face'])
+  const p = held(EW, EH, { wide: .92 }); Object.assign(env, p, { y: p.y - .20, z: p.z - .30, pitch: p.pitch - .6, on: 1, turn: PI, flap: 0, bend: 0, curl: 0, scale: 1, grip: 1, fill: 1, paper: 0 }); paintName(); inHand(.9, near(p)); await on(to(env, p, .95, 'land')); nameIt()
 }
 // 纸先提起来，新信封从右边滑进来，把旧的撞到一边去，纸再落进新的里
 async function deal(skin, open, T) {
-  const y = LETTER[1] + EH / 2 + short() / 2 + .014, old = s.env2; buzz(6); await to(ph, { slide: y - LETTER[1] }, .22, 'soft')
+  const y = LETTER[1] + EH / 2 + short() / 2 + .014, old = s.env2; buzz(6); play('slide', .5, 1.3); await to(ph, { slide: y - LETTER[1] }, .22, 'soft')
   Object.assign(ph, { layer: 'air', x: 0, y, z: .012, yaw: 0, pitch: 0, axis: land() ? PI / 2 : 0 }); to(ph, { z: .045, pitch: .12, bend: 1.4 }, .22, 'out')
   Object.assign(old, env, { on: 1, v: 0, w: 0 }); wear(skin, open); Object.assign(env, { fill: 0, flap: OPEN })
   if (T !== s.theme) { world.warm(T); s.next = T; stageEl.style.setProperty('--main', THEMES[T].main); to(s, { fade: 1 }, .55, 'soft').then(() => { s.theme = T; s.next = null; s.fade = 0; world.tidy(T) }) }
   const slide = u => {
     const e = 1 - (1 - u) ** 2.6, x = .34 * (1 - e); Object.assign(env, { x, y: LETTER[1] + .145 * smooth(.02, .17, x), z: .0015 + .042 * smooth(.05, .22, x), yaw: -.42 * (1 - e) ** .8, pitch: .10 * smooth(.04, .2, x) })
-    if (!old.v && old.on && x < .232) { old.v = -1.35; old.w = 1.5; buzz(14) }
+    if (!old.v && old.on && x < .232) { old.v = -1.35; old.w = 1.5; buzz(14); play('thud', .3, 1.5); play('slide', .7, .8) }
   }
   slide(0); during(.62, slide).then(() => buzz(8)); await wait(.36)
-  to(ph, { z: .012, pitch: 0, bend: 0 }, .20, 'soft'); await wait(.20); Object.assign(ph, { layer: 'letter', slide: y - LETTER[1] }); await to(ph, { slide: 0 }, .34, 'io'); buzz(10)
+  to(ph, { z: .012, pitch: 0, bend: 0 }, .20, 'soft'); await wait(.20); Object.assign(ph, { layer: 'letter', slide: y - LETTER[1] }); play('slide', .5, 1.5); await to(ph, { slide: 0 }, .34, 'io'); buzz(10)
 }
 // 被撞开的那个，在桌上滑出去
 function coast(dt) { const o = s.env2; if (!o.on || !o.v) return; o.x += o.v * dt; o.y -= .05 * dt; o.yaw += o.w * dt; o.v = Math.min(-.3, o.v + 1.5 * dt); o.w *= Math.exp(-dt * 2); if (o.x < -.36) Object.assign(o, { on: 0, gear: null }) }
@@ -255,28 +312,31 @@ async function seal() {
   if (busy) { queued = true; return }
   const on = go('closing'), g = env.gear; ui(); s.env2.on = 0; world.keep([env.skin, g.lid], [env.skin, 'face']); world.prep(env.skin, 'face')
   if (g.demo) { g.pack(); await on(wait(.4)) } else if (g.show) g.packed = 1
-  if (g.lid) { to(env, { curl: 1.2 }, .3, 'soft').then(() => to(env, { curl: 0 }, .5, 'soft')); await on(to(env, { flap: .10 }, .55, 'io')); buzz(6); to(env, { flap: 0 }, .22, 'back') }
+  if (g.lid) { to(env, { curl: 1.2 }, .3, 'soft').then(() => to(env, { curl: 0 }, .5, 'soft')); play('turn', .6, .7, .2); await on(to(env, { flap: .10 }, .55, 'io')); buzz(6); play('thud', .15, 1.7); to(env, { flap: 0 }, .22, 'back') }
   env.shut = 1; ph.on = 0; if (g.demo) g.demo = null; see(V.seal(), .95, { focus: .6, blur: .3 }); await on(wait(.45)); g.begin()
   go('seal'); sealing(); settle(() => see(V.seal(), .3, { focus: .6, blur: .3 }))
 }
-const sealing = () => { const g = env.gear; ui(g.free || g.free1 ? {} : { tip: g.tip, main: ['封口', () => { g.auto(); sealing() }] }) }
+const sealing = () => { const g = env.gear; ui(g.free || g.free1 ? {} : { back: unseal, tip: g.tip, main: ['封口', () => { g.auto(); sealing() }], side: g.redo && ['重新滴', () => { buzz(10); g.again(); sealing() }] }) }
 async function sealed() {
   const on = go('sealed'); ui(); await on(wait(.35))
   paintName(); const p = held(EW, EH, { wide: .92 }); inHand(1.1, near(p)); to(env, { grip: 1 }, .9); to(env, { turn: PI }, .95, 'io', .3)
   await on(to(env, p, 1.15, 'io', .12, { z: .03 }))
-  go('address'); addressing(); settle(() => { see(V.hand(), .3, { focus: near(env), blur: .75 }); to(env, held(EW, EH, { wide: .92 }), .3) })
+  nameIt()
 }
-function addressing() { ui({ deco: 1, main: [ink.to.empty ? '先不写' : '写好了', toSend] }) }
+function nameIt() {
+  go('address'); jot('address'); addressing(); settle(() => { see(V.hand(), .3, { focus: near(env), blur: .75 }); to(env, held(EW, EH, { wide: .92 }), .3) })
+}
+function addressing() { ui({ deco: 1, back: reseal, main: [ink.to.empty ? '先不写' : '写好了', toSend] }) }
 async function toSend() { const me = run, r = await need({ skip: '不登录，自己给自己寄' }); if (r && me === run) send(r !== 'skip') }
 let mail = null, air = null
 // net：登录了，真的寄出去；不登录就只存在这台手机上
 async function send(net) {
   const on = go('lift'); ui(); const date = new Date().toLocaleDateString('sv')
   const L = { theme: s.theme, skin: env.skin, open: env.open, note: { ...ink.note.data, wax: env.gear.wax?.mark() || undefined }, to: ink.to.data, date, photo: null }
-  const kept = (async () => { L.photo = await jpeg(letter.canvas); return net ? '' : save(L) })().catch(e => { console.warn('没存下来', e); return '' })       // 无痕模式存不了，不影响接着玩
-  mail = { L, kept, net }; const c = V.toss(), p = hover(0, 0, c); see(c, 1.05, { focus: .9, blur: .30 }); await on(glide(env, p, c, 1.05)); buzz(6)
-  air = { x: 0, y: 0, vx: 0, vy: 0 }; go('toss'); ui({ tip: '往上一甩，寄出去', main: ['寄出', () => fly(.25, 2.6)] }); settle(() => { see(V.toss(), .3, { focus: .9, blur: .30 }) })
+  L.photo = work?.photo || await on(jpeg(letter.canvas)); mail = { L, net }; const c = V.toss(), p = hover(0, 0, c); see(c, 1.05, { focus: .9, blur: .30 }); await on(glide(env, p, c, 1.05)); buzz(6)
+  air = { x: 0, y: 0, vx: 0, vy: 0 }; go('toss'); ui({ back: unsend, tip: '往上一甩，寄出去', main: ['寄出', () => fly(.25, 2.6)] }); settle(() => { see(V.toss(), .3, { focus: .9, blur: .30 }) })
 }
+async function unsend() { const on = go('unsend'), p = held(EW, EH, { wide: .92 }); ui(); inHand(.9, near(p)); await on(to(env, { ...p, bend: 0 }, .9, 'io')); nameIt() }
 // 拿在窗前：dx dy 是被手指带开多少，以画面宽为 1
 const FAR = .50, hover = (dx, dy, c = look) => ({ ...facing(c, FAR, { dx, dy: mid() - Math.min(.10, room() * .08) + dy }), roll: 0 })
 function float(dt) {
@@ -286,7 +346,7 @@ function float(dt) {
 }
 // 甩出去：接着手指的速度飞，转着穿过窗口，越飞越远。vx vy 是每秒几个画面宽
 async function fly(vx, vy) {
-  const on = go('fly'); ui(); buzz(18); if (mail.net) upload(mail); const g = env.gear, c = V.window(), snowy = env.open === 'snow', w = 2 * FAR * Math.tan(look.fov / 2), up = facing(look, FAR, { dy: 1 / 1 }), o0 = facing(look, FAR), o1 = facing(look, FAR, { dx: 1 }), f = facing(look, FAR + w), D = k => ['x', 'y', 'z'].map(q => (k[q] - o0[q])), R = D(o1), U = D(up), N = D(f)
+  const on = go('fly'); ui(); buzz(18); play('slide', 1, .6); play('turn', .6, .6); if (mail.net) upload(mail); else mail.kept = save(mail.L).catch(e => { console.warn('没存下来', e); return '' }); const g = env.gear, c = V.window(), snowy = env.open === 'snow', w = 2 * FAR * Math.tan(look.fov / 2), up = facing(look, FAR, { dy: 1 / 1 }), o0 = facing(look, FAR), o1 = facing(look, FAR, { dx: 1 }), f = facing(look, FAR + w), D = k => ['x', 'y', 'z'].map(q => (k[q] - o0[q])), R = D(o1), U = D(up), N = D(f)
   vx = clamp(vx, -1.6, 1.6); vy = clamp(vy, 1.2, 5); const T = clamp(2.9 / vy, .95, 1.45), a = { ...env }, P0 = [a.x, a.y, a.z], V0 = [0, 1, 2].map(i => R[i] * vx + U[i] * vy * .75 + N[i] * (1.2 + vy * .5)), P1 = [.12 + vx * .5, 5.2, 1.45], V1 = [vx * .2, 3.2, -.5], spin = calm ? 0 : (vx < 0 ? 1 : -1) * PI * (vy > 3 ? 4 : 2)
   to(env, { grip: 0 }, .1); see(c, 1.1, { focus: 1.2, delay: .06 }); if (snowy) to(s, { snowing: 1 }, .6)
   await on(during(T, u => {
@@ -294,7 +354,7 @@ async function fly(vx, vy) {
     Object.assign(env, { x: h(0), y: h(1), z: h(2), roll: a.roll + spin * e, yaw: mix(a.yaw, -.14, u), pitch: mix(a.pitch, 1.05, u) + (calm ? 0 : .22 * Math.sin(u * 8) * (1 - u)), turn: PI + (calm ? 0 : .5 * Math.sin(u * 6.5) * (1 - u * .6)), bend: a.bend * (1 - e) + .9 * Math.sin(u * 11) * (1 - u), scale: 1 - .4 * u * u })
     if (snowy) g.cover(smooth(.10, .85, u))
   })); env.on = 0; env.bend = 0; if (mail.net) return posting(mail)
-  const { L, kept } = mail, id = await on(kept)
+  const { L } = mail, id = await on(mail.kept); done()                                          // 无痕模式存不了，不影响接着玩
   if (id) history.replaceState(null, '', '#' + id)
   go('sent'); see({ ...V.window(), pitch: rad(-14) }, 1.4, { focus: 1.2 })
   // iPhone 只准在点按钮的那一下问「能不能感应晃动」，在这里问完再让信飞进来，弹窗不挡动画
@@ -302,21 +362,20 @@ async function fly(vx, vy) {
   ui({ tip: '寄给自己了', main: ['我来当朋友，拆开看看', visit], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
 // 信飞出去就开始传；飞完还没传完，原地等着看进度
-const upload = m => { m.at = 0; m.up = m.kept.then(async () => { m.L.photo ||= await jpeg(letter.canvas); return (await api.send(m.L, p => { m.at = p; m.seen?.() })).key }); m.up.catch(() => {}) }
+const upload = m => { m.at = 0; m.up = api.send(m.L, p => { m.at = p; m.seen?.() }).then(r => r.key); m.up.catch(() => {}) }
 async function posting(m) {
   const on = go('posting'), t = () => `正在寄 ${Math.min(99, Math.round(m.at * 100))}%`; let key; see({ ...V.window(), pitch: rad(-14) }, 1.4, { focus: 1.2 })
   try {
     key = await on(Promise.race([m.up, wait(.15)]))                                             // 已经传完了就不闪一下进度
     if (!key) { ui({ tip: t() }); m.seen = () => { if (stage === 'posting' && mail === m) { said = shown.tip = t(); tip.textContent = said; tip.classList.add('on') } }; key = await on(m.up) }
   } catch (e) { return unsent(m, e) }
-  history.replaceState(null, '', '#' + key); go('sent')
+  done(); history.replaceState(null, '', '#' + key); go('sent')
   const sendLink = action => async () => { const t = await action(key); if (t && stage === 'sent') say(t) }
   ui({ tip: '寄出去了', main: ['发给朋友', sendLink(share)], copy: ['复制网址', sendLink(copyLink)], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
-// 没寄成：信还在手里，可以再寄；也在这台手机上存一份，页面被系统收走了还打得开
+// 没寄成：信还在手里，可以再寄；存稿也还在，页面被系统收走了也能接着寄
 function unsent(m, e) {
   go('unsent'); if (e.kind === 'login') api.logout()
-  if (m.L.photo) { m.safe ||= save(m.L); m.safe.then(id => { if (stage === 'unsent' && mail === m) history.replaceState(null, '', '#' + id) }, () => {}) }
   const again = async () => { const me = run; if (!await need() || me !== run) return; ui(); upload(m); posting(m) }
   ui({ tip: why(e, '没寄出去，再试一次'), main: ['再寄一次', again], side: e.kind === 'full' ? ['我的信', () => showLetters()] : null })
 }
@@ -359,12 +418,12 @@ async function receive(L) {
     const u2 = u * u, u3 = u2 * u, h = i => (2 * u3 - 3 * u2 + 1) * P0[i] + (u3 - 2 * u2 + u) * V0[i] * A + (3 * u2 - 2 * u3) * P1[i] + (u3 - u2) * V1[i] * A, k = 1 - u
     Object.assign(env, { x: h(0), y: h(1), z: h(2), yaw: .16 + (calm ? 0 : 2.6 * k ** 1.6), pitch: .15 + .95 * k ** 1.2 + (calm ? 0 : .18 * Math.sin(u * 9) * k), roll: calm ? 0 : .30 * Math.sin(u * 7 + 1) * k, turn: PI + (calm ? 0 : .35 * Math.sin(u * 8) * k), bend: .9 * Math.sin(u * 10) * k, scale: .6 + .4 * smooth(0, .55, u) })
   }))
-  buzz(18); g.snow?.puff(calm ? 30 : 130); to(env, { pitch: 0, roll: 0, turn: PI }, .10, 'in').then(() => buzz(10)); to(env, { z: .0015 }, .09, 'in'); to(env, { bend: 1.1 }, .07, 'out').then(() => to(env, { bend: 0 }, .34, 'back')); if (!calm) to(look, { pitch: look.pitch - .006 }, .07, 'out').then(() => to(look, V.home(), .45, 'soft'))
+  buzz(18); play('thud', .5, 1.2); play('slide', .8, .8, .05); g.snow?.puff(calm ? 30 : 130); to(env, { pitch: 0, roll: 0, turn: PI }, .10, 'in').then(() => buzz(10)); to(env, { z: .0015 }, .09, 'in'); to(env, { bend: 1.1 }, .07, 'out').then(() => to(env, { bend: 0 }, .34, 'back')); if (!calm) to(look, { pitch: look.pitch - .006 }, .07, 'out').then(() => to(look, V.home(), .45, 'soft'))
   to(env, { yaw: .045 }, .62, 'out'); await on(to(env, { x: 0, y: LETTER[1] - .008 }, .50, 'fric')); if (snowy) { to(s, { snowing: 0 }, 2.5, 'soft', 1); see(V.near(), 1.0) }
   go('front'); ui({ tip: snowy ? '用手指把雪拨开' : '你有一封信' }); settle(() => see(snowy ? V.near() : V.home(), .3))
 }
 async function pickUp() {
-  const on = go('lifting'), g = env.gear; ui(); const p = held(EW, EH, { wide: .92 }); inHand(1.05, near(p)); to(env, { grip: 1 }, .8); if (g.snow) to(g.snow, { tilt: 3 }, .7, 'soft')      // 剩下的雪自己滑下去
+  const on = go('lifting'), g = env.gear; ui(); play('grab', .5); const p = held(EW, EH, { wide: .92 }); inHand(1.05, near(p)); to(env, { grip: 1 }, .8); if (g.snow) to(g.snow, { tilt: 3 }, .7, 'soft')      // 剩下的雪自己滑下去
   await on(to(env, p, 1.05, 'io', .1, { z: .03 })); buzz(8); if (g.snow) { await on(wait(.45)); g.snow = null }
   flip.goal = PI; flip.v = 0; go('reading'); ui({ tip: '划一下，翻到背面' }); settle(() => { see(V.hand(), .3, { focus: near(env), blur: .75 }); to(env, held(EW, EH, { wide: .92 }), .3) })
 }
@@ -375,7 +434,7 @@ function turning(dt) {
   env.bend = clamp(flip.v * .10, -1, 1); if (flip.goal !== PI && Math.abs(env.turn - flip.goal) < .02 && Math.abs(flip.v) < .4) { env.turn = 0; env.bend = 0; behind() }
 }
 function behind() {
-  const g = env.gear; buzz(10); go(g.play ? 'play' : 'flap'); to(env, low(), .45, 'soft'); lid.v = 0; ui({ tip: g.play ? g.tip : '往上掰开' }); settle(() => { see(V.hand(), .3, { focus: near(env), blur: .75 }); to(env, low(), .3) })
+  const g = env.gear; buzz(10); play('turn', .7, .8); go(g.play ? 'play' : 'flap'); to(env, low(), .45, 'soft'); lid.v = 0; ui({ tip: g.play ? g.tip : '往上掰开' }); settle(() => { see(V.hand(), .3, { focus: near(env), blur: .75 }); to(env, low(), .3) })
 }
 // 封盖是一片有弹性的纸：手指拉着走，松手自己弹，快了会弯
 const lid = { goal: null, v: 0, k: 60, c: 8, from: 0 }
@@ -392,7 +451,7 @@ async function solved() {
   g.off(); const { pitch } = env; to(env, { pitch: pitch - .30 }, .30, 'soft').then(() => to(env, { pitch }, .45, 'soft')); for (let i = 0; i < 5; i++) { g.spill(4); await on(wait(.11)) } await on(wait(.25)); peek(on, .030)
 }
 async function opened() {
-  const on = go('opening'), g = env.gear; ui(); buzz(14); if (g.hold) g.snap(buzz); spring(OPEN, 85, 11); await on(wait(.5)); peek(on, .045)
+  const on = go('opening'), g = env.gear; ui(); buzz(14); play('turn', .7, .7); if (g.hold) g.snap(buzz); spring(OPEN, 85, 11); await on(wait(.5)); peek(on, .045)
 }
 // 照片从口子里冒一点头
 async function peek(on, slide) {
@@ -406,7 +465,7 @@ function pulling(dt) {
   ph.bend = mix(ph.bend, clamp(tug.v * 2.4, -1.5, 2.6), 1 - Math.exp(-dt * 18)); if (ph.slide > full() - .012) pulled()
 }
 async function pulled() {
-  const on = go('move'), way = full() - ph.slide; ui(); buzz(10); lid.goal = null; env.curl = 0; if (way > .004) await on(to(ph, { slide: full() }, clamp(way / Math.max(.32, tug.v), .08, .32), 'out'))
+  const on = go('move'), way = full() - ph.slide; ui(); buzz(10); play('slide', .8, 1.1); lid.goal = null; env.curl = 0; if (way > .004) await on(to(ph, { slide: full() }, clamp(way / Math.max(.32, tug.v), .08, .32), 'out'))
   Object.assign(ph, { x: s.photo.x, y: s.photo.y, z: s.photo.z, yaw: s.photo.yaw, pitch: s.photo.pitch, roll: s.photo.roll, layer: 'air' }); to(ph, { axis: .6 }, .4, 'soft')
   to(env, { grip: 0 }, .5); to(env, aside(), .95, 'io')                                          // 空信封放到左手边，白纸拿到眼前
   const p = held(S().w, S().h); say('还是一张白纸，放进水里洗一洗'); to(s, { dim: 1 }, .5, 'soft'); to(ph, { grip: 1 }, .25); to(ph, { bend: 0 }, .8, 'soft')
@@ -421,7 +480,7 @@ async function pulled() {
   go('wash'); await wait(.5); if (stage === 'wash') { ui({ tip: motion.ask || !motion.on ? '用手指拨一拨水' : '拨一拨水，或者晃晃手机', side: motion.ask ? ['也可以晃手机', motion.ask] : null }); settle(() => see(V.tray(), .3)) }
 }
 const bath = () => { const w = S().w / TRAY.a / 2, h = S().h / TRAY.b / 2; return { rect: [.5 - w / 2, .5 - h / 2, w, h] } }
-const splash = a => { const [, , w, h] = bath().rect; s.ripple.slab(.5, .5, w, h, a) }
+const splash = a => { play('plop', clamp(Math.abs(a) * 90, .2, .7), a < 0 ? 1.15 : .85); if (Math.abs(a) > .006) play('splash', .3, .9); const [, , w, h] = bath().rect; s.ripple.slab(.5, .5, w, h, a) }
 function washed() {
   s.dev = s.water.P.slice().fill(1); take.devs.push(s.dev.slice()); s.water.paper = null; ph.done = 1; buzz(22)
   go('ready'); ui({ tip: '洗好了，往上拎出来' }); settle(() => see(V.tray(), .3))
@@ -439,7 +498,7 @@ async function hangUp() {
   to(ph, { bend: 2.2 }, .5, 'soft').then(() => to(ph, { bend: 0 }, .9, 'soft')); to(ph, { pitch: PI / 2 - .30 }, .5, 'soft').then(() => to(ph, { pitch: PI / 2 }, 1.0, 'soft'))
   // 夹子早就吊在绳上：先停住，张开口，照片从下面送进去，合上
   to(hang, { still: 1 }, .8, 'soft'); to(hang, { grip: 0 }, .28, 'soft', 1.05); const { x, y, z, turn } = pinned(idle())
-  await on(glide(ph, { x, y, z: z - .016, yaw: 0, roll: 0, turn }, v, 1.45, 'head', .05, .016)); await on(to(ph, { z }, .24, 'out')); ph.held = 1; await on(to(hang, { grip: 1 }, .07, 'in')); buzz(24)
+  await on(glide(ph, { x, y, z: z - .016, yaw: 0, roll: 0, turn }, v, 1.45, 'head', .05, .016)); await on(to(ph, { z }, .24, 'out')); ph.held = 1; await on(to(hang, { grip: 1 }, .07, 'in')); buzz(24); play('peg', .7)
   // 先记下拆信，打开收件箱时再等它完成，不挡照片动画。
   if (letter.key) {
     letter.openedBy = api.me()?.id
@@ -511,6 +570,7 @@ canvas.addEventListener('pointerdown', e => {
   if (stage === 'hung') sway.touch(reachX(p[0]), S().w / 2)
 })
 canvas.addEventListener('pointermove', e => {
+  if (PAPER[stage] && edit.mode === 'pen' && edit.pts.size === 1) { const p = unit(e); if (heard.pen) heard.ink += Math.hypot(p[0] - heard.pen[0], p[1] - heard.pen[1]); heard.pen = p }
   if (PAPER[stage]) return e.pointerType === 'mouse' && !e.buttons ? edit.up(e, false) : edit.move(e)
   if (!drag || e.pointerId !== drag.id) return
   if (e.pointerType === 'mouse' && !e.buttons) return release(false)
@@ -563,6 +623,25 @@ const motion = { f: [0, 0], lean: [0, 0], ask: null }
   else if (window.DeviceMotionEvent) addEventListener('devicemotion', feel)
 }
 
+// ---------- 声音跟着手和东西走 ----------
+const heard = { drip: 0, ink: 0, pen: null, v: 0, st: '', wound: 0, edge: 0, stuck: 0, reach: 0, parts: null, gear: null, stickers: 0 }
+function noises(dt) {
+  const h = heard, g = env.on && env.gear || null, ease = 1 - Math.exp(-dt * 22), v = drag ? Math.hypot(...drag.vel) : 0
+  h.v = mix(h.v, h.ink / dt, ease); h.ink = 0; if (!edit.pts.size) h.pen = null; if (PAPER[stage]) bed('pen', Math.min(.30, h.v * .5), clamp(.85 + h.v * .15, .85, 1.25))
+  if (PAPER[stage] && edit.card) { const n = edit.card.stick.length; if (n > h.stickers && h.card === edit.card) play('pop', .25, 1.3); h.stickers = n; h.card = edit.card }
+  if (stage === 'wash') bed('water', Math.min(.9, v * .55 + clamp(Math.hypot(...motion.f) * 1.2 - .06, 0, .7)), clamp(.85 + v * .12, .85, 1.2))
+  if (g) {
+    if (h.gear !== g) Object.assign(h, { gear: g, st: g.st, wound: g.wound || 0, edge: g.edge || 0, stuck: g.stuck || 0, reach: g.wax?.reach || 0, parts: g.wax?.parts })
+    const snow = stage === 'front' ? g.snow : stage === 'choose' ? g.demo : null; if (snow && drag?.at && snow.left > .05) bed('snow', Math.min(.8, v * .5), clamp(.8 + v * .15, .8, 1.2)); if (g.demo?.tilt || g.snow?.tilt) bed('snow', .22, .75)
+    if (g.st === 'pour' && g.fall >= 1) bed('pour', .55, .9 + .2 * g.full)
+    if (g.st === 'press' && g.sunk > .5 && (g.touch || g.free)) bed('ooze', .20, 1 - .3 * (g.sunk - .5))
+    if (g.st !== h.st) { if (g.st === 'stuck') play('thud', .8); if (g.st === 'lift') { play('pop', .5, .75); play('goo', .25, 1.1) } if (g.st === 'peel') play('pop', .4, .6); h.st = g.st }
+    const d = (k, s, n, top) => { const x = Math.abs((g[k] || 0) - h[k]); h[k] = g[k] || 0; if (x > 1e-6) bed(n, Math.min(top, x / dt * s)) }; d('wound', 1.6, 'rope', .45); d('edge', 2.4, 'tear', .7); d('stuck', .5, 'rope', .15)
+    if (g.wax) { if (g.wax.reach > h.reach + .004) { h.reach = g.wax.reach; play('crack', .18, 1.5) } if (g.wax.parts && !h.parts) play('crack', .8, .9); h.parts = g.wax.parts }
+  }
+  tick()
+}
+
 // ---------- 每一帧 ----------
 let dripAt = 0
 function drips(dt) {
@@ -573,7 +652,7 @@ function drips(dt) {
   }
   for (const d of s.drops) {
     d.v -= 9.8 * dt; d.z += d.v * dt
-    if (d.z < TRAY.level) { const X = d.x - TRAY.x, Y = d.y - TRAY.y, c = Math.cos(TRAY.yaw), n = Math.sin(TRAY.yaw), x = (X * c + Y * n) / TRAY.a / 2 + .5, y = (Y * c - X * n) / TRAY.b / 2 + .5; if (x > .02 && x < .98 && y > .02 && y < .98) { s.ripple.drop(x, y, .0032, 2); d.dead = 1 } else if (d.z < .002) d.dead = 1 }
+    if (d.z < TRAY.level) { const X = d.x - TRAY.x, Y = d.y - TRAY.y, c = Math.cos(TRAY.yaw), n = Math.sin(TRAY.yaw), x = (X * c + Y * n) / TRAY.a / 2 + .5, y = (Y * c - X * n) / TRAY.b / 2 + .5; if (x > .02 && x < .98 && y > .02 && y < .98) { s.ripple.drop(x, y, .0032, 2); d.dead = 1; if (now - heard.drip > .07) { heard.drip = now; play('drip', .12 + Math.random() * .2, .9 + Math.random() * .7) } } else if (d.z < .002) d.dead = 1 }
   }
   s.drops = s.drops.filter(d => !d.dead).slice(-40)
 }
@@ -619,12 +698,12 @@ function frame(ms) {
   if (drag && dt) { const k = 1 - Math.exp(-dt * 28); drag.vel = drag.vel.map((v, i) => mix(v, (drag.q[i] - drag.last[i]) / dt, k)); drag.last = drag.q }
   if (stage === 'toss') float(dt); if (stage === 'reading') turning(dt); if (stage === 'pull') pulling(dt); flapping(dt); coast(dt)
   const g = env.on && env.gear; if (g) {
-    g.step(dt, { env, buzz, lying: env.z < .01 })
-    if (stage === 'seal') { if (g.closed) sealed(); else if (!g.free && !g.free1 && g.tip !== shown.tip) sealing() }
+    g.step(dt, { env, buzz, lying: env.z < .01, pick: stage === 'choose' })
+    if (stage === 'seal') { if (g.closed) sealed(); else if (!g.free && !g.free1 && (g.tip !== shown.tip || !!g.redo !== !!shown.side)) sealing() }
     if (stage === 'play' && g.ready) solved(); if (stage === 'front' && !drag && g.snow && g.swept) pickUp()
   }
   world.work(stage === 'arrive' && !env.on ? 9 : 4)
-  dangle(dt)
+  noises(dt); dangle(dt)
   pose(dt); drips(dt); edit.tick(dt)
   if (replay?.t && !replay.end && now > replay.t) { const t = (now - replay.t) * 1000; paintNote(t); if (t > ink.note.timing().total) { replay.end = 1; paintNote() } }
   world.draw(s)
@@ -650,7 +729,7 @@ async function boot() {
   if (L) { env.skin = kindOf(L).skin; s.theme = SKINS[env.skin].theme }
   try { await fetchArt(s.theme) } catch { return ui({ tip: '图片没加载出来', main: ['再试一次', () => { ui(); boot() }] }) }
   if (!world) { world = new World(context(canvas, { alpha: false, antialias: true }), art); resize(); requestAnimationFrame(frame) }
-  if (id) knock(id, got, 1); else home(1)
+  kept = await Promise.race([findDraft().catch(() => null), new Promise(r => setTimeout(r, 900))]) || null; if (id) knock(id, got, 1); else home(1)
   loadArt(src, { xmas: 'spring', spring: 'xmas', plain: 'xmas' }[s.theme], art).catch(() => {})
 }
 boot().catch(e => { console.error(e); say('没能打开：' + e.message) })

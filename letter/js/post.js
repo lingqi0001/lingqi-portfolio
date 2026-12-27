@@ -8,3 +8,7 @@ export async function save(letter) {
   await run('readwrite', s => s.put(letter, id)); return id
 }
 export const load = id => run('readonly', s => s.get(id))
+// 没寄出去的那一封，只留最近一封。编号和信不会撞：信都是 6 位
+export const keepDraft = d => run('readwrite', s => s.put(d, 'draft'))
+export const dropDraft = () => run('readwrite', s => s.delete('draft'))
+export const findDraft = () => load('draft')

@@ -8,18 +8,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon.svg">
 <title>洗照片</title>
-<link rel="stylesheet" href="style.css?v=1227e">
+<link rel="stylesheet" href="style.css?v=1227i">
 </head>
 <body>
 <main id="stage">
   <canvas id="view" aria-label="洗照片"></canvas>
+  <button id="back" hidden>返回</button>
   <section id="ui">
     <p id="tip" role="status"></p>
     <div id="pick" hidden></div>
     <div id="out" hidden><button data-k="still">存照片</button><button data-k="gif">动图</button><button data-k="video">视频</button></div>
     <div id="save" hidden></div>
     <div id="deco" hidden><nav></nav><div class="opts"></div><div class="tray" hidden></div></div>
-    <button id="main" hidden></button>
+    <div id="pair"><button id="main" hidden></button><button id="twin" hidden></button></div>
     <div id="actions" hidden>
       <button id="copy" hidden></button>
       <button id="side" hidden></button>
@@ -32,6 +33,6 @@
 </main>
 <input id="camera" tabindex="-1" aria-label="拍照" type="file" accept="image/*" capture="environment">
 <input id="album" tabindex="-1" aria-label="从相册选" type="file" accept="image/*">
-<script type="module" src="js/main.js?v=1227h"></script>
+<script type="module" src="js/main.js?v=1227i"></script>
 </body>
 </html>

@@ -1,0 +1,38 @@
+// 声音：都是真录音（Freesound，CC0，出处见项目里的 server/声音来源.md），放在 assets/sound/。
+// play 响一下；bed 是一直在响的底子（拨水、拨雪），每帧说一次要多响，不说就慢慢静下来。
+const ONCE = ['slide', 'turn', 'grab', 'thud', 'pop', 'goo', 'drip', 'plop', 'splash', 'peg', 'crack']
+const LOOP = { pour: 2.4, ooze: 1.8, water: 3.2, snow: 1.8, rope: 1.56, tear: 1.6, pen: 2.0 }      // 底子一圈多长，秒
+const raw = {}, buf = {}, on = {}, want = {}
+let ctx = null, out = null
+const fetchAll = () => { for (const n of [...ONCE, ...Object.keys(LOOP)]) raw[n] = fetch(`assets/sound/${n}.m4a`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) }
+'requestIdleCallback' in window ? requestIdleCallback(fetchAll, { timeout: 3000 }) : setTimeout(fetchAll, 1200)
+// 手机只准在手指碰屏幕时开声音；来电之后也要再开一次
+function wake() {
+  if (!ctx) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return
+    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient' } catch {}        // 跟着静音键走，也不打断正在放的歌
+    try { ctx = new C() } catch { return } out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination)
+    if (!Object.keys(raw).length) fetchAll()
+    for (const n in raw) raw[n].then(b => b && new Promise((ok, no) => { const p = ctx.decodeAudioData(b, ok, no); p?.catch?.(() => {}) })).then(b => { if (b) buf[n] = b }).catch(() => {})
+  }
+  if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {})
+}
+for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, wake, { capture: true, passive: true })
+document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend().catch(() => {}) : ctx.resume().catch(() => {}) })
+const ready = () => ctx?.state === 'running'
+export function play(n, gain = 1, rate = 1, delay = 0) {
+  if (!ready() || !buf[n] || gain < .01) return
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[n]; s.playbackRate.value = rate * (.96 + Math.random() * .08); g.gain.value = gain * (.88 + Math.random() * .12)      // 每次都差一点点，不像同一条录音
+  s.connect(g).connect(out); s.start(ctx.currentTime + delay)
+}
+export const bed = (n, level, rate = 1) => { if (level > (want[n]?.[0] || 0)) want[n] = [Math.min(1, level), rate] }
+export function tick() {
+  if (ready()) for (const n in LOOP) {
+    const [level, rate] = want[n] || [0, 0]; let o = on[n]
+    if (level > .01 && !o && buf[n]) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[n]; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + LOOP[n]; g.gain.value = 0; s.connect(g).connect(out); s.start(0, .15 + Math.random() * LOOP[n] * .9); o = on[n] = { s, g } }
+    if (!o) continue
+    o.g.gain.setTargetAtTime(level, ctx.currentTime, level > .01 ? .035 : .09); if (level > .01) { o.s.playbackRate.setTargetAtTime(rate, ctx.currentTime, .08); o.quiet = 0 }
+    else { o.quiet ||= ctx.currentTime; if (ctx.currentTime - o.quiet > 1) { o.s.stop(); o.g.disconnect(); delete on[n] } }
+  }
+  for (const n in want) delete want[n]
+}

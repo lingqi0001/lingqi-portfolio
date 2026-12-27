@@ -75,7 +75,7 @@ export class Wax {
   grab(i0, j0, i1, j1) { const b = this.box; b[0] = Math.max(1, Math.min(b[0], i0 | 0)); b[1] = Math.max(1, Math.min(b[1], j0 | 0)); b[2] = Math.min(N - 2, Math.max(b[2], i1 | 0)); b[3] = Math.min(N - 2, Math.max(b[3], j1 | 0)) }
   // 记下来跟着信走：每 1/20 秒一笔 [x, y, 多少蜡, 是不是接着上一笔]
   note(x, y, v, on) { this.log.push([+x.toFixed(4), +y.toFixed(4), +v.toFixed(3), on ? 1 : 0]) }
-  mark() { return this.log.length ? { p: this.log, c: this.c.map(v => +v.toFixed(4)) } : null }
+  mark() { return this.log.length ? { p: this.log, c: this.c.map(v => +v.toFixed(4)) } : this.old }
   // 蜡最厚的那一团在哪、有多少：章盖在那里
   heap() { let best = [0, 0, 0]; for (const [x, y] of this.log) { let m = 0, X = 0, Y = 0; for (const [u, w, v] of this.log) if (Math.hypot(u - x, w - y) < .009) { m += v; X += u * v; Y += w * v } if (m > best[2]) best = [X / m, Y / m, m] } return best }
   drop(x, y, v) { const i0 = (x / S + .5) * N, j0 = (y / S + .5) * N, R = 5; for (let j = Math.max(1, j0 - R | 0); j < Math.min(N - 1, j0 + R); j++) for (let i = Math.max(1, i0 - R | 0); i < Math.min(N - 1, i0 + R); i++) { const d = Math.hypot(i - i0, j - j0) / R; if (d < 1) { const k = j * N + i, m = v * (1 - d * d); this.h[k] += m; this.t[k] = 1; this.vol += m } } this.grab(i0 - R, j0 - R, i0 + R, j0 + R); this.hot = 1; this.dirty = 1 }
