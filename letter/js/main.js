@@ -7,7 +7,7 @@ import { Tray, Ripple, DEV, clamp, mix, smooth } from './water.js'
 import { THEMES, SKINS, kindOf, EW, EH, front } from './letter.js'
 import { gear, fits, OPENS } from './gear.js?v=1227i'
 import { Card, NAME } from './card.js?v=1227s'
-import { Edit } from './edit.js?v=1227s'
+import { Edit } from './edit.js?v=1227t'
 import { onGlyphs } from './glyphs.js'
 import { onStickers } from './stickers.js'
 import { open, sheet, jpeg } from './photo.js'
@@ -157,7 +157,7 @@ function paintNote(time) {
 const paintName = (o = {}) => { posted = o; world.card('name', front(nameC, env.skin, ink.to, o)) }
 const PAPER = { write: ['note', () => [s.photo, S().w, S().h]], reply: ['note', () => [s.photo, S().w, S().h]], address: ['to', () => [s.env, EW, EH]] }
 const unit = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width - .5, (.5 - (e.clientY - r.top) / r.height) * s.H] }
-const edit = new Edit({ s, unit, say: t => say(t), buzz, theme: () => s.theme === 'plain' ? season() : s.theme, lay: () => { measure(); moved = 1 }, change: () => { if (stage === 'write') writing(); if (stage === 'reply') replying(); if (stage === 'address') addressing() }, paint: () => { dirty[edit.card === ink.to ? 'name' : 'note'] = 1; if (stage !== 'reply' && PAPER[stage]) jot() } })
+const edit = new Edit({ s, unit, say: t => say(t), buzz, drift: () => driftMode, theme: () => s.theme === 'plain' ? season() : s.theme, lay: () => { measure(); moved = 1 }, change: () => { if (stage === 'write') writing(); if (stage === 'reply') replying(); if (stage === 'address') addressing() }, paint: () => { dirty[edit.card === ink.to ? 'name' : 'note'] = 1; if (stage !== 'reply' && PAPER[stage]) jot() } })
 for (const f of [onGlyphs, onStickers]) f(() => { dirty.note = 1; if (nameC.width > 300) dirty.name = 1 })      // 字形和贴纸到得晚，到了就补画
 // 写背面时纸摆在哪。键盘弹出来地方很小：纸不缩小，跟着光标那一行上下挪
 function desk() {

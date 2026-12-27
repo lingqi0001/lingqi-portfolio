@@ -97,7 +97,8 @@ export class Edit {
   get tip() {
     const c = this.card; if (!c) return ''
     if (this.dragging || this.off) return ''
-    return this.mode === 'type' ? c.has ? '' : c.kind.one ? '点一下信封，写朋友的名字' : EMPTY.type : this.mode === 'pen' ? c.ink.empty ? c.kind.one ? '用手指写朋友的名字' : EMPTY.pen : '' : c.stick.length ? '' : EMPTY.stick
+    const drift = !!this.host.drift?.()
+    return this.mode === 'type' ? c.has ? '' : c.kind.one ? (drift ? '在封面上写一句话' : '点一下信封，写朋友的名字') : EMPTY.type : this.mode === 'pen' ? c.ink.empty ? c.kind.one ? (drift ? '在封面上写一句话' : '用手指写朋友的名字') : EMPTY.pen : '' : c.stick.length ? '' : EMPTY.stick
   }
   // 换到这面纸上。paper() 返回 [物体, 宽, 高]（米）
   open(card, paper) {
