@@ -14,7 +14,7 @@ import { open, sheet, jpeg } from './photo.js'
 import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
 import * as api from './api.js'
 import { need, why } from './account.js?v=1227d'
-import { showLetters, share, copyLink } from './letters.js?v=1227f'
+import { showLetters, share, copyLink } from './letters.js?v=1227l'
 import { play, bed, tick } from './sound.js?v=1227j'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 

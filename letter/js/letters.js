@@ -74,7 +74,7 @@ function choose(o, b) {
   const put = (...l) => { err.textContent = ''; body.replaceChildren(...l); body.parentNode.focus() }
   const drop = async e => {
     const k = e.currentTarget; if (k.disabled) return; k.disabled = true; err.textContent = ''
-    try { await api.remove(o.key) } catch (x) { if (x.kind !== 'gone') { k.disabled = false; err.textContent = why(x); return } }
+    try { await api.remove(o.key) } catch (x) { k.disabled = false; err.textContent = why(x); return }
     close(); b.remove(); if (!grid.firstChild && end) tell(NONE[box]); fill()
   }
   const list = [err, tap('删除', () => put(el('p', 'note', sent ? '删了就找不回来，朋友也打不开这封信了' : '只从你这里拿掉，寄信的人那里还在'), err, tap(sent ? '删除' : '拿掉', drop, 'go'), tap('留着', close)))]
