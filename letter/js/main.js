@@ -12,9 +12,9 @@ import { onGlyphs } from './glyphs.js'
 import { onStickers } from './stickers.js'
 import { open, sheet, jpeg } from './photo.js'
 import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
-import * as api from './api.js'
-import { need, why, el, tap, paper } from './account.js?v=1227o'
-import { showLetters, share, copyLink } from './letters.js?v=1227p'
+import * as api from './api.js?v=1227x'
+import { need, why, el, tap, paper } from './account.js?v=1227x'
+import { showLetters, share, copyLink } from './letters.js?v=1227x'
 import { play, bed, tick } from './sound.js?v=1227j'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
@@ -423,7 +423,15 @@ async function fly(vx, vy) {
   ui({ tip: '寄给自己了', main: ['我来当朋友，拆开看看', visit], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
 // 信飞出去就开始传；飞完还没传完，原地等着看进度
-const upload = m => { m.at = 0; const fn = m.isDrift ? api.sendDrift : api.send; m.up = fn(m.L, p => { m.at = p; m.seen?.() }).then(r => r.key); m.up.catch(() => {}) }
+const upload = m => {
+  m.at = 0
+  const fn = m.isDrift ? api.sendDrift : api.send
+  try {
+    if (typeof fn !== 'function') throw new Error('页面版本过旧，请刷新后再试')
+    m.up = Promise.resolve(fn(m.L, p => { m.at = p; m.seen?.() })).then(r => r.key)
+  } catch (e) { m.up = Promise.reject(e) }
+  m.up.catch(() => {})
+}
 async function posting(m) {
   const on = go('posting'), t = () => `正在寄 ${Math.min(99, Math.round(m.at * 100))}%`; let key; see({ ...V.window(), pitch: rad(-14) }, 1.4, { focus: 1.2 })
   try {
