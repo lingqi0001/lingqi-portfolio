@@ -1,7 +1,7 @@
 // 我的信：寄出的和收到的，一张张小照片。点一张：看看、发给朋友、删掉。
 import { thumbnails, clearThumbs } from './thumbs.js?v=1227rank1'
-import * as api from './api.js?v=1227y'
-import { el, tap, need, paper, why } from './account.js?v=1227y'
+import * as api from './api.js?v=1227z'
+import { el, tap, need, paper, why } from './account.js?v=1227z'
 
 // 发给朋友：能分享就分享，不能就复制网址。返回要告诉人的话
 export async function share(key) {
@@ -31,7 +31,7 @@ export async function copyLink(key) {
 }
 
 const NONE = { sent: '寄出去的信会放在这里', received: '朋友寄来的信，洗好以后会放在这里', drift: '还没有漂流信，回首页点「寄给陌生人」试试' }
-const DRIFT_STATUS = { pending_review: '审核中', queued: '等待匹配', delivered: '已送达', rejected: '未通过审核', stopped: '已停止流转' }
+const DRIFT_STATUS = { pending_review: '待审核', queued: '等待匹配', delivered: '已送达', rejected: '未通过审核', stopped: '已停止流转' }
 const grid = el('div', 'grid'), line = el('p', 'line'), roll = el('div', 'roll', grid, line), who = el('span')
 const tabs = [['sent', '寄出的'], ['received', '收到的'], ['drift', '漂流']].map(([k, name]) => Object.assign(tap(name, () => k !== box && flip(k)), { value: k }))
 const status = el('div', 'thumb-status'), position = el('div', 'thumb-status')
@@ -177,12 +177,16 @@ const day = d => { const [y, m, q] = String(d || '').slice(0, 10).split('-').map
 function print(o) {
   const img = Object.assign(new Image(), { alt: '', decoding: 'async' }), b = tap('', () => choose(o, b))
   if (o.drift) {
+    const mineDrift = !!o.mine
     const label = o.from_place || day(o.created) || '漂流信'
-    const st = o.mutual_continue ? '可继续慢寄' : (DRIFT_STATUS[o.status] || '')
+    const st = o.mutual_continue ? '可继续慢寄' : (mineDrift && o.status === 'delivered' ? '已寄出' : (DRIFT_STATUS[o.status] || ''))
+    const tag = o.status === 'pending_review' || o.status === 'queued' || o.status === 'rejected' || o.status === 'stopped' ? st : (mineDrift ? st : (!o.opened_at ? '待拆开' : ''))
     const when = el('span', '', label, ...(st ? [el('em', '', st)] : []))
     b.className = 'on blank'
-    if (o.status === 'delivered' && !o.opened_at) b.classList.add('has-reply')
-    b.append(el('i', '', img), when)
+    if (!mineDrift && o.status === 'delivered' && !o.opened_at) b.classList.add('has-reply')
+    const slot = el('i', '', img)
+    if (tag) slot.dataset.label = tag
+    b.append(slot, when)
     return b
   }
   const when = el('span', '', day(o.date || o.created))
@@ -197,21 +201,29 @@ function choose(o, b) {
   const sent = box === 'sent', isDrift = !!o.drift, err = el('p', 'err'), body = el('div', 'acts'), close = paper(isDrift ? '漂流信' : '这封信', body); err.setAttribute('role', 'alert')
   const put = (...l) => { err.textContent = ''; body.replaceChildren(...l); body.parentNode.focus() }
   if (isDrift) {
+    const mineDrift = !!o.mine
+    const statusLabel = o.mutual_continue ? '可继续慢寄' : (mineDrift && o.status === 'delivered' ? '已寄出' : (DRIFT_STATUS[o.status] || ''))
+    const statusNote = o.status === 'pending_review' ? '正在等待审核，通过后就会飘给一位陌生人'
+      : o.status === 'queued' ? '已通过审核，正在等待另一封信配对'
+      : o.status === 'rejected' ? '未通过审核，不会寄出'
+      : o.status === 'stopped' ? '这封信已停止流转'
+      : ''
     const dropDrift = async e => {
       const k = e.currentTarget; if (k.disabled) return; k.disabled = true; err.textContent = ''
       try { await api.removeDrift(o.key) } catch (x) { k.disabled = false; err.textContent = why(x); return }
       close(); b.remove(); if (!grid.firstChild && end) tell(NONE[box]); fill()
     }
     const list = [
-      el('p', 'note', [o.sender_name, o.from_place].filter(Boolean).join(' · ') || '漂流信'),
+      el('p', 'note', [mineDrift ? '我寄出的' : o.sender_name, o.from_place, statusLabel].filter(Boolean).join(' · ') || '漂流信'),
+      ...(statusNote ? [el('p', 'signup-hint', statusNote)] : []),
       err,
     ]
-    if (visit && o.status === 'delivered') list.push(tap('拆开 / 看看', () => { const f = visit; close(); leave(() => f(o.key, { drift: true })) }, 'go'))
-    if (o.status !== 'stopped') list.push(tap('举报这封信', async () => {
+    if (visit && o.status === 'delivered') list.push(tap(mineDrift ? '看看' : '拆开 / 看看', () => { const f = visit; close(); leave(() => f(o.key, { drift: true })) }, 'go'))
+    if (!mineDrift && !['stopped', 'pending_review', 'queued', 'rejected'].includes(o.status)) list.push(tap('举报这封信', async () => {
       try { await api.reportDrift(o.key, 'inappropriate', o.opened_at ? 'after_open' : 'before_open'); close(); b.remove(); if (!grid.firstChild && end) tell(NONE[box]) }
       catch (x) { err.textContent = why(x) }
     }, 'danger'))
-    list.push(tap('删除', () => put(el('p', 'note', '删除这封漂流信？'), err, tap('删除', dropDrift, 'go'), tap('留着', close))))
+    list.push(tap('删除', () => put(el('p', 'note', mineDrift ? '删除这封漂流信？删除后今日寄信次数不会重置' : '删除这封漂流信？'), err, tap('删除', dropDrift, 'go'), tap('留着', close))))
     put(...list)
     return
   }

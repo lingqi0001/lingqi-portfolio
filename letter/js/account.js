@@ -1,5 +1,5 @@
 // 登录：从底部升起的一张纸。和晨序清单是同一个账户。
-import * as api from './api.js?v=1227y'
+import * as api from './api.js?v=1227z'
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const el = (tag, cls = '', ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n }
@@ -22,7 +22,7 @@ export function paper(name, body, done) {
 }
 
 let asking = null
-export function need({ skip = '' } = {}) {
+export function need({ skip = '', note: tipText = '' } = {}) {
   if (api.me()) return Promise.resolve(true)
   return asking ||= new Promise(ok => {
     let busy = false, mode = 'login', dlg = null
@@ -48,9 +48,11 @@ export function need({ skip = '' } = {}) {
     const pass = field('password', 'password', { enterKeyHint: 'go', placeholder: '密码', autocomplete: 'current-password' }); pass.setAttribute('aria-label', '密码')
     const hint = Object.assign(el('p', 'signup-hint', '昵称用于传信，对方会看到你的昵称'), { id: 'signup-nick-hint' })
     nick.setAttribute('aria-describedby', hint.id)
-    const note = skip
-      ? el('p', 'note', '登录有助于防止恶意群发', el('br'), '登录后即可把照片寄给朋友')
-      : el('p', 'note', '登录后查看我的信')
+    const note = tipText
+      ? el('p', 'note', ...[].concat(tipText))
+      : skip
+        ? el('p', 'note', '登录有助于防止恶意群发', el('br'), '登录后即可把照片寄给朋友')
+        : el('p', 'note', '登录后查看我的信')
     const guest = tap(skip, () => { if (!busy) { ok('skip'); close() } })
     const clearInvalid = () => { for (const f of [nick, email, pass]) f.removeAttribute('aria-invalid') }
     for (const f of [nick, email, pass]) f.addEventListener('input', () => f.removeAttribute('aria-invalid'))

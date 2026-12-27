@@ -209,6 +209,7 @@ dialog{border:0;padding:0;margin:0;outline:0;max-width:none;max-height:none}
 .grid button:nth-of-type(4n) img{transform:rotate(-.9deg)}
 .grid .blank img{display:none}
 .grid .blank i::after{content:"";width:72%;height:92%;background:#fbf6ec;opacity:.5}
+.grid .blank i[data-label]::after{content:attr(data-label);display:grid;place-content:center;padding:0 6px;box-sizing:border-box;background:rgba(251,246,236,.76);color:#4a2f1d;font-size:14px;font-weight:600;text-align:center;opacity:1}
 .grid span{align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;font-size:14px}
 .grid em{font-style:normal;opacity:.7}
 .line{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:8px 24px;text-align:center;opacity:.86}

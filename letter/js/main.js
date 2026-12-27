@@ -12,9 +12,9 @@ import { onGlyphs } from './glyphs.js'
 import { onStickers } from './stickers.js'
 import { open, sheet, jpeg } from './photo.js'
 import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
-import * as api from './api.js?v=1227y'
-import { need, why, el, tap, paper } from './account.js?v=1227y'
-import { showLetters, share, copyLink } from './letters.js?v=1227y'
+import * as api from './api.js?v=1227z'
+import { need, why, el, tap, paper } from './account.js?v=1227z'
+import { showLetters, share, copyLink } from './letters.js?v=1227z'
 import { play, bed, tick } from './sound.js?v=1227j'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
@@ -227,7 +227,7 @@ function openDriftSheet() {
   )
   const close = paper('寄给陌生人', body)
   if (api.me()) api.driftInbox().then(items => {
-    const waiting = items.find(x => x.status === 'delivered' && !x.opened_at)
+    const waiting = items.find(x => !x.mine && x.status === 'delivered' && !x.opened_at)
     if (!waiting || !body.isConnected) return
     inboxSlot.replaceChildren(el('div', 'drift-inbox-card',
       el('span', '', `飘来一封信：${waiting.sender_name || '陌生人'} · ${waiting.from_place || '远方'}`),
@@ -497,15 +497,16 @@ function openSafetySheet(key, stageName) {
 }
 // 朋友打开网址：先停在桌前，信在后台取；点得快就等一下
 async function knock(id, got = fetchLetter(id), first, isDrift = false) {
-  let L, tapped; const tap = new Promise(r => { tapped = r })
+  let L, tapped, didTap = false; const tap = new Promise(r => { tapped = r })
   home(first); const on = go('knock'); halt(env); halt(ph); env.on = ph.on = 0
-  const visit = async () => { const me = run; ui(); if (motion.ask) await motion.ask(); if (me !== run) return; if (!L) ui({ tip: '信还在路上，等一下' }); tapped() }      // 和 fly 里一样，权限要在点按钮的那一下问
+  const visit = async () => { didTap = true; const me = run; ui(); if (motion.ask) await motion.ask(); if (me !== run) return; if (!L) ui({ tip: '信还在路上，等一下' }); tapped() }      // 和 fly 里一样，权限要在点按钮的那一下问
   ui({ tip: isDrift ? '窗外飘来一封陌生人的信' : '你有一封信', main: ['拆开看看', visit], box: inbox, more: isDrift ? () => openSafetySheet(id, 'before_open') : null }); see(V.home(), first ? 1.9 : 1.3); settle(() => see(V.home(), .3))
   try { L = await on(got) } catch (e) { return missing(id, e) }
   if (!L) return missing(id)
   if (isDrift && (L.sender_name || L.from_place)) ui({ tip: [L.sender_name, L.from_place].filter(Boolean).join(' · '), main: ['拆开看看', visit], box: inbox, more: () => openSafetySheet(id, 'before_open') })
   const T = SKINS[kindOf(L).skin].theme
   if (T !== s.theme) try { await on(fetchArt(T)); world.warm(T); s.next = T; stageEl.style.setProperty('--main', THEMES[T].main); await on(to(s, { fade: 1 }, .55, 'soft')); s.theme = T; s.next = null; s.fade = 0; world.tidy(T) } catch {}      // 屋子换成寄信人选的样子；图没读到，receive 里会再读
+  if (!isDrift && id.length > 6 && !api.me() && !didTap) await on(need({ skip: '先不登录，直接看信', note: '登录可以保存属于您的信件哦！' }))
   await on(tap); receive(L)
 }
 function missing(id, e) {

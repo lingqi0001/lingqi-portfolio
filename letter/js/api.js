@@ -239,7 +239,25 @@ export async function sendDrift(L, onProgress) {
 }
 export async function driftInbox() {
   const r = await authed(PHOTO + 'drift/inbox')
-  return Array.isArray(r) ? r : (Array.isArray(r?.items) ? r.items : [])
+  const list = [], seen = new Set()
+  const push = (arr, mineDefault) => {
+    if (!Array.isArray(arr)) return
+    for (const o of arr) {
+      if (!o || !/^[A-Za-z0-9]{1,64}$/.test(o.key) || seen.has(o.key)) continue
+      seen.add(o.key)
+      list.push(mineDefault !== undefined && o.mine === undefined ? { ...o, mine: mineDefault } : o)
+    }
+  }
+  if (Array.isArray(r)) push(r)
+  else if (r) {
+    push(r.received, false)
+    push(r.sent, true)
+    push(r.items)
+  }
+  if (r && !Array.isArray(r) && (Array.isArray(r.sent) || Array.isArray(r.received))) {
+    list.sort((a, b) => String(b.created || '').localeCompare(String(a.created || '')))
+  }
+  return list
 }
 export async function getDrift(key) {
   if (!cur) throw err('login')
