@@ -33,8 +33,9 @@ export class Edit {
     }
     const tune = el('div', 'tune')
     const makeBar = (label, cls, opts) => {
-      const row = el('div', 'tune-row'), lbl = el('span', 'lbl', label), { reset, aria, ...props } = opts
-      const input = Object.assign(el('input', cls), { type: 'range', ...props })
+      const id = 'tune-' + cls
+      const row = el('div', 'tune-row'), lbl = Object.assign(el('label', 'lbl', label), { htmlFor: id }), { reset, aria, ...props } = opts
+      const input = Object.assign(el('input', cls), { id, type: 'range', ...props })
       input.setAttribute('aria-label', aria)
       const val = reset ? el('button', 'val', '0°') : el('span', 'val', '')
       if (reset) { val.type = 'button'; val.setAttribute('aria-label', '重置旋转角度') }
@@ -123,11 +124,14 @@ export class Edit {
   }
   syncBars() {
     const o = this.last; if (!o) return
-    const d = normDeg(o.r)
+    const d = normDeg(o.r), pct = Math.round(o.w * 100)
     this.rotIn.value = d
+    this.rotIn.setAttribute('aria-valuetext', d + '度')
     this.rotVal.textContent = d + '°'
+    this.rotVal.disabled = !d
     this.sizeIn.value = clamp((Math.log(Math.max(o.w, .001)) - LOG_MIN) / (LOG_MAX - LOG_MIN), 0, 1)
-    this.sizeVal.textContent = Math.round(o.w * 100) + '%'
+    this.sizeIn.setAttribute('aria-valuetext', pct + '%')
+    this.sizeVal.textContent = pct + '%'
   }
   options() {
     const make = (k, text, f) => { const b = el('button', '', text); b.dataset.k = k; b.onclick = f; return b }, { host } = this

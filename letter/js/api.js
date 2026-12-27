@@ -1,4 +1,5 @@
 // 和服务器说话：登录、寄信、取信、历史记录。接口约定见 server/接口.md。本机只存 token、id、email、name，绝不存密码。
+import { letters } from './card.js?v=1227d'
 const KEY = 'photo-login', WEEK = 7 * 86400e3
 // 正式网站直接连服务器；本机试玩用相对路径，由 serve.py 转给模拟服务器
 const HOST = /(^|\.)lmo2027\.xyz$/.test(location.hostname) ? 'https://todo.lmo2027.xyz/' : ''
@@ -88,9 +89,11 @@ export async function login(email, password) {
   catch (e) { throw e.status === 400 ? err('bad', '邮箱或密码不对', 400) : e }
   return me()
 }
-export async function signup(email, password) {
+export async function signup(email, password, name = '') {
   email = String(email || '').trim()
-  try { await request(USERS + 'records', { method: 'POST', json: { email, password, passwordConfirm: password } }) }
+  name = letters(String(name || '').trim()).slice(0, 24).join('')
+  const payload = { email, password, passwordConfirm: password, ...(name ? { name } : {}) }
+  try { await request(USERS + 'records', { method: 'POST', json: payload }) }
   catch (e) {
     if (e.status !== 400) throw e
     const d = e.body?.data || {}, code = d.email?.code, looks = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
@@ -101,6 +104,7 @@ export async function signup(email, password) {
       if (String(password || '').length < 72) throw err('weak', '密码太短，至少 8 位', 400)
       throw err('bad', '密码太长了', 400)
     }
+    if (d.name) throw err('bad', '昵称不太合适，换一个试试', 400)
     throw e
   }
   return login(email, password)

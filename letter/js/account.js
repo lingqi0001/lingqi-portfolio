@@ -21,46 +21,77 @@ export function paper(name, body, done) {
   addEventListener('popstate', close); document.querySelector('#stage').append(d); d.showModal(); d.focus(); fit(); return close
 }
 
-// 要登录才能做的事先问一声：登录了返回 true，关掉返回 false。给了 skip 就多一行字，选它返回 'skip'
-// 登录接口对邮箱不存在和密码错误统一返回 400。已有邮箱由注册接口拒绝。
-async function continueWithEmail(email, password) {
-  try { return await api.login(email, password) }
-  catch (e) {
-    if (e.kind !== 'bad' || e.status !== 400) throw e
-    try { return await api.signup(email, password) }
-    catch (x) { throw x.kind === 'exists' ? e : x }
-  }
-}
-
 let asking = null
 export function need({ skip = '' } = {}) {
   if (api.me()) return Promise.resolve(true)
   return asking ||= new Promise(ok => {
-    let busy = false
+    let busy = false, mode = 'login', dlg = null
     const form = el('form', 'login'), err = el('p', 'err'), go = Object.assign(el('button', 'go'), { type: 'submit' })
+    const tabs = el('div', 'auth-tabs')
+    const switchMode = next => {
+      if (busy || mode === next) return
+      mode = next; err.textContent = ''; face()
+    }
+    const tabLogin = tap('登录', () => switchMode('login'))
+    const tabSignup = tap('注册', () => switchMode('signup'))
+    tabs.setAttribute('role', 'tablist'); tabLogin.setAttribute('role', 'tab'); tabSignup.setAttribute('role', 'tab')
+    tabs.onkeydown = e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      const next = mode === 'login' ? 'signup' : 'login'
+      switchMode(next); (next === 'login' ? tabLogin : tabSignup).focus()
+    }
+    tabs.append(tabLogin, tabSignup)
     const field = (name, type, more) => { const i = Object.assign(el('input'), { name, type, spellcheck: false, ...more }); i.setAttribute('autocapitalize', 'off'); return i }
-    const email = field('email', 'email', { placeholder: '邮箱', autocomplete: 'username', enterKeyHint: 'next' }), pass = field('password', 'password', { enterKeyHint: 'go' }); email.setAttribute('aria-label', '邮箱')
-    pass.placeholder = '密码'; pass.autocomplete = 'current-password'; pass.setAttribute('aria-label', '密码')
+    const nick = field('name', 'text', { placeholder: '你的昵称', autocomplete: 'nickname', enterKeyHint: 'next', maxLength: 24 }); nick.setAttribute('aria-label', '你的昵称')
+    const email = field('email', 'email', { placeholder: '邮箱', autocomplete: 'username', enterKeyHint: 'next' }); email.setAttribute('aria-label', '邮箱')
+    const pass = field('password', 'password', { enterKeyHint: 'go', placeholder: '密码', autocomplete: 'current-password' }); pass.setAttribute('aria-label', '密码')
+    const hint = Object.assign(el('p', 'signup-hint', '昵称用于传信，对方会看到你的昵称'), { id: 'signup-nick-hint' })
+    nick.setAttribute('aria-describedby', hint.id)
     const note = skip
       ? el('p', 'note', '登录有助于防止恶意群发', el('br'), '登录后即可把照片寄给朋友')
       : el('p', 'note', '登录后查看我的信')
-    const hint = el('p', 'signup-hint', '未注册的邮箱将自动注册')
     const guest = tap(skip, () => { if (!busy) { ok('skip'); close() } })
+    const clearInvalid = () => { for (const f of [nick, email, pass]) f.removeAttribute('aria-invalid') }
+    for (const f of [nick, email, pass]) f.addEventListener('input', () => f.removeAttribute('aria-invalid'))
     const face = () => {
-      go.disabled = guest.disabled = email.readOnly = pass.readOnly = busy
-      go.textContent = busy ? '请稍候' : '继续'
+      const up = mode === 'signup'
+      nick.hidden = !up; hint.hidden = !up
+      pass.placeholder = up ? '密码（至少 8 位）' : '密码'
+      pass.autocomplete = up ? 'new-password' : 'current-password'
+      tabLogin.classList.toggle('now', !up); tabLogin.setAttribute('aria-selected', String(!up)); tabLogin.tabIndex = up ? -1 : 0
+      tabSignup.classList.toggle('now', up); tabSignup.setAttribute('aria-selected', String(up)); tabSignup.tabIndex = up ? 0 : -1
+      go.disabled = guest.disabled = tabLogin.disabled = tabSignup.disabled = nick.readOnly = email.readOnly = pass.readOnly = busy
+      go.textContent = busy ? '请稍候' : up ? '注册并继续' : '登录'
+      dlg?.setAttribute('aria-label', up ? '注册' : '登录')
+      if (up) clearInvalid()
     }
-    err.setAttribute('role', 'alert'); form.noValidate = true
-    form.append(note, email, pass, err, hint, go)
+    err.setAttribute('role', 'alert'); err.id = 'auth-err'; form.noValidate = true
+    form.append(tabs, note, nick, hint, email, pass, err, go)
     if (skip) form.append(el('div', 'alt', guest))
     face()
     form.onsubmit = async e => {
-      e.preventDefault(); if (busy) return; const m = email.value.trim(), p = pass.value
-      if (!m || !p) { err.textContent = m ? '还没填密码' : '还没填邮箱'; return (m ? pass : email).focus() }
-      busy = true; err.textContent = ''; face()
-      try { await continueWithEmail(m, p) } catch (x) { busy = false; face(); err.textContent = why(x); return }
+      e.preventDefault(); if (busy) return
+      clearInvalid(); err.textContent = ''
+      const n = nick.value.trim(), m = email.value.trim(), p = pass.value, up = mode === 'signup'
+      if (up && !n) { err.textContent = '还没填你的昵称'; nick.setAttribute('aria-invalid', 'true'); return nick.focus() }
+      if (!m || !p) {
+        const bad = m ? pass : email
+        err.textContent = m ? '还没填密码' : '还没填邮箱'; bad.setAttribute('aria-invalid', 'true'); return bad.focus()
+      }
+      busy = true; face()
+      try {
+        if (up) await api.signup(m, p, n)
+        else await api.login(m, p)
+      } catch (x) {
+        busy = false; face()
+        if (!up && x.kind === 'bad' && x.status === 400) err.textContent = '邮箱或密码不对；新账号请切到「注册」'
+        else err.textContent = why(x)
+        return
+      }
       ok(true); close()
     }
     const close = paper('登录', form, () => ok(false))
+    dlg = form.closest('dialog')
   }).finally(() => { asking = null })
 }
