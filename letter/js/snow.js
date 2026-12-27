@@ -70,7 +70,7 @@ export class Snow {
     this.bits = this.bits.filter(p => !p.dead)
   }
   upload(gl, T) {
-    if (this.on === T && !this.dirty && !this.moving) return; this.on = T; const { h, b, out } = this
+    if (T.who === this && !this.dirty && !this.moving) return; T.who = this; const { h, b, out } = this
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const k = j * NX + i; let s = 0, n = 0; for (let v = -4; v <= 4; v += 2) { const y = j + v; if (y < 0 || y >= NY) continue; for (let u = -4; u <= 4; u += 2) { const x = i + u; if (x < 0 || x >= NX) continue; s += h[y * NX + x]; n++ } } out[k * 4] = h[k]; out[k * 4 + 1] = s / n; out[k * 4 + 2] = b[k]; out[k * 4 + 3] = 1 }
     update(gl, T.tex, out)
   }

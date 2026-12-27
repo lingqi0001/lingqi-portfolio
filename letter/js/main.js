@@ -5,7 +5,7 @@ import { World, loadArt, TRAY, LINE, LETTER, EYE, ASPECT, onLetter, onWater, fac
 import { Sway, EMPTY, WAIT } from './hang.js'
 import { Tray, Ripple, DEV, clamp, mix, smooth } from './water.js'
 import { THEMES, SKINS, kindOf, EW, EH, front } from './letter.js'
-import { gear, fits, OPENS } from './gear.js'
+import { gear, fits, OPENS } from './gear.js?v=1227g'
 import { Card, NAME } from './card.js?v=1227d'
 import { Edit } from './edit.js?v=1227d'
 import { onGlyphs } from './glyphs.js'
@@ -229,7 +229,7 @@ async function change() {
   if (busy) return; busy = 1; const me = run
   while (me === run && (wish.skin !== env.skin || wish.open !== env.open)) {
     const { skin, open } = wish, T = SKINS[skin].theme
-    if (skin === env.skin && fits(open, env.open)) { wear(skin, open); buzz(8); await to(env, { z: .010, pitch: .05 }, .11, 'out'); await to(env, { z: .0015, pitch: 0 }, .13, 'in'); continue }
+    if (skin === env.skin && fits(open, env.open)) { if (env.gear.demo) { env.gear.pack(); await wait(.45) } wear(skin, open); buzz(8); await to(env, { z: .010, pitch: .05 }, .11, 'out'); await to(env, { z: .0015, pitch: 0 }, .13, 'in'); continue }
     try { await Promise.all([fetchArt(T), world.prep(skin, open !== 'tear', true)]) } catch { if (me === run) { wish = { skin: env.skin, open: env.open }; mark(); say('图片没加载出来，再点一次') } break }
     if (me === run && wish.skin === skin && wish.open === open) await deal(skin, open, T)
   }
@@ -254,8 +254,9 @@ function coast(dt) { const o = s.env2; if (!o.on || !o.v) return; o.x += o.v * d
 async function seal() {
   if (busy) { queued = true; return }
   const on = go('closing'), g = env.gear; ui(); s.env2.on = 0; world.keep([env.skin, g.lid], [env.skin, 'face']); world.prep(env.skin, 'face')
+  if (g.demo) { g.pack(); await on(wait(.4)) } else if (g.show) g.packed = 1
   if (g.lid) { to(env, { curl: 1.2 }, .3, 'soft').then(() => to(env, { curl: 0 }, .5, 'soft')); await on(to(env, { flap: .10 }, .55, 'io')); buzz(6); to(env, { flap: 0 }, .22, 'back') }
-  env.shut = 1; ph.on = 0; see(V.seal(), .95, { focus: .6, blur: .3 }); await on(wait(.45)); g.begin()
+  env.shut = 1; ph.on = 0; if (g.demo) g.demo = null; see(V.seal(), .95, { focus: .6, blur: .3 }); await on(wait(.45)); g.begin()
   go('seal'); sealing(); settle(() => see(V.seal(), .3, { focus: .6, blur: .3 }))
 }
 const sealing = () => { const g = env.gear; ui(g.free || g.free1 ? {} : { tip: g.tip, main: ['封口', () => { g.auto(); sealing() }] }) }
@@ -519,6 +520,7 @@ canvas.addEventListener('pointermove', e => {
     if ((drag.run = (drag.run || 0) + Math.hypot(mx, my)) > .045) { drag.run = 0; s.ripple.drop(...b, -.0036, 3.1) }
   }
   if (stage === 'flap') { const q = clamp(drag.from + dy * 3.1, 0, OPEN); spring(env.gear.hold ? env.gear.hold(q, buzz) : q, 700, 38) }
+  if (stage === 'choose') { const b = spot(p); env.gear.play1?.(drag.at, b); drag.at = b }
   if (stage === 'front') { const b = spot(p); env.gear.brush?.(drag.at, b); drag.at = b; if (drag.far > .3 && said) say('') }
   if (stage === 'seal' || stage === 'play') { const b = spot(p); env.gear.drag(drag.at, b, buzz); drag.at = b; if (stage === 'play' && drag.far > .25 && said) say('') }
   if (stage === 'ready' && ph.layer === 'air') { raise(clamp(drag.up + dy * 1.9, 0, 1.25), dx * .06); to(look, { pitch: V.tray().pitch + Math.min(1, ph.up) * .10 }, .25, 'out') }
@@ -588,7 +590,7 @@ function carry(k, o, dt) {
 }
 function pose(dt) {
   const f = motion.f, b = calm ? 0 : stage === 'write' || stage === 'address' ? .35 : 1; motion.lean = motion.lean.map((v, i) => mix(v, clamp(f[i], -.6, .6), 1 - Math.exp(-dt * 3)))
-  Object.assign(s.cam, { yaw: look.yaw + b * (.0019 * Math.sin(now * .53) + .0008 * Math.sin(now * 1.31 + 1)) - motion.lean[0] * .05, pitch: look.pitch + b * (.0026 * Math.sin(now * .92) + .0008 * Math.sin(now * 1.71)) + motion.lean[1] * .05, fov: look.fov })
+  Object.assign(s.cam, { yaw: look.yaw + b * (.0019 * Math.sin(now * .53) + .0008 * Math.sin(now * 1.31 + 1)) - motion.lean[0] * .05, pitch: look.pitch + b * (.0026 * Math.sin(now * .92) + .0008 * Math.sin(now * 1.71)) + motion.lean[1] * .05, fov: look.fov * (1 - .10 * (stage === 'seal' && env.gear?.near || 0)) })
   if (env.eye) follow(env); if (ph.eye) follow(ph)
   { const inside = ph.on && ph.layer === 'letter'; if (inside) env.paper = ph.slide; else if (env.shut) env.paper = 0; env.fill = mix(env.fill, env.shut || inside && ph.slide < EH ? 1 : 0, 1 - Math.exp(-dt * 10)) }
   carry('env', env, dt); const p = carry('photo', ph, dt); p.phase = now * 7

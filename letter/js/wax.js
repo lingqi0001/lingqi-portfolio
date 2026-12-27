@@ -20,9 +20,12 @@ void main(){ if (uShd > .5) { float d = 0.; vec2 q = uSun.xy / uSun.z / ${f(S)};
   o = vec4(finish(c), 1.) * al; }`
 // 铜章：绕轴转一圈的形状
 const LVS = `layout(location=0) in vec4 a; layout(location=1) in vec2 b; uniform mat3 uR; uniform vec3 uPos; out vec3 vPos, vN; out float vH;\n` + CAM + `void main(){ vPos = uPos + uR * a.xyz; vN = uR * vec3(b.x * normalize(a.xy + 1e-6), b.y); vH = a.w; gl_Position = seen(vPos); }`
-const LFS = BASE + LIT + EYES + `in vec3 vPos, vN; in float vH; out vec4 o; void main(){ vec3 V = normalize(EYE - vPos), n = normalize(vN), r = reflect(-V, n); vec3 c; if (vH < .5) { vec3 g = around(uEnvA, r) * .7 + around(uEnvB, r) * .5; g = mix(vec3(dot(g, vec3(.33))), g, .4); c = g * vec3(.95, .68, .34) * 1.2 + vec3(.8, .52, .2) * shade(n) * .22; } else { float k = cloud(vec2(vPos.x * 900., vPos.z * 40.)) * .6 + cloud(vec2(vPos.x * 300., vPos.z * 11.)) * .4; c = mix(vec3(.075, .030, .014), vec3(.13, .055, .026), smoothstep(.2, .8, k)) * shade(n) + (around(uEnvB, r) * .7 + around(uEnvC, r) * .5) * schlick(.04, dot(n, V)) * .8; } o = vec4(finish(c), 1.); }`
-function lathe(gl) {
-  const P = [[0, 0, 0], [.0118, 0, 0], [.0124, .0006, 0], [.0124, .0052, 0], [.0116, .0062, 0], [.0070, .0070, 0], [.0050, .0092, 0], [.0050, .0130, 0], [.0062, .0142, 0], [.0062, .0160, 0], [.0052, .0166, 1], [.0078, .0230, 1], [.0098, .0330, 1], [.0098, .0420, 1], [.0074, .0520, 1], [.0060, .0580, 1], [.0078, .0660, 1], [.0082, .0740, 1], [.0058, .0800, 1], [0, .0815, 1]], M = 44, a = [], b = [], ix = []
+const LFS = BASE + LIT + EYES + `in vec3 vPos, vN; in float vH; out vec4 o; uniform vec3 uWax; void main(){ vec3 V = normalize(EYE - vPos), n = normalize(vN), r = reflect(-V, n); vec3 c; if (vH > 1.5) { vec3 g = around(uEnvA, r) * 2. + around(uEnvB, r) * .4; c = uWax * vec3(1.2, .95, .88) * shade(n) + g * schlick(.055, dot(n, V)); } else if (vH < .5) { vec3 g = around(uEnvA, r) * .7 + around(uEnvB, r) * .5; g = mix(vec3(dot(g, vec3(.33))), g, .4); c = g * vec3(.95, .68, .34) * 1.2 + vec3(.8, .52, .2) * shade(n) * .22; } else { float k = cloud(vec2(vPos.x * 900., vPos.z * 40.)) * .6 + cloud(vec2(vPos.x * 300., vPos.z * 11.)) * .4; c = mix(vec3(.075, .030, .014), vec3(.13, .055, .026), smoothstep(.2, .8, k)) * shade(n) + (around(uEnvB, r) * .7 + around(uEnvC, r) * .5) * schlick(.04, dot(n, V)) * .8; } o = vec4(finish(c), 1.); }`
+const STAMP = [[0, 0, 0], [.0118, 0, 0], [.0124, .0006, 0], [.0124, .0052, 0], [.0116, .0062, 0], [.0070, .0070, 0], [.0050, .0092, 0], [.0050, .0130, 0], [.0062, .0142, 0], [.0062, .0160, 0], [.0052, .0166, 1], [.0078, .0230, 1], [.0098, .0330, 1], [.0098, .0420, 1], [.0074, .0520, 1], [.0060, .0580, 1], [.0078, .0660, 1], [.0082, .0740, 1], [.0058, .0800, 1], [0, .0815, 1]]
+// 勺子：外壁、口沿、内壁，里面盛着蜡（第三个数 2）
+const LADLE = [[0, 0, 0], [.0055, .0003, 0], [.0088, .0024, 0], [.0104, .0062, 0], [.0110, .0098, 0], [.0106, .0102, 0], [.0101, .0096, 0], [.0098, .0078, 0], [.0098, .0078, 2], [.0060, .0078, 2], [0, .0078, 2]]
+function lathe(gl, P) {
+  const M = 44, a = [], b = [], ix = []
   P.forEach(([r, z, w], i) => { const p = P[Math.max(0, i - 1)], q = P[Math.min(P.length - 1, i + 1)], dr = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dr, dz) || 1; for (let j = 0; j <= M; j++) { const t = j / M * 6.2832; a.push(Math.cos(t) * r, Math.sin(t) * r, z, w); b.push(dz / l, -dr / l) } })
   for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < M; j++) { const k = i * (M + 1) + j; ix.push(k, k + 1, k + M + 2, k, k + M + 2, k + M + 1) } return mesh(gl, [[new Float32Array(a), 4], [new Float32Array(b), 2]], new Uint32Array(ix))
 }
@@ -44,7 +47,7 @@ function crest(key) {
   }
   o.line(circle(0, 0, R * .90), 8, 95); CREST[key](o); return c
 }
-const tools = gl => ({ p: program(gl, VS, FS), q: program(gl, LVS, LFS), m: grid(gl, N - 1, N - 1), st: lathe(gl), tex: texture(gl, { w: N, h: N, format: 'rgba16f', data: new Float32Array(N * N * 4) }) })
+const tools = gl => ({ p: program(gl, VS, FS), q: program(gl, LVS, LFS), m: grid(gl, N - 1, N - 1), st: lathe(gl, STAMP), sp: lathe(gl, LADLE), tex: texture(gl, { w: N, h: N, format: 'rgba16f', data: new Float32Array(N * N * 4) }) })
 
 export const FULL = 4.7                                       // 滴到这么多就够了
 export class Wax {
@@ -67,10 +70,12 @@ export class Wax {
   stamp(depth) {
     const { h, t } = this, R = .0118, M = 520; let v = 0
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (h[k] > depth && Math.hypot((i / (N - 1) - .5) * S, (j / (N - 1) - .5) * S) < R) { v += h[k] - depth; h[k] = depth; t[k] = Math.max(t[k], .2) } }
+    // 先往章底下没蜡的地方填，填满了多出来的才挤到外面
+    if (v > 0) { const low = []; let need = 0; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; if (h[k] < depth && Math.hypot((i / (N - 1) - .5) * S, (j / (N - 1) - .5) * S) < R) { low.push(k); need += depth - h[k] } } const f = need ? Math.min(1, v / need) : 0; for (const k of low) { h[k] += (depth - h[k]) * f; t[k] = Math.max(t[k], .3) } v -= need * f }
     if (v > 0) for (let q = 0; q < M; q++) { const a = q / M * 6.283, wob = 1 + .06 * Math.sin(a * 3 + 1) + .05 * Math.sin(a * 5 + 2), r = R * (1.03 + .15 * ((q * 7) % 11) / 11) * wob, k = Math.round((Math.sin(a) * r / S + .5) * (N - 1)) * N + Math.round((Math.cos(a) * r / S + .5) * (N - 1)); h[k] += v / M; t[k] = Math.max(t[k], .75) } this.hot = 1; this.dirty = 1
   }
   upload(gl, T) {
-    if (this.on === T && !this.dirty) return; this.on = T; this.dirty = 0; const { h, t, o, g } = this
+    if (T.who === this && !this.dirty) return; T.who = this; this.dirty = 0; const { h, t, o, g } = this
     for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const k = j * N + i; g[k] = h[k] * .30 + (h[k - 1] + h[k + 1] + h[k - N] + h[k + N]) * .115 + (h[k - N - 1] + h[k - N + 1] + h[k + N - 1] + h[k + N + 1]) * .06 }
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = j * N + i; let s = 0; if (i > 3 && j > 3 && i < N - 4 && j < N - 4) for (let e = -3; e <= 3; e += 3) for (let d = -3; d <= 3; d += 3) s += h[k + d + e * N]; o[k * 4] = g[k]; o[k * 4 + 1] = t[k]; o[k * 4 + 2] = s / 9 } update(gl, T.tex, o)
   }
@@ -81,5 +86,7 @@ export class Wax {
     if (!list) { gl.blendFunc(gl.DST_COLOR, gl.ZERO); w.use(T.p, at, { ...u, uShd: 1 }); T.m.draw(); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); w.use(T.p, at, u); T.m.draw(); return }
     for (const p of list) { if (p.gone) continue; const [Rp, P] = p.pose(F); if (p.on !== 'air' && Rp[6] * (EYE[0] - P[0]) + Rp[7] * (EYE[1] - P[1]) + Rp[8] * (EYE[2] - P[2]) <= 0) continue; w.use(T.p, P, { ...u, uR: Rp, uPos: P, uCrk: [p.i, 9, 0, 0] }); T.m.draw() }
   }
-  brass(w, at, Q) { const { gl } = w, T = w.tool('wax', tools); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT); w.use(T.q, at, { uR: Q, uPos: at }); T.st.draw(); gl.disable(gl.DEPTH_TEST) }
+  brass(w, at, Q) { this.turned(w, at, Q, 'st') }
+  ladle(w, at, Q) { this.turned(w, at, Q, 'sp') }
+  turned(w, at, Q, m) { const { gl } = w, T = w.tool('wax', tools); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clear(gl.DEPTH_BUFFER_BIT); w.use(T.q, at, { uR: Q, uPos: at, uWax: SKINS[this.skin].wax }); T[m].draw(); gl.disable(gl.DEPTH_TEST) }
 }
