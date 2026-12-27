@@ -205,7 +205,8 @@ function openDriftSheet() {
   let on = false, age = driftAgeOk
   const err = el('p', 'err'), body = el('div', 'acts'), inboxSlot = el('div')
   err.setAttribute('role', 'alert')
-  const sw = Object.assign(el('input'), { type: 'checkbox', checked: on })
+  const sw = Object.assign(el('input', 'drift-switch'), { type: 'checkbox', checked: on })
+  sw.setAttribute('role', 'switch')
   const ageBox = Object.assign(el('input'), { type: 'checkbox', checked: age })
   const camBtn = tap('拍一张', () => { if (!on || !age) return; driftMode = true; driftAgeOk = true; close(); $('#camera').click() }, 'go')
   const albBtn = tap('从相册选', () => { if (!on || !age) return; driftMode = true; driftAgeOk = true; close(); $('#album').click() })
@@ -675,7 +676,8 @@ function submitReply() {
   if (!letter?.drift) return sendReplyNow()
   let want = false
   const body = el('div', 'acts')
-  const sw = Object.assign(el('input'), { type: 'checkbox', checked: false })
+  const sw = Object.assign(el('input', 'drift-switch'), { type: 'checkbox', checked: false })
+  sw.setAttribute('role', 'switch')
   sw.onchange = () => { want = sw.checked }
   body.append(
     el('label', 'drift-toggle', el('span', '', '愿意继续慢寄吗？（双方都同意才可再写）'), sw),
