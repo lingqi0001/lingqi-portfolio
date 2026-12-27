@@ -1,5 +1,5 @@
-// 一面纸上的东西：贴纸在下，打的字在中间，手写在上。照片背面和信封正面都用它。
-// 存成 { ink: 笔画, text: { s 内容, f 笔, x y 中心, k 大小 }, stick: [{ n 名字, x y 中心, w 宽, r 角度 }] }，长度都以纸宽为 1。
+// 一面纸上的东西：贴纸可放在打字和手写的上方或下方。照片背面和信封正面都用它。
+// 存成 { ink: 笔画, text: { s 内容, f 笔, x y 中心, k 大小 }, stick: [{ n 名字, x y 中心, w 宽, r 角度, above 在字上方 }] }，长度都以纸宽为 1。
 import { clamp } from './water.js'
 import { Ink } from './ink.js'
 import { glyph, need, version, HANDS } from './glyphs.js'
@@ -22,9 +22,9 @@ export class Card {
     Object.assign(this, { aspect, kind, air: new Set(), caret: null, fresh: null })              // air：正拿在手里、画在外面的贴纸；fresh：刚打进来的字，写给人看
     this.ink = new Ink(aspect, Array.isArray(d.ink) ? d.ink : [])
     this.text = { s: letters(String(t.s || '').replace(/\r/g, '')).slice(0, kind.max).join(''), f: HANDS[t.f] ? t.f : 'pen', x: num(t.x, kind.x, 0, 1), y: num(t.y, kind.y * aspect, 0, aspect), k: num(t.k, 1, .3, 4) }
-    this.stick = (Array.isArray(d.stick) ? d.stick : []).filter(o => /^\w{1,16}$/.test(o?.n)).slice(0, FULL).map(o => ({ n: o.n, x: num(o.x, .5), y: num(o.y, .5), w: num(o.w, .3, .02, 1.6), r: num(o.r, 0, -99, 99) }))
+    this.stick = (Array.isArray(d.stick) ? d.stick : []).filter(o => /^\w{1,16}$/.test(o?.n)).slice(0, FULL).map(o => ({ n: o.n, x: num(o.x, .5), y: num(o.y, .5), w: num(o.w, .3, .02, 1.6), r: num(o.r, 0, -99, 99), above: o.above === true }))
   }
-  get data() { const r = v => +v.toFixed(4), t = this.text; return { ink: this.ink.strokes, text: this.has ? { s: t.s, f: t.f, x: r(t.x), y: r(t.y), k: r(t.k) } : null, stick: this.stick.map(o => ({ n: o.n, x: r(o.x), y: r(o.y), w: r(o.w), r: r(o.r) })) } }
+  get data() { const r = v => +v.toFixed(4), t = this.text; return { ink: this.ink.strokes, text: this.has ? { s: t.s, f: t.f, x: r(t.x), y: r(t.y), k: r(t.k) } : null, stick: this.stick.map(o => ({ n: o.n, x: r(o.x), y: r(o.y), w: r(o.w), r: r(o.r), ...(o.above ? { above: true } : {}) })) } }
   get has() { return !!this.text.s.trim() }
   get empty() { return !this.has && this.ink.empty && !this.stick.length }
   get full() { return this.stick.length >= FULL }
@@ -74,7 +74,8 @@ export class Card {
   }
   over(x, y, pad = .03) { const b = this.lay(); return this.text.s && Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(y - b.y) < b.h / 2 + pad }
   hit(x, y) {                                                                                  // 点到的最上面一张贴纸；小的也好点中
-    return this.stick.findLast(o => { const i = picture(o.n), q = i ? i.naturalHeight / i.naturalWidth : 1, c = Math.cos(o.r), s = Math.sin(o.r), dx = x - o.x, dy = y - o.y, pad = .02; return Math.abs(dx * c + dy * s) < o.w / 2 + pad && Math.abs(dy * c - dx * s) < o.w * q / 2 + pad })
+    const contains = o => { const i = picture(o.n), q = i ? i.naturalHeight / i.naturalWidth : 1, c = Math.cos(o.r), s = Math.sin(o.r), dx = x - o.x, dy = y - o.y, pad = .02; return Math.abs(dx * c + dy * s) < o.w / 2 + pad && Math.abs(dy * c - dx * s) < o.w * q / 2 + pad }
+    return this.stick.findLast(o => o.above && contains(o)) || this.stick.findLast(contains)
   }
 
   // ---------- 重放 ----------
@@ -115,15 +116,17 @@ export class Card {
   }
   draw(c, w, color, width, time = Infinity) {
     const H = this.aspect * w, r = this.kind.round * w; c.save(); c.beginPath(); r && c.roundRect ? c.roundRect(0, 0, w, H, r) : c.rect(0, 0, w, H); c.clip()
-    this.stickers(c, w, this.stick); this.select(c, w, color)
+    const below = this.stick.filter(o => !o.above)
+    this.stickers(c, w, below); this.select(c, w, color)
     // 墨色和下面的贴纸太接近就看不清：在那张贴纸上换一种墨
     const L = light(color), M = L > .5 ? '#2b3352' : '#fff4e0', away = light(M)
-    let clash = 0; if (L !== null && (this.has || !this.ink.empty)) for (const o of this.stick) { const i = picture(o.n); o.clash = !!i && i.cover > .42 && Math.abs(i.light - L) < .34 && Math.abs(i.light - away) > Math.abs(i.light - L); if (o.clash && !this.air.has(o)) clash = 1 }
+    let clash = 0; if (L !== null && (this.has || !this.ink.empty)) for (const o of below) { const i = picture(o.n); o.clash = !!i && i.cover > .42 && Math.abs(i.light - L) < .34 && Math.abs(i.light - away) > Math.abs(i.light - L); if (o.clash && !this.air.has(o)) clash = 1 }
     if (!clash) this.write(c, w, color, width, time)
     else {
-      const W = Math.round(w), h = Math.round(H), m = sheet(0, W, h); this.stickers(m, w, this.stick, 0)
+      const W = Math.round(w), h = Math.round(H), m = sheet(0, W, h); this.stickers(m, w, below, 0)
       for (const [q, op] of [[color, 'destination-out'], [M, 'destination-in']]) { const x = sheet(1, W, h); this.write(x, w, q, width, time); x.globalCompositeOperation = op; x.drawImage(m.canvas, 0, 0); c.drawImage(x.canvas, 0, 0) }
     }
+    this.stickers(c, w, this.stick.filter(o => o.above))
     c.restore()
   }
   // 打字时的光标、选中的字、拼音下面的线

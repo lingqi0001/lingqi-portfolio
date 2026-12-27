@@ -2,7 +2,7 @@
 import { onSheet, project } from './world.js'
 import { spin } from './film.js'
 import { clamp, mix } from './water.js'
-import { letters } from './card.js'
+import { letters } from './card.js?v=1227d'
 import { HANDS, need, onGlyphs } from './glyphs.js'
 import { SETS, CELL, COLS, order, catalog, sprites, sheetUrl, loadSticker, picture } from './stickers.js'
 
@@ -15,6 +15,20 @@ export class Edit {
   constructor(host) {
     Object.assign(this, { host, card: null, mode: 'type', pts: new Map(), bits: [], gone: [], kb: 0, top: 0, guess: 0, last: null, set: null, turn: 0 })
     for (const m in NAMES) { const b = el('button', '', NAMES[m]); b.dataset.k = m; b.onclick = () => this.pick(m); modes.append(b) }
+    this.layers = el('div', 'layers')
+    this.layers.hidden = true
+    this.layers.setAttribute('role', 'group')
+    this.layers.setAttribute('aria-label', '当前贴纸层级')
+    for (const above of [false, true]) {
+      const b = el('button', '', above ? '在文字上方' : '在文字下方')
+      b.onclick = () => {
+        if (!this.last || this.mode !== 'stick' || this.hold) return
+        this.last.above = above
+        this.updateLayers(); host.paint(); host.buzz(6)
+      }
+      this.layers.append(b)
+    }
+    $('#tip').before(this.layers)
     tray.addEventListener('pointerdown', e => this.lift(e)); tray.addEventListener('pointermove', e => this.carry(e))
     for (const t of ['pointerup', 'pointercancel']) tray.addEventListener(t, e => this.leave(e, t === 'pointerup'))
     tray.onclick = e => { const b = e.target.closest('button'); if (b && !this.lifted) this.put(b); this.lifted = 0 }
@@ -44,7 +58,7 @@ export class Edit {
   }
   close() {
     if (!this.card) return
-    const c = this.card; this.drop(); c.caret = c.fresh = null; c.air.clear(); this.host.paint(); this.card = null; if (this.typing) ta.blur(); ta.hidden = true; this.fit(); for (const b of this.bits) b.el.remove(); this.bits = []; this.off = 0
+    const c = this.card; this.drop(); this.layers.hidden = true; c.caret = c.fresh = null; c.air.clear(); this.host.paint(); this.card = null; if (this.typing) ta.blur(); ta.hidden = true; this.fit(); for (const b of this.bits) b.el.remove(); this.bits = []; this.off = 0
   }
   drop() { if (this.hold) { this.hold.to = 0; this.release(false) } this.pts.clear(); this.from = this.hold = this.grip = null }
   stop() { if (this.card) this.drop() }
@@ -56,6 +70,13 @@ export class Edit {
     const key = mode + (mode === 'stick' ? this.host.theme() : ''); if (this.shown !== key) { this.shown = key; opts.replaceChildren(...this.options()); opts.scrollLeft = 0 }
     for (const b of opts.children) { const k = b.dataset.k; if (mode === 'pen') b.disabled = card.ink.empty; else b.className = k === (mode === 'type' ? card.text.f : this.set) ? 'now' : '' }
     tray.hidden = mode !== 'stick'
+    this.updateLayers()
+  }
+  updateLayers() {
+    this.layers.hidden = this.mode !== 'stick' || !this.last || !!this.off
+    for (const [i, b] of Array.from(this.layers.children).entries()) {
+      b.setAttribute('aria-pressed', !!this.last?.above === (i === 1))
+    }
   }
   options() {
     const make = (k, text, f) => { const b = el('button', '', text); b.dataset.k = k; b.onclick = f; return b }, { host } = this
@@ -154,9 +175,9 @@ export class Edit {
     b = { o, el: c, up: 0, vu: 0, to: 1, tilt: 0, px: null, v: [0, 0] }; this.bits.push(b); c.style.transform = 'translate(-999px,0)'; stage.append(c); return b
   }
   take(o) {
-    const c = this.card, i = c.stick.indexOf(o); if (i >= 0) c.stick.push(...c.stick.splice(i, 1)); this.last = o; this.hold = this.bit(o); this.hold.to = 1; c.air.add(o); this.host.paint(); this.host.buzz(6)
+    const c = this.card, i = c.stick.indexOf(o); if (i >= 0) c.stick.push(...c.stick.splice(i, 1)); this.last = o; this.hold = this.bit(o); this.hold.to = 1; this.updateLayers(); c.air.add(o); this.host.paint(); this.host.buzz(6)
   }
-  edge() { const o = this.hold?.o, off = !!o && !this.inside(o.x, o.y) && !this.hold.new; if (off !== !!this.off) { this.off = off; this.host.say(this.tip) } }
+  edge() { const o = this.hold?.o, off = !!o && !this.inside(o.x, o.y) && !this.hold.new; if (off !== !!this.off) { this.off = off; this.updateLayers(); this.host.say(this.tip) } }
   release(ok) {
     const b = this.hold, o = b.o; this.hold = null; this.off = 0
     if (this.inside(o.x, o.y)) { b.to = 0; b.new = 0 }

@@ -6,15 +6,15 @@ import { Sway, EMPTY, WAIT } from './hang.js'
 import { Tray, Ripple, DEV, clamp, mix, smooth } from './water.js'
 import { THEMES, SKINS, kindOf, EW, EH, front } from './letter.js'
 import { gear, fits, OPENS } from './gear.js'
-import { Card, NAME } from './card.js'
-import { Edit } from './edit.js'
+import { Card, NAME } from './card.js?v=1227d'
+import { Edit } from './edit.js?v=1227d'
 import { onGlyphs } from './glyphs.js'
 import { onStickers } from './stickers.js'
 import { open, sheet, jpeg } from './photo.js'
 import { save, load } from './post.js'
 import * as api from './api.js'
-import { need, why } from './account.js'
-import { showLetters, share, copyLink } from './letters.js?v=1227b'
+import { need, why } from './account.js?v=1227d'
+import { showLetters, share, copyLink } from './letters.js?v=1227f'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
 const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box')
@@ -99,6 +99,18 @@ function measure() {                                                            
   const W = canvas.clientWidth || 1, u = $('#ui'), deco = !!shown.deco, h = edit.kb ? edit.kb + 12 : deco ? u.offsetHeight : +getComputedStyle(stageEl).getPropertyValue('--foot') + (boxB.hidden ? 0 : boxB.offsetHeight - 8) + parseFloat(getComputedStyle(u).paddingBottom)
   foot = Math.min(h / W, s.H * (deco ? .62 : .40)); head = (10 + (parseFloat(getComputedStyle(canvas).scrollMarginTop) || 0) + (edit.kb ? edit.top : 0)) / W + .03
 }
+// iOS 浏览器的固定定位区域可能比可见区域短。键盘由编辑器和弹窗各自避让，不能重复缩小画面。
+function fitScreen() {
+  const v = window.visualViewport
+  if (document.activeElement?.matches('input,textarea') || v?.scale > 1.01) return
+  const height = v?.height || innerHeight
+  if (height > 0) document.body.style.setProperty('--screen-height', height + 'px')
+}
+for (const event of ['resize', 'pageshow']) addEventListener(event, fitScreen)
+window.visualViewport?.addEventListener('resize', fitScreen)
+document.addEventListener('focusout', () => requestAnimationFrame(fitScreen))
+fitScreen()
+
 function resize() {
   const h = stageEl.clientHeight, W = Math.min(innerWidth, h / 1.5), d = Math.min(devicePixelRatio || 1, 2.5), w = Math.round(W * d), k = Math.round(h * d)
   if (!w || !k || canvas.width === w && canvas.height === k) return
@@ -254,7 +266,7 @@ async function sealed() {
   go('address'); addressing(); settle(() => { see(V.hand(), .3, { focus: near(env), blur: .75 }); to(env, held(EW, EH, { wide: .92 }), .3) })
 }
 function addressing() { ui({ deco: 1, main: [ink.to.empty ? '先不写' : '写好了', toSend] }) }
-async function toSend() { const me = run, r = await need({ skip: '先不登录，自己玩玩' }); if (r && me === run) send(r !== 'skip') }
+async function toSend() { const me = run, r = await need({ skip: '不登录，自己给自己寄' }); if (r && me === run) send(r !== 'skip') }
 let mail = null, air = null
 // net：登录了，真的寄出去；不登录就只存在这台手机上
 async function send(net) {
@@ -286,7 +298,7 @@ async function fly(vx, vy) {
   go('sent'); see({ ...V.window(), pitch: rad(-14) }, 1.4, { focus: 1.2 })
   // iPhone 只准在点按钮的那一下问「能不能感应晃动」，在这里问完再让信飞进来，弹窗不挡动画
   const visit = async () => { if (motion.ask) { const me = run; ui(); await motion.ask(); if (me !== run) return } receive(L) }
-  ui({ tip: '寄出去了。以后会在这里把网址发给朋友', main: ['我来当朋友，拆开看看', visit], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
+  ui({ tip: '寄给自己了', main: ['我来当朋友，拆开看看', visit], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
 // 信飞出去就开始传；飞完还没传完，原地等着看进度
 const upload = m => { m.at = 0; m.up = m.kept.then(async () => { m.L.photo ||= await jpeg(letter.canvas); return (await api.send(m.L, p => { m.at = p; m.seen?.() })).key }); m.up.catch(() => {}) }
@@ -310,13 +322,14 @@ function unsent(m, e) {
 
 // ---------- 收 ----------
 const fetchLetter = id => id.length === 6 ? load(id) : api.get(id).then(L => ({ ...L, key: id }))      // 6 位是以前只存在这台手机上的
+const inbox = ['我的信', () => showLetters(peruse, 'received')]
 const peruse = key => { history.replaceState(null, '', '#' + key); knock(key) }
 // 朋友打开网址：先停在桌前，信在后台取；点得快就等一下
 async function knock(id, got = fetchLetter(id), first) {
   let L, tapped; const tap = new Promise(r => { tapped = r })
   home(first); const on = go('knock'); halt(env); halt(ph); env.on = ph.on = 0
   const visit = async () => { const me = run; ui(); if (motion.ask) await motion.ask(); if (me !== run) return; if (!L) ui({ tip: '信还在路上，等一下' }); tapped() }      // 和 fly 里一样，权限要在点按钮的那一下问
-  ui({ tip: '你有一封信', main: ['拆开看看', visit] }); see(V.home(), first ? 1.9 : 1.3); settle(() => see(V.home(), .3))
+  ui({ tip: '你有一封信', main: ['拆开看看', visit], box: inbox }); see(V.home(), first ? 1.9 : 1.3); settle(() => see(V.home(), .3))
   try { L = await on(got) } catch (e) { return missing(id, e) }
   if (!L) return missing(id)
   const T = SKINS[kindOf(L).skin].theme
@@ -324,7 +337,7 @@ async function knock(id, got = fetchLetter(id), first) {
   await on(tap); receive(L)
 }
 function missing(id, e) {
-  if (e && e.kind !== 'gone' && id.length > 6) { go('lost'); return ui({ tip: e.kind === 'net' ? '没连上，再试一次' : why(e), main: ['重试', () => knock(id)] }) }
+  if (e && e.kind !== 'gone' && id.length > 6) { go('lost'); return ui({ tip: e.kind === 'net' ? '没连上，再试一次' : why(e), main: ['重试', () => knock(id)], box: inbox }) }
   home(); const p = { x: env.x, y: env.y, yaw: env.yaw }; Object.assign(env, aside()); to(env, p, .9, 'land'); clear()
   ui({ ...start(), tip: id.length > 6 ? '这封信不见了，可能被寄信的人收回了' : '这封信不在这台手机上' })
 }

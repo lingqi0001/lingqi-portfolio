@@ -1,6 +1,7 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#2c1b10;overscroll-behavior:none;touch-action:manipulation}
-body{position:fixed;inset:0}
+/* 浏览器工具栏展开、收起时，画面随可见区域变化，安全区只给控件留位。 */
+body{position:relative;height:100vh;height:100dvh;height:var(--screen-height,100dvh)}
 body{font:400 17px/1.45 -apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif;color:#fff3e0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 #stage{position:relative;height:100%;margin:0 auto;overflow:hidden;--main:#b8513a;--foot:187}
@@ -83,6 +84,10 @@ input[type=file]{position:fixed;left:-99px;width:1px;height:1px;opacity:0}
 #deco .tray button:active i{transform:scale(1.08)}
 #deco .tray span{font-size:15px;margin:auto}
 #type{position:absolute;left:10%;top:16%;width:80%;height:44px;padding:0;border:0;resize:none;outline:0;opacity:0;font:16px/1.4 -apple-system,sans-serif;pointer-events:none;-webkit-user-select:text;user-select:text}
+.layers{display:flex;gap:2px;margin:-6px 0 -3px;padding:2px;border-radius:22px;background:rgba(36,19,9,.55)}
+.layers:not([hidden]) + #tip{display:none}
+.layers button{font-size:14px;min-height:36px;padding:0 14px;border-radius:20px}
+.layers button[aria-pressed=true]{color:#4a2f1d;background:#f4e8d3;font-weight:600}
 .bit{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .kb #ui{visibility:hidden}
 @media (max-height:640px){
@@ -113,10 +118,20 @@ dialog{border:0;padding:0;margin:0;outline:0;max-width:none;max-height:none}
 .alt{display:flex;flex-wrap:wrap;justify-content:center}
 .alt button{font-size:15px;padding:0 12px}
 .paper.kb>*{padding:14px 28px 12px;gap:4px}
-.paper.tight .note,.paper.tight .alt{display:none}
+.login .err:empty{display:none}
+.login .signup-hint{font-size:14px;color:#77513a;text-align:center}
+.paper.tight .note{display:none}
+.paper.tight .login{padding-block:6px;gap:2px}
+.paper.tight .login input{height:40px}
+.paper.tight .login .go{height:44px}
+.paper.tight .login .alt button{min-height:40px}
+.copy-link{grid-template-columns:minmax(0,1fr);font-size:14px}
+.copy-link .note{font-weight:600}
+.copy-link textarea{width:100%;resize:none;padding:10px 12px;background:#fff9ef;border:1px solid #d9c4a9;border-radius:8px;color:inherit;font:16px/1.4 system-ui;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto}
+.copy-link .go{margin-top:6px}
 .acts{gap:4px}
 .acts .err:empty{display:none}
-#letters{position:fixed;inset:0;width:100%;height:100%;background:#2c1b10;color:#fff3e0;animation:dim .22s both}
+#letters{position:fixed;inset:0;width:100%;height:var(--screen-height,100%);background:#2c1b10;color:#fff3e0;animation:dim .22s both}
 #letters[open]{display:flex;flex-direction:column}
 #letters header{position:relative;flex:none;display:flex;justify-content:center;padding:calc(6px + env(safe-area-inset-top)) 0 6px}
 #letters header>button{position:absolute;left:env(safe-area-inset-left);font-size:16px}
@@ -145,8 +160,8 @@ dialog{border:0;padding:0;margin:0;outline:0;max-width:none;max-height:none}
 .paper{max-width:620px}
 .paper>*{padding:14px 24px calc(6px + env(safe-area-inset-bottom));gap:4px}
 .login{grid-template-columns:1fr 1fr auto;column-gap:16px}
-.login>.note,.login>.err,.login>.alt{grid-column:1/-1}
-.login>.err{order:1}
+.login>.note,.login>.err,.login>.signup-hint,.login>.alt{grid-column:1/-1}
+.login>.err,.login>.signup-hint{order:1}
 .login>.alt{order:2}
 .go{height:44px;min-width:132px}
 }

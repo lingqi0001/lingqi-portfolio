@@ -1,6 +1,6 @@
 // 我的信：寄出的和收到的，一张张小照片。点一张：看看、发给朋友、删掉。
 import * as api from './api.js'
-import { el, tap, need, paper, why } from './account.js'
+import { el, tap, need, paper, why } from './account.js?v=1227d'
 
 // 发给朋友：能分享就分享，不能就复制网址。返回要告诉人的话
 export async function share(key) {
@@ -11,13 +11,30 @@ export async function share(key) {
 }
 export async function copyLink(key) {
   const url = api.link(key)
-  try { await navigator.clipboard.writeText(url); return '网址复制好了' } catch { prompt('复制这个网址，发给朋友', url); return '' }
+  const status = el('p', 'note', '正在复制网址…')
+  status.setAttribute('role', 'status')
+  const field = Object.assign(el('textarea'), { value: url, readOnly: true, rows: 3 })
+  field.setAttribute('aria-label', '照片网址')
+  field.onclick = () => field.select()
+  const body = el('div', 'copy-link', status, field, el('p', '', '也可以长按上方网址复制'), tap('关闭', () => close(), 'go'))
+  const close = paper('复制网址', body)
+  // 保持在点击事件内调用剪贴板，失败时仍保留可选中的完整网址。
+  try {
+    await navigator.clipboard.writeText(url)
+    status.textContent = '网址已复制'
+  } catch {
+    status.textContent = '未能自动复制'
+    field.select()
+  }
+  return ''
 }
 
 const NONE = { sent: '寄出去的信会放在这里', received: '朋友寄来的信，洗好以后会放在这里' }
 const grid = el('div', 'grid'), line = el('p', 'line'), roll = el('div', 'roll', grid, line), who = el('span')
 const tabs = [['sent', '寄出的'], ['received', '收到的']].map(([k, name]) => Object.assign(tap(name, () => k !== box && flip(k)), { value: k }))
 const page = el('dialog', '', el('header', '', tap('返回', () => leave()), el('nav', '', ...tabs)), roll, el('footer', '', who, tap('退出登录', () => { api.logout(); leave() })))
+// 让信箱本身接收初始焦点，避免浏览器默认选中第一个按钮「返回」。
+page.autofocus = true
 page.id = 'letters'; page.setAttribute('aria-label', '我的信'); line.setAttribute('role', 'status')
 let box = 'sent', next = '', busy = false, end = false, turn = 0, visit = null, after = null
 
@@ -25,7 +42,7 @@ let box = 'sent', next = '', busy = false, end = false, turn = 0, visit = null, 
 export async function showLetters(look = null, initialBox = 'sent') {
   if (page.open || !await need() || page.open) return
   visit = look; who.textContent = api.me().email; if (!page.isConnected) document.querySelector('#stage').append(page)
-  window.history.pushState({ letters: 1 }, ''); page.showModal(); flip(initialBox)
+  window.history.pushState({ letters: 1 }, ''); page.showModal(); page.focus({ preventScroll: true }); flip(initialBox)
 }
 // 用浏览器的返回键也走这里：先退一步历史，退到了再收起来
 const leave = then => { after = then; window.history.state?.letters ? window.history.back() : shut() }
