@@ -5,7 +5,8 @@ import { el, tap, need, paper, why } from './account.js'
 // 发给朋友：能分享就分享，不能就复制网址。返回要告诉人的话
 export async function share(key) {
   const url = api.link(key)
-  if (navigator.share) try { await navigator.share({ text: '寄给你一张照片，要自己洗出来才看得见', url }); return '' } catch (e) { if (e.name === 'AbortError' || e.name === 'InvalidStateError') return '' }
+  // 手机分享面板的「拷贝」可能只取 text，网址和文案一起传。
+  if (navigator.share) try { await navigator.share({ text: `寄给你一张照片，要自己洗出来才看得见\n${url}` }); return '' } catch (e) { if (e.name === 'AbortError' || e.name === 'InvalidStateError') return '' }
   try { await navigator.clipboard.writeText(url); return '网址复制好了' } catch { prompt('复制这个网址，发给朋友', url); return '' }
 }
 
@@ -17,10 +18,10 @@ page.id = 'letters'; page.setAttribute('aria-label', '我的信'); line.setAttri
 let box = 'sent', next = '', busy = false, end = false, turn = 0, visit = null, after = null
 
 // look(key)：像朋友那样打开这封信；手里还有没寄出的信时不给，免得把它顶掉
-export async function showLetters(look = null) {
+export async function showLetters(look = null, initialBox = 'sent') {
   if (page.open || !await need() || page.open) return
   visit = look; who.textContent = api.me().email; if (!page.isConnected) document.querySelector('#stage').append(page)
-  window.history.pushState({ letters: 1 }, ''); page.showModal(); flip('sent')
+  window.history.pushState({ letters: 1 }, ''); page.showModal(); flip(initialBox)
 }
 // 用浏览器的返回键也走这里：先退一步历史，退到了再收起来
 const leave = then => { after = then; window.history.state?.letters ? window.history.back() : shut() }

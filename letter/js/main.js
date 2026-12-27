@@ -154,7 +154,8 @@ function desk() {
 }
 
 // ---------- 寄 ----------
-const start = () => ({ tip: '拍张照片，寄给朋友洗出来', main: ['拍一张', () => $('#camera').click()], side: ['从相册选', () => $('#album').click()], box: ['我的信', () => showLetters(peruse)] })
+const mailbox = ['我的信', () => showLetters(peruse)]
+const start = () => ({ tip: '拍张照片，寄给朋友洗出来', main: ['拍一张', () => $('#camera').click()], side: ['从相册选', () => $('#album').click()], box: mailbox })
 const clear = () => history.replaceState(null, '', location.pathname + location.search)
 const wear = (skin, open, sealed) => Object.assign(env, { skin, open, gear: gear(skin, open, sealed), shut: sealed ? 1 : 0, curl: 0 })
 const blank = () => { const k = SKINS[env.skin].theme === s.theme ? env.skin : Object.keys(SKINS).find(k => SKINS[k].theme === s.theme); lid.goal = null; s.env2.on = 0; wear(k, SKINS[k].open); world.keep([k, env.gear.lid]); return Object.assign(env, lie(LETTER[1] - .015, { yaw: -.06 }), { on: 1, turn: 0, flap: 0, scale: 1, bend: 0, grip: 0 }) }
@@ -285,7 +286,7 @@ async function fly(vx, vy) {
   go('sent'); see({ ...V.window(), pitch: rad(-14) }, 1.4, { focus: 1.2 })
   // iPhone 只准在点按钮的那一下问「能不能感应晃动」，在这里问完再让信飞进来，弹窗不挡动画
   const visit = async () => { if (motion.ask) { const me = run; ui(); await motion.ask(); if (me !== run) return } receive(L) }
-  ui({ tip: '寄出去了。以后会在这里把网址发给朋友', main: ['我来当朋友，拆开看看', visit], side: ['再寄一张', () => { clear(); home() }] })
+  ui({ tip: '寄出去了。以后会在这里把网址发给朋友', main: ['我来当朋友，拆开看看', visit], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
 // 信飞出去就开始传；飞完还没传完，原地等着看进度
 const upload = m => { m.at = 0; m.up = m.kept.then(async () => { m.L.photo ||= await jpeg(letter.canvas); return (await api.send(m.L, p => { m.at = p; m.seen?.() })).key }); m.up.catch(() => {}) }
@@ -296,7 +297,7 @@ async function posting(m) {
     if (!key) { ui({ tip: t() }); m.seen = () => { if (stage === 'posting' && mail === m) { said = shown.tip = t(); tip.textContent = said; tip.classList.add('on') } }; key = await on(m.up) }
   } catch (e) { return unsent(m, e) }
   history.replaceState(null, '', '#' + key); go('sent')
-  ui({ tip: '寄出去了', main: ['发给朋友', async () => { const t = await share(key); if (t && stage === 'sent') say(t) }], side: ['再寄一张', () => { clear(); home() }] })
+  ui({ tip: '寄出去了', main: ['发给朋友', async () => { const t = await share(key); if (t && stage === 'sent') say(t) }], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
 // 没寄成：信还在手里，可以再寄；也在这台手机上存一份，页面被系统收走了还打得开
 function unsent(m, e) {
@@ -423,12 +424,28 @@ async function hangUp() {
   to(ph, { bend: 2.2 }, .5, 'soft').then(() => to(ph, { bend: 0 }, .9, 'soft')); to(ph, { pitch: PI / 2 - .30 }, .5, 'soft').then(() => to(ph, { pitch: PI / 2 }, 1.0, 'soft'))
   // 夹子早就吊在绳上：先停住，张开口，照片从下面送进去，合上
   to(hang, { still: 1 }, .8, 'soft'); to(hang, { grip: 0 }, .28, 'soft', 1.05); const { x, y, z, turn } = pinned(idle())
-  await on(glide(ph, { x, y, z: z - .016, yaw: 0, roll: 0, turn }, v, 1.45, 'head', .05, .016)); await on(to(ph, { z }, .24, 'out')); ph.held = 1; await on(to(hang, { grip: 1 }, .07, 'in')); buzz(24); if (letter.key) api.opened(letter.key)
+  await on(glide(ph, { x, y, z: z - .016, yaw: 0, roll: 0, turn }, v, 1.45, 'head', .05, .016)); await on(to(ph, { z }, .24, 'out')); ph.held = 1; await on(to(hang, { grip: 1 }, .07, 'in')); buzz(24)
+  // 先记下拆信，打开收件箱时再等它完成，不挡照片动画。
+  if (letter.key) {
+    letter.openedBy = api.me()?.id
+    letter.recording = api.opened(letter.key)
+  }
   sway.start(); replay = ink.note.timing().total ? { wait: 1 } : null; if (replay) paintNote(-1)      // 背面的字等真的转过来再写
   const me = go('hung'); settle(() => see(V.line(), .3, { focus: .64, blur: .35 })); await me(wait(1.1))
   shelf(); develop()
 }
-const shelf = () => ui({ tip: ink.note.empty ? '' : '点一下照片，看背面', files: 1, main: ['回寄一张', reply] })
+async function viewReceived() {
+  const photo = letter
+  if (!await need() || photo !== letter || stage !== 'hung') return
+  // 游客洗好后才登录，需要带上登录信息再记一次。
+  if (!photo.openedBy) {
+    photo.openedBy = api.me()?.id
+    photo.recording = api.opened(photo.key)
+  }
+  await photo.recording
+  if (photo === letter && stage === 'hung') showLetters(peruse, 'received')
+}
+const shelf = () => ui({ tip: ink.note.empty ? '' : '点一下照片，看背面', files: 1, main: ['回寄一张', reply], box: letter.key && !letter.mine ? ['我的信', viewReceived] : mailbox })
 // 先问要哪种，小图就是存下来的样子；背面写了字就两张一起存
 function saving([kinds, name]) {
   for (const i of kindsEl.querySelectorAll('img')) URL.revokeObjectURL(i.src)
