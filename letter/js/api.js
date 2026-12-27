@@ -1,0 +1,192 @@
+// 和服务器说话：登录、寄信、取信、历史记录。接口约定见 server/接口.md。本机只存 token、id、email、name，绝不存密码。
+const KEY = 'photo-login', WEEK = 7 * 86400e3
+// 正式网站直接连服务器；本机试玩用相对路径，由 serve.py 转给模拟服务器
+const HOST = /(^|\.)lmo2027\.xyz$/.test(location.hostname) ? 'https://todo.lmo2027.xyz/' : ''
+const USERS = HOST + 'api/collections/users/', PHOTO = HOST + 'api/photo/'
+
+export class ApiError extends Error {
+  constructor(kind, message, status = 0) { super(message); this.name = 'ApiError'; this.kind = kind; this.status = status }
+}
+const TEXT = { login: '请先登录', net: '网络不太好，再试一次', gone: '没有这封信', busy: '操作太频繁，过一会儿再试', full: '存满了，删几封旧信再寄', server: '服务器出了点问题，过一会儿再试' }
+const err = (kind, message = TEXT[kind], status) => new ApiError(kind, message, status)
+
+// ---- 登录状态 ----
+const clean = v => v && typeof v.token === 'string' && v.token && typeof v.id === 'string' ? { token: v.token, id: v.id, email: String(v.email || ''), name: String(v.name || '') } : null
+const read = () => { try { return clean(JSON.parse(localStorage.getItem(KEY))) } catch { return null } }
+let cur = read()                      // 内存里这份说了算；无痕模式写不进去也照样能用
+const heard = new Set()
+const tell = () => { for (const f of heard) try { f() } catch (e) { console.warn(e) } }
+function keep(v) {
+  cur = clean(v)
+  try { cur ? localStorage.setItem(KEY, JSON.stringify(cur)) : localStorage.removeItem(KEY) } catch {}
+  tell()
+}
+addEventListener('storage', e => { if (e.key === KEY || e.key === null) { cur = read(); tell() } })      // 别的标签页登录或退出了
+
+export const me = () => cur && { id: cur.id, email: cur.email, name: cur.name }
+export const onAuth = f => { heard.add(f) }
+export function logout() { keep(null) }
+export const link = key => location.origin + location.pathname + '#' + check(key)
+
+function check(key) {
+  if (typeof key !== 'string' || !/^[A-Za-z0-9]{1,64}$/.test(key)) throw err('gone')
+  return key
+}
+const expiry = token => { try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000 || 0 } catch { return 0 } }
+
+let renewing = null, renewed = 0
+function renew() {                    // 快到期了就在后台续；过没过期以服务器说的为准（手机时间可能不准）
+  const token = cur?.token, exp = token ? expiry(token) : 0
+  if (!exp || exp - Date.now() > WEEK || renewing || Date.now() - renewed < 60e3) return
+  renewed = Date.now()
+  renewing = request(USERS + 'auth-refresh', { method: 'POST', token })
+    .then(r => { if (cur?.token === token) keep(session(r, cur.email)) })
+    .catch(() => {})                  // 401 在 request 里已经清掉登录；断网下次再试
+    .finally(() => { renewing = null })
+}
+
+// ---- 请求 ----
+function failure(status, body, token, path) {
+  if (status === 401) { if (token && cur?.token === token) keep(null); return err('login', token ? '登录过期了，请重新登录' : TEXT.login, status) }
+  if (status === 404) return path.startsWith(PHOTO + 'letters/') ? err('gone', undefined, status) : err('server', path.startsWith(PHOTO) ? '寄信的服务还没开通，过些时候再试' : undefined, status)
+  if (status === 413) return err('server', '照片或内容太大，寄不出去', status)
+  if (status === 429) return err('busy', undefined, status)
+  if (status === 507) return err('full', undefined, status)
+  if (status === 502 || status === 503 || status === 504) return err('server', '服务器暂时连不上，过一会儿再试', status)
+  if (status === 400) return err('server', '内容不对，服务器没收', status)
+  return err('server', undefined, status)
+}
+const parse = text => { try { return JSON.parse(text) } catch { return null } }
+
+async function request(path, { method = 'GET', token, json, as = 'json' } = {}) {
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 15e3), headers = {}
+  if (token) headers.Authorization = token
+  if (json) headers['Content-Type'] = 'application/json'
+  let r, out
+  try {
+    r = await fetch(path, { method, headers, body: json && JSON.stringify(json), signal: stop.signal, cache: 'no-store' })
+    out = !r.ok ? parse(await r.text()) : r.status === 204 ? null : as === 'bytes' ? await r.arrayBuffer() : parse(await r.text())
+  } catch { throw err('net') } finally { clearTimeout(timer) }      // 超时包括读内容的时间
+  if (!r.ok) { const e = failure(r.status, out, token, path); e.body = out; throw e }
+  if (r.status !== 204 && !out) throw err('server', undefined, r.status)
+  return out
+}
+function authed(path, opt) {          // 一定要登录的请求
+  if (!cur) return Promise.reject(err('login'))
+  renew()
+  return request(path, { ...opt, token: cur.token })
+}
+
+// ---- 账户 ----
+function session(r, email) {
+  if (!r?.token || !r.record?.id) throw err('server')
+  return { token: r.token, id: r.record.id, email: r.record.email || email, name: r.record.name || '' }
+}
+export async function login(email, password) {
+  email = String(email || '').trim()
+  try { keep(session(await request(USERS + 'auth-with-password', { method: 'POST', json: { identity: email, password } }), email)) }
+  catch (e) { throw e.status === 400 ? err('bad', '邮箱或密码不对', 400) : e }
+  return me()
+}
+export async function signup(email, password) {
+  email = String(email || '').trim()
+  try { await request(USERS + 'records', { method: 'POST', json: { email, password, passwordConfirm: password } }) }
+  catch (e) {
+    if (e.status !== 400) throw e
+    const d = e.body?.data || {}, code = d.email?.code, looks = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    // 新版重复邮箱报 validation_not_unique；旧版“格式不对”和“注册过了”都报 validation_invalid_email，靠格式区分
+    if (code === 'validation_not_unique' || (code === 'validation_invalid_email' && (looks || /in use/i.test(d.email.message)))) throw err('exists', '这个邮箱注册过了，直接登录吧', 400)
+    if (d.email) throw err('bad', '邮箱格式不对', 400)
+    if (d.password || d.passwordConfirm) {
+      if (String(password || '').length < 72) throw err('weak', '密码太短，至少 8 位', 400)
+      throw err('bad', '密码太长了', 400)
+    }
+    throw e
+  }
+  return login(email, password)
+}
+
+// ---- 寄信 ----
+const LIMIT = 600 * 1024
+async function shrink(photo) {        // 重新画一遍：顺带去掉定位等信息
+  const url = URL.createObjectURL(new Blob([photo], { type: 'image/jpeg' }))
+  try {
+    const i = new Image()
+    await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = url })
+    const c = document.createElement('canvas'), W = i.naturalWidth, H = i.naturalHeight
+    for (let side = Math.min(1400, Math.max(W, H)); ; side *= .85) {
+      const k = side / Math.max(W, H)
+      c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k))
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height)
+      for (const q of [.88, .82, .76, .7, .65, .6]) {
+        const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', q))
+        if (!b) throw Error('toBlob')
+        if (b.size <= LIMIT) return b
+      }
+      if (side < 64) throw Error('压不下去')
+    }
+  } catch { throw err('server', '这张照片处理不了') } finally { URL.revokeObjectURL(url) }
+}
+const random = n => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; let s = ''; while (s.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n))) if (b < 248 && s.length < n) s += a[b % 62]; return s }
+
+const upload = (form, token, progress) => new Promise((ok, no) => {
+  const x = new XMLHttpRequest(), path = PHOTO + 'letters', lost = () => no(err('net'))
+  x.open('POST', path); x.timeout = 60e3; x.setRequestHeader('Authorization', token)
+  x.upload.onprogress = e => { if (e.lengthComputable) progress(e.loaded / e.total) }
+  x.onerror = x.onabort = x.ontimeout = lost
+  x.onload = () => {
+    const body = parse(x.responseText)
+    if (x.status < 200 || x.status > 299) return no(failure(x.status, body, token, path))
+    body ? ok(body) : no(err('server'))
+  }
+  x.send(form)
+})
+
+export async function send(L, onProgress) {
+  if (!cur) throw err('login')
+  renew()
+  const token = cur.token
+  const data = JSON.stringify({ v: 1, theme: L.theme, skin: L.skin, open: L.open, note: L.note, to: L.to, date: L.date })
+  if (new TextEncoder().encode(data).length > 256 * 1024) throw err('server', '字和贴纸太多了，删掉一些再寄')
+  const photo = await shrink(L.photo)
+  L.client_id ||= random(24)          // 这封信只有这一个号，重发多少次都是同一封
+  let done = 0
+  const progress = p => { if (p > done) { done = p; try { onProgress?.(p) } catch (e) { console.warn(e) } } }
+  for (let n = 0; ; n++) {
+    const form = new FormData()
+    form.append('client_id', L.client_id); form.append('data', data); form.append('photo', photo, 'photo.jpg')
+    try {
+      const r = await upload(form, token, p => progress(p * .99))
+      const key = check(r.key)
+      progress(1)
+      return { key }
+    } catch (e) {
+      if (n >= 2 || !(e.kind === 'net' || [502, 503, 504].includes(e.status))) throw e
+      await new Promise(ok => setTimeout(ok, [1000, 3000][n]))
+    }
+  }
+}
+
+// ---- 取信、记录、删除 ----
+// 不登录也能用的请求：手机里留着过期的登录时，当没登录再来一次，不能因此看不了信
+const open = (path, opt) => request(path, { ...opt, token: cur?.token }).catch(e => { if (e.kind === 'login') return request(path, opt); throw e })
+export async function get(key) {
+  const path = PHOTO + 'letters/' + check(key)
+  renew()
+  const [r, photo] = await Promise.all([open(path), request(path + '/photo', { as: 'bytes' })])
+  const d = (typeof r.data === 'string' ? parse(r.data) : r.data) || {}
+  return { theme: d.theme, skin: d.skin, open: d.open, photo, note: d.note, to: d.to, date: d.date, mine: !!r.mine }
+}
+export async function opened(key) {
+  try { await open(PHOTO + 'letters/' + check(key) + '/open', { method: 'POST' }) } catch (e) { console.warn('没记上拆开', e.message) }
+}
+export async function history(box, before = '') {
+  const r = await authed(PHOTO + 'history?' + new URLSearchParams({ box, limit: 30, ...(before && { before }) }))
+  const items = (r.items || []).filter(o => /^[A-Za-z0-9]{1,64}$/.test(o?.key)).map(o => ({ key: o.key, created: o.created, opened: o.opened, theme: o.theme, skin: o.skin, open: o.open, date: o.date, thumb: PHOTO + 'letters/' + o.key + '/thumb' }))
+  return { items, next: r.next || '' }
+}
+export async function remove(key) {
+  await authed(PHOTO + 'letters/' + check(key), { method: 'DELETE' })
+}
+
+renew()

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<meta name="theme-color" content="#2c1b10">
+<link rel="icon" href="icon.svg">
+<title>洗照片</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" aria-label="洗照片"></canvas>
+  <section id="ui">
+    <p id="tip" role="status"></p>
+    <div id="pick" hidden></div>
+    <div id="out" hidden><button data-k="still">存照片</button><button data-k="gif">动图</button><button data-k="video">视频</button></div>
+    <div id="save" hidden></div>
+    <div id="deco" hidden><nav></nav><div class="opts"></div><div class="tray" hidden></div></div>
+    <button id="main" hidden></button>
+    <button id="side" hidden></button>
+    <button id="box" hidden></button>
+    <div id="gap"></div>
+  </section>
+  <textarea id="type" hidden tabindex="-1" aria-label="写在纸上的字" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <div id="hold" hidden><div></div><p>长按图片保存</p><button>关闭</button></div>
+</main>
+<input id="camera" tabindex="-1" aria-label="拍照" type="file" accept="image/*" capture="environment">
+<input id="album" tabindex="-1" aria-label="从相册选" type="file" accept="image/*">
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

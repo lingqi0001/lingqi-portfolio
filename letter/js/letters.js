@@ -1,0 +1,62 @@
+// 我的信：寄出的和收到的，一张张小照片。点一张：看看、发给朋友、删掉。
+import * as api from './api.js'
+import { el, tap, need, paper, why } from './account.js'
+
+// 发给朋友：能分享就分享，不能就复制网址。返回要告诉人的话
+export async function share(key) {
+  const url = api.link(key)
+  if (navigator.share) try { await navigator.share({ text: '寄给你一张照片，要自己洗出来才看得见', url }); return '' } catch (e) { if (e.name === 'AbortError' || e.name === 'InvalidStateError') return '' }
+  try { await navigator.clipboard.writeText(url); return '网址复制好了' } catch { prompt('复制这个网址，发给朋友', url); return '' }
+}
+
+const NONE = { sent: '寄出去的信会放在这里', received: '朋友寄来的信，洗好以后会放在这里' }
+const grid = el('div', 'grid'), line = el('p', 'line'), roll = el('div', 'roll', grid, line), who = el('span')
+const tabs = [['sent', '寄出的'], ['received', '收到的']].map(([k, name]) => Object.assign(tap(name, () => k !== box && flip(k)), { value: k }))
+const page = el('dialog', '', el('header', '', tap('返回', () => leave()), el('nav', '', ...tabs)), roll, el('footer', '', who, tap('退出登录', () => { api.logout(); leave() })))
+page.id = 'letters'; page.setAttribute('aria-label', '我的信'); line.setAttribute('role', 'status')
+let box = 'sent', next = '', busy = false, end = false, turn = 0, visit = null, after = null
+
+// look(key)：像朋友那样打开这封信；手里还有没寄出的信时不给，免得把它顶掉
+export async function showLetters(look = null) {
+  if (page.open || !await need() || page.open) return
+  visit = look; who.textContent = api.me().email; if (!page.isConnected) document.querySelector('#stage').append(page)
+  window.history.pushState({ letters: 1 }, ''); page.showModal(); flip('sent')
+}
+// 用浏览器的返回键也走这里：先退一步历史，退到了再收起来
+const leave = then => { after = then; window.history.state?.letters ? window.history.back() : shut() }
+function shut() { if (!page.open) return; turn++; page.close(); wipe(); const f = after; after = null; f?.() }
+addEventListener('popstate', shut); page.addEventListener('cancel', e => { if (e.target === page) { e.preventDefault(); leave() } })
+
+const wipe = () => { for (const i of grid.querySelectorAll('img')) if (i.src.startsWith('blob:')) URL.revokeObjectURL(i.src); grid.replaceChildren() }
+const tell = (text = '', again) => { line.replaceChildren(text, ...again ? [tap('再试一次', again)] : []) }
+function flip(k) { box = k; next = ''; end = busy = false; turn++; for (const b of tabs) { b.classList.toggle('now', b.value === k); b.setAttribute('aria-pressed', b.value === k) } wipe(); tell(); roll.scrollTop = 0; more() }
+const fill = () => { if (page.open && !end && !busy && roll.scrollTop + roll.clientHeight * 1.8 > roll.scrollHeight) more() }
+roll.addEventListener('scroll', fill, { passive: true })
+async function more() {
+  if (busy || end) return; busy = true; const me = turn, slow = setTimeout(() => { if (me === turn) tell('正在取信') }, 500); let r
+  try { r = await api.history(box, next) } catch (e) {
+    if (me !== turn) return; busy = false; end = true; const again = () => { end = false; tell(); more() }
+    if (e.kind !== 'login') return tell(why(e), again)
+    api.logout(); const ok = await need(); if (me !== turn) return; if (!ok) return leave(); who.textContent = api.me().email; return again()
+  } finally { clearTimeout(slow) }
+  if (me !== turn) return
+  busy = false; next = r.next; end = !next; grid.append(...r.items.map(print)); tell(grid.firstChild || !end ? '' : NONE[box]); fill()
+}
+const day = d => { const [y, m, q] = d.slice(0, 10).split('-').map(Number); return `${y === new Date().getFullYear() ? '' : y + '年'}${m}月${q}日` }
+function print(o) {
+  const img = Object.assign(new Image(), { alt: '', decoding: 'async' }), b = tap('', () => choose(o, b)), when = el('span', '', day(o.date || o.created)); if (box === 'sent') when.append(el('em', '', o.opened ? '拆开了' : '还没拆'))
+  img.onload = () => b.classList.add('on'); img.onerror = () => { img.remove(); b.classList.add('on', 'blank') }; img.src = o.thumb; b.append(el('i', '', img), when); return b
+}
+function choose(o, b) {
+  const sent = box === 'sent', err = el('p', 'err'), body = el('div', 'acts'), close = paper('这封信', body); err.setAttribute('role', 'status')
+  const put = (...l) => { err.textContent = ''; body.replaceChildren(...l); body.parentNode.focus() }
+  const drop = async e => {
+    const k = e.currentTarget; if (k.disabled) return; k.disabled = true; err.textContent = ''
+    try { await api.remove(o.key) } catch (x) { if (x.kind !== 'gone') { k.disabled = false; err.textContent = why(x); return } }
+    close(); b.remove(); if (!grid.firstChild && end) tell(NONE[box]); fill()
+  }
+  const list = [err, tap('删除', () => put(el('p', 'note', sent ? '删了就找不回来，朋友也打不开这封信了' : '只从你这里拿掉，寄信的人那里还在'), err, tap(sent ? '删除' : '拿掉', drop, 'go'), tap('留着', close)))]
+  if (sent) list.splice(1, 0, tap('发给朋友', async () => { err.textContent = await share(o.key) }))
+  if (visit) list.splice(1, 0, tap('看看', () => { const f = visit; close(); leave(() => f(o.key)) }, 'go'))
+  put(...list)
+}
