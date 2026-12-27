@@ -1,7 +1,7 @@
 // 我的信：寄出的和收到的，一张张小照片。点一张：看看、发给朋友、删掉。
 import { thumbnails, clearThumbs } from './thumbs.js?v=1227rank1'
-import * as api from './api.js?v=1227za'
-import { el, tap, need, paper, why } from './account.js?v=1227za'
+import * as api from './api.js?v=1227zb'
+import { el, tap, need, paper, why } from './account.js?v=1227zb'
 
 // 发给朋友：能分享就分享，不能就复制网址。返回要告诉人的话
 export async function share(key) {
@@ -188,9 +188,10 @@ function print(o) {
   if (o.drift) {
     const mineDrift = !!o.mine
     const pendingSt = ['pending_review', 'queued', 'rejected', 'stopped'].includes(o.status) ? DRIFT_STATUS[o.status] : ''
-    const label = o.from_place || (o.is_reply ? o.sender_name : '') || day(o.created) || (o.is_reply ? '陌生人回信' : '漂流信')
-    const st = pendingSt || (o.mutual_continue ? '可继续慢寄' : (o.is_reply ? (mineDrift ? '已回信' : '陌生人回信') : (o.has_reply ? '已回信' : (mineDrift && o.status === 'delivered' ? '已寄出' : (DRIFT_STATUS[o.status] || '')))))
-    const tag = pendingSt || (mineDrift ? st : (!o.opened_at ? (o.is_reply ? '新回信' : '待拆开') : (o.is_reply ? '陌生人回信' : '')))
+    const label = !mineDrift && o.sender_name ? `From ${o.sender_name}` : (o.from_place || day(o.created) || (o.is_reply ? '陌生人回信' : '漂流信'))
+    const baseSt = pendingSt || (o.mutual_continue ? '可继续慢寄' : (o.is_reply ? (mineDrift ? '已回信' : '陌生人回信') : (o.has_reply ? '已回信' : (mineDrift && o.status === 'delivered' ? '已寄出' : (DRIFT_STATUS[o.status] || '')))))
+    const st = (!mineDrift && o.sender_name && o.from_place) ? [o.from_place, baseSt].filter(Boolean).join(' · ') : baseSt
+    const tag = pendingSt || (mineDrift ? baseSt : (!o.opened_at ? (o.is_reply ? '新回信' : '待拆开') : (o.is_reply ? '陌生人回信' : '')))
     const when = el('span', '', label, ...(st ? [el('em', '', st)] : []))
     b.className = 'on blank'
     if (!mineDrift && (o.status === 'delivered' || o.is_reply) && (!o.opened_at || o.has_reply)) b.classList.add('has-reply')
@@ -201,7 +202,7 @@ function print(o) {
   }
   const when = el('span', '', day(o.date || o.created))
   if (box === 'sent') when.append(el('em', '', o.has_reply ? '已回信' : o.opened ? '拆开了' : '还没拆'))
-  else if (o.sender_name) when.append(el('em', '', o.sender_name))
+  else if (o.sender_name) when.append(el('em', '', `From ${o.sender_name}`))
   if (o.has_reply) b.classList.add('has-reply')
   b.append(el('i', '', img), when)
   thumbs.add(b, img, o.thumb, owner)

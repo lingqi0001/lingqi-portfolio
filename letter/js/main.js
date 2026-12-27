@@ -6,15 +6,15 @@ import { Sway, EMPTY, WAIT } from './hang.js'
 import { Tray, Ripple, DEV, clamp, mix, smooth } from './water.js'
 import { THEMES, SKINS, kindOf, EW, EH, front } from './letter.js'
 import { gear, fits, OPENS } from './gear.js?v=1227i'
-import { Card, NAME } from './card.js?v=1227s'
+import { Card, NAME, letters } from './card.js?v=1227s'
 import { Edit } from './edit.js?v=1227t'
 import { onGlyphs } from './glyphs.js'
 import { onStickers } from './stickers.js'
 import { open, sheet, jpeg } from './photo.js'
 import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
-import * as api from './api.js?v=1227za'
-import { need, why, el, tap, paper } from './account.js?v=1227za'
-import { showLetters, share, copyLink } from './letters.js?v=1227za'
+import * as api from './api.js?v=1227zb'
+import { need, why, el, tap, paper } from './account.js?v=1227zb'
+import { showLetters, share, copyLink } from './letters.js?v=1227zb'
 import { play, bed, tick } from './sound.js?v=1227j'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
@@ -183,6 +183,44 @@ const begin = async () => { const w = work = { photo: null, step: null }; w.phot
 // ---------- 寄 ----------
 let driftMode = false, driftPlace = '', driftAgeOk = false, replyOrig = null
 const PLACES = ['来自一个下雪的地方', '来自靠海的小城', '来自刚停雨的窗口', '来自加班的夜晚']
+const recipientKey = () => `letter_recent_to_${api.me()?.id || 'local'}`
+function getRecentRecipients() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(recipientKey()) || '[]')
+    return Array.isArray(raw) ? raw.filter(x => typeof x === 'string' && x.trim()).slice(0, 12) : []
+  } catch { return [] }
+}
+function rememberRecipient(name) {
+  const clean = letters(String(name || '').trim()).slice(0, NAME.max).join('')
+  if (!clean) return
+  try {
+    const list = [clean, ...getRecentRecipients().filter(x => x !== clean)].slice(0, 12)
+    localStorage.setItem(recipientKey(), JSON.stringify(list))
+  } catch {}
+}
+function openRecipientsSheet() {
+  const list = getRecentRecipients()
+  const body = el('div', 'acts')
+  const chips = el('div', 'drift-chips', ...list.map(name => tap(name, () => {
+    ink.to.text.s = letters(name).slice(0, NAME.max).join('')
+    ink.to.fresh = null
+    paintName()
+    ink.to.ready().then(() => { dirty.name = 1 }).catch(() => {})
+    jot()
+    close()
+    addressing()
+  })))
+  body.append(
+    el('p', 'signup-hint', '点一下名字，就会直接写在信封上'),
+    chips,
+    tap('清空名单', () => {
+      try { localStorage.removeItem(recipientKey()) } catch {}
+      close(); addressing()
+    }, 'danger'),
+    tap('取消', () => close()),
+  )
+  const close = paper('寄过的朋友', body)
+}
 const mailbox = ['我的信', () => showLetters(peruse)]
 const start = () => kept
   ? { tip: kept.drift ? '上次那封漂流信还没寄出去' : '上次那封信还没寄出去', main: ['接着做', () => resume(kept)], side: ['重新拍一张', () => { kept = null; driftMode = false; dropDraft().catch(() => {}); ui(start()) }], box: mailbox }
@@ -379,7 +417,15 @@ async function sealed() {
 function nameIt() {
   go('address'); jot('address'); addressing(); settle(() => { see(V.hand(), .3, { focus: near(env), blur: .75 }); to(env, held(EW, EH, { wide: .92 }), .3) })
 }
-function addressing() { ui({ deco: 1, back: reseal, main: [ink.to.empty ? '先不写' : '写好了', toSend] }) }
+function addressing() {
+  const recent = !driftMode ? getRecentRecipients() : []
+  ui({
+    deco: 1,
+    back: reseal,
+    main: [ink.to.empty ? '先不写' : '写好了', toSend],
+    ...(recent.length ? { side: ['寄过的朋友', openRecipientsSheet] } : {}),
+  })
+}
 async function toSend() {
   const me = run
   if (driftMode) {
@@ -393,6 +439,7 @@ let mail = null, air = null
 // net：登录了，真的寄出去；不登录就只存在这台手机上；isDrift：陌生人漂流信
 async function send(net, isDrift = false) {
   const on = go('lift'); ui(); const date = new Date().toLocaleDateString('sv')
+  if (!isDrift) rememberRecipient(ink.to.text.s)
   const L = { theme: s.theme, skin: env.skin, open: env.open, note: { ...ink.note.data, wax: env.gear.wax?.mark() || undefined }, to: ink.to.data, date, photo: null, ...(isDrift ? { from_place: driftPlace, age_confirmed: true } : {}) }
   L.photo = work?.photo || await on(jpeg(letter.canvas)); mail = { L, net, isDrift }; const c = V.toss(), p = hover(0, 0, c); see(c, 1.05, { focus: .9, blur: .30 }); await on(glide(env, p, c, 1.05)); buzz(6)
   air = { x: 0, y: 0, vx: 0, vy: 0 }; go('toss'); ui({ back: unsend, tip: isDrift ? '往上一甩，交去审核' : '往上一甩，寄出去', main: [isDrift ? '交去审核' : '寄出', () => fly(.25, 2.6)] }); settle(() => { see(V.toss(), .3, { focus: .9, blur: .30 }) })
@@ -503,7 +550,8 @@ async function knock(id, got = fetchLetter(id), first, isDrift = false) {
   ui({ tip: isDrift ? '窗外飘来一封陌生人的信' : '你有一封信', main: ['拆开看看', visit], box: inbox, more: isDrift ? () => openSafetySheet(id, 'before_open') : null }); see(V.home(), first ? 1.9 : 1.3); settle(() => see(V.home(), .3))
   try { L = await on(got) } catch (e) { return missing(id, e) }
   if (!L) return missing(id)
-  if (isDrift && (L.sender_name || L.from_place)) ui({ tip: [L.sender_name, L.from_place].filter(Boolean).join(' · '), main: ['拆开看看', visit], box: inbox, more: () => openSafetySheet(id, 'before_open') })
+  const fromText = [L.sender_name, isDrift ? L.from_place : ''].filter(Boolean).join(' · ')
+  if (fromText) ui({ tip: `From ${fromText}`, main: ['拆开看看', visit], box: inbox, more: isDrift && !L.mine ? () => openSafetySheet(id, 'before_open') : null })
   const T = SKINS[kindOf(L).skin].theme
   if (T !== s.theme) try { await on(fetchArt(T)); world.warm(T); s.next = T; stageEl.style.setProperty('--main', THEMES[T].main); await on(to(s, { fade: 1 }, .55, 'soft')); s.theme = T; s.next = null; s.fade = 0; world.tidy(T) } catch {}      // 屋子换成寄信人选的样子；图没读到，receive 里会再读
   if (!isDrift && id.length > 6 && !api.me() && !didTap) await on(need({ skip: '先不登录，直接看信', note: '登录可以保存属于您的信件哦！' }))
@@ -533,7 +581,8 @@ async function receive(L) {
   }))
   buzz(18); play('thud', .5, 1.2); play('slide', .8, .8, .05); g.snow?.puff(calm ? 30 : 130); to(env, { pitch: 0, roll: 0, turn: PI }, .10, 'in').then(() => buzz(10)); to(env, { z: .0015 }, .09, 'in'); to(env, { bend: 1.1 }, .07, 'out').then(() => to(env, { bend: 0 }, .34, 'back')); if (!calm) to(look, { pitch: look.pitch - .006 }, .07, 'out').then(() => to(look, V.home(), .45, 'soft'))
   to(env, { yaw: .045 }, .62, 'out'); await on(to(env, { x: 0, y: LETTER[1] - .008 }, .50, 'fric')); if (snowy) { to(s, { snowing: 0 }, 2.5, 'soft', 1); see(V.near(), 1.0) }
-  go('front'); ui({ tip: snowy ? '用手指把雪拨开' : '你有一封信', more: L.drift ? () => openSafetySheet(L.key, 'before_open') : null }); settle(() => see(snowy ? V.near() : V.home(), .3))
+  const fromText = [L.sender_name, L.drift ? L.from_place : ''].filter(Boolean).join(' · ')
+  go('front'); ui({ tip: snowy ? '用手指把雪拨开' : (fromText ? `From ${fromText}` : '你有一封信'), more: L.drift && !L.mine ? () => openSafetySheet(L.key, 'before_open') : null }); settle(() => see(snowy ? V.near() : V.home(), .3))
 }
 async function pickUp() {
   const on = go('lifting'), g = env.gear; ui(); play('grab', .5); const p = held(EW, EH, { wide: .92 }); inHand(1.05, near(p)); to(env, { grip: 1 }, .8); if (g.snow) to(g.snow, { tilt: 3 }, .7, 'soft')      // 剩下的雪自己滑下去
@@ -718,9 +767,11 @@ const shelf = () => {
     })
   }
   const hasKey = !!letter.key
+  const fromLabel = letter.sender_name ? `From ${letter.sender_name}` : ''
+  const tipText = ink.note.empty ? fromLabel : (fromLabel ? `${fromLabel} · 点一下照片，看背面` : '点一下照片，看背面')
   const sideBtn = letter.replies?.length ? ['看回信', viewReplies] : hasKey ? ['回寄一张新照片', reply] : null
   ui({
-    tip: ink.note.empty ? '' : '点一下照片，看背面',
+    tip: tipText,
     files: 1,
     main: hasKey ? ['写回信', startReply] : ['回寄一张', reply],
     side: sideBtn,
@@ -930,12 +981,54 @@ canvas.addEventListener('webglcontextrestored', () => {
 const code = () => { const id = location.hash.slice(1); return /^(\w{6}|[A-Za-z0-9]{22})$/.test(id) ? id : '' }
 addEventListener('hashchange', () => { const id = code(); if (id && world) knock(id) })
 
+async function checkNewLetters() {
+  if (!api.me()) return
+  const [histRes, driftRes] = await Promise.allSettled([api.history('received'), api.driftInbox()])
+  if (stage !== 'home' || document.querySelector('dialog[open]')) return
+  const list = [], seen = new Set()
+  const add = (o, isDrift) => {
+    if (!o?.key || seen.has(o.key)) return
+    seen.add(o.key)
+    list.push({ ...o, drift: isDrift })
+  }
+  if (histRes.status === 'fulfilled') {
+    for (const o of (histRes.value?.items || [])) {
+      if (o.drift) {
+        if (!o.mine && (o.status === 'delivered' || o.is_reply) && !o.opened_at) add(o, true)
+      } else if (!o.opened) add(o, false)
+    }
+  }
+  if (driftRes.status === 'fulfilled') {
+    for (const o of (driftRes.value || [])) {
+      if (!o.mine && (o.status === 'delivered' || o.is_reply) && !o.opened_at) add(o, true)
+    }
+  }
+  if (!list.length) return
+  list.sort((a, b) => String(b.created || b.date || '').localeCompare(String(a.created || a.date || '')))
+  const body = el('div', 'acts')
+  body.append(el('p', 'note', `你有 ${list.length} 封还没拆的新信`))
+  for (const o of list.slice(0, 5)) {
+    const who = o.drift
+      ? `From ${[o.sender_name || '陌生人', o.from_place].filter(Boolean).join(' · ')}${o.is_reply ? '（回信）' : ''}`
+      : `From ${o.sender_name || '朋友'}`
+    body.append(el('div', 'drift-inbox-card',
+      el('span', '', who),
+      tap('拆开看看', () => { close(); peruse(o.key, o.drift ? { drift: true } : undefined) }),
+    ))
+  }
+  if (list.length > 5) body.append(el('p', 'signup-hint', `还有 ${list.length - 5} 封未拆，去「我的信」查看`))
+  body.append(
+    tap('去我的信看看', () => { close(); showLetters(peruse, 'received') }, 'go'),
+    tap('先不拆', () => close()),
+  )
+  const close = paper('收到新信了', body)
+}
 async function boot() {
   const id = code(), got = id ? fetchLetter(id) : null, L = got && await Promise.race([got.catch(() => null), new Promise(r => setTimeout(r, 1200))])      // 信来得快，屋子一开始就是它的样子
   if (L) { env.skin = kindOf(L).skin; s.theme = SKINS[env.skin].theme }
   try { await fetchArt(s.theme) } catch { return ui({ tip: '图片没加载出来', main: ['再试一次', () => { ui(); boot() }] }) }
   if (!world) { world = new World(context(canvas, { alpha: false, antialias: true }), art); resize(); requestAnimationFrame(frame) }
-  kept = await Promise.race([findDraft().catch(() => null), new Promise(r => setTimeout(r, 900))]) || null; if (id) knock(id, got, 1); else home(1)
+  kept = await Promise.race([findDraft().catch(() => null), new Promise(r => setTimeout(r, 900))]) || null; if (id) knock(id, got, 1); else { home(1); checkNewLetters().catch(() => {}) }
   loadArt(src, { xmas: 'spring', spring: 'xmas', plain: 'xmas' }[s.theme], art).catch(() => {})
 }
 boot().catch(e => { console.error(e); say('没能打开：' + e.message) })
