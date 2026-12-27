@@ -7,6 +7,10 @@ export async function share(key) {
   const url = api.link(key)
   // 手机分享面板的「拷贝」可能只取 text，网址和文案一起传。
   if (navigator.share) try { await navigator.share({ text: `寄给你一张照片，要自己洗出来才看得见\n${url}` }); return '' } catch (e) { if (e.name === 'AbortError' || e.name === 'InvalidStateError') return '' }
+  return copyLink(key)
+}
+export async function copyLink(key) {
+  const url = api.link(key)
   try { await navigator.clipboard.writeText(url); return '网址复制好了' } catch { prompt('复制这个网址，发给朋友', url); return '' }
 }
 
@@ -57,7 +61,7 @@ function choose(o, b) {
     close(); b.remove(); if (!grid.firstChild && end) tell(NONE[box]); fill()
   }
   const list = [err, tap('删除', () => put(el('p', 'note', sent ? '删了就找不回来，朋友也打不开这封信了' : '只从你这里拿掉，寄信的人那里还在'), err, tap(sent ? '删除' : '拿掉', drop, 'go'), tap('留着', close)))]
-  if (sent) list.splice(1, 0, tap('发给朋友', async () => { err.textContent = await share(o.key) }))
+  if (sent) list.splice(1, 0, tap('发给朋友', async () => { err.textContent = await share(o.key) }), tap('复制网址', async () => { err.textContent = await copyLink(o.key) }))
   if (visit) list.splice(1, 0, tap('看看', () => { const f = visit; close(); leave(() => f(o.key)) }, 'go'))
   put(...list)
 }

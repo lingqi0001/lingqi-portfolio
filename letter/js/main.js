@@ -14,7 +14,7 @@ import { open, sheet, jpeg } from './photo.js'
 import { save, load } from './post.js'
 import * as api from './api.js'
 import { need, why } from './account.js'
-import { showLetters, share } from './letters.js'
+import { showLetters, share, copyLink } from './letters.js?v=1227b'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
 const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box')
@@ -87,7 +87,7 @@ function ui(o = {}) {
   deco ? edit.open(ink[PAPER[stage][0]], PAPER[stage][1]) : edit.close(); $('#deco').hidden = !deco
   const t = deco ? edit.tip : o.tip || '', cls = deco ? `deco ${edit.mode}${edit.kb ? ' kb' : ''}` : '', relay = cls !== stageEl.className; stageEl.className = cls
   if (t !== said) tip.textContent = ''
-  say(t); show(mainB, main); show(sideB, side); show(boxB, box); pick.hidden = !swatches; out.hidden = !files; kindsEl.hidden = !kinds; keep()
+  say(t); show(mainB, main); show(sideB, side); show($('#copy'), o.copy); $('#actions').hidden = !side && !o.copy; show(boxB, box); pick.hidden = !swatches; out.hidden = !files; kindsEl.hidden = !kinds; keep()
   stageEl.style.setProperty('--main', THEMES[s.next || s.theme].main); const pair = stageEl.classList.toggle('two', !!swatches) !== two; if (pair) two = !two
   to(s, { dim: t || main || side || files || swatches || kinds ? 1 : 0 }, .5, 'soft')
   if (relay) { measure(); moved = 1 } else if (pair || bare !== boxB.hidden) measure()
@@ -297,7 +297,8 @@ async function posting(m) {
     if (!key) { ui({ tip: t() }); m.seen = () => { if (stage === 'posting' && mail === m) { said = shown.tip = t(); tip.textContent = said; tip.classList.add('on') } }; key = await on(m.up) }
   } catch (e) { return unsent(m, e) }
   history.replaceState(null, '', '#' + key); go('sent')
-  ui({ tip: '寄出去了', main: ['发给朋友', async () => { const t = await share(key); if (t && stage === 'sent') say(t) }], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
+  const sendLink = action => async () => { const t = await action(key); if (t && stage === 'sent') say(t) }
+  ui({ tip: '寄出去了', main: ['发给朋友', sendLink(share)], copy: ['复制网址', sendLink(copyLink)], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
 // 没寄成：信还在手里，可以再寄；也在这台手机上存一份，页面被系统收走了还打得开
 function unsent(m, e) {
