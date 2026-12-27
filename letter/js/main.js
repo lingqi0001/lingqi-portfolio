@@ -198,7 +198,7 @@ function askDriftPlace(defaultPlace, onDone) {
     if (!v) { err.textContent = '写一句来自哪里吧'; return placeIn.focus() }
     driftPlace = v; close(); onDone(v)
   }, 'go')
-  body.append(el('p', 'note', '写一句「来自哪里」'), el('p', 'signup-hint', '对方会看到你的昵称和这句话，不读定位、不暴露邮箱'), placeIn, chips, err, confirm, tap('取消', () => close()))
+  body.append(el('p', 'note', '写一句「来自哪里」'), el('p', 'signup-hint', '对方会看到您的昵称和这句话，不会看到定位和邮箱～'), placeIn, chips, err, confirm, tap('取消', () => close()))
   const close = paper('来自哪里', body)
 }
 function openDriftSheet() {
