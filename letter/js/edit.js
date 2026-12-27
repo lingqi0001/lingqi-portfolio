@@ -9,6 +9,8 @@ import { SETS, CELL, COLS, order, catalog, sprites, sheetUrl, loadSticker, pictu
 const $ = q => document.querySelector(q), el = (tag, cls = '', text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text })
 const stage = $('#stage'), canvas = $('#view'), box = $('#deco'), ta = $('#type'), [modes, opts, tray] = box.children
 const NAMES = { type: '打字', pen: '手写', stick: '贴纸' }, EMPTY = { type: '点一下纸，开始打字', pen: '用手指写', stick: '点一张贴上去' }
+const W_MIN = .07, W_MAX = 1.3, LOG_MIN = Math.log(W_MIN), LOG_MAX = Math.log(W_MAX)
+const normDeg = r => Math.round(((r * 180 / Math.PI + 180) % 360 + 360) % 360 - 180) || 0
 
 // host：unit(事件) → 画面坐标，s 画面状态，paint() 重画这面纸，change() 按钮文字要变，lay() 重新摆纸，say(字)，buzz(毫秒)，theme()
 export class Edit {
@@ -18,7 +20,8 @@ export class Edit {
     this.layers = el('div', 'layers')
     this.layers.hidden = true
     this.layers.setAttribute('role', 'group')
-    this.layers.setAttribute('aria-label', '当前贴纸层级')
+    this.layers.setAttribute('aria-label', '当前贴纸控制')
+    this.layerBtns = el('div', 'layer-btns')
     for (const above of [false, true]) {
       const b = el('button', '', above ? '在文字上方' : '在文字下方')
       b.onclick = () => {
@@ -26,8 +29,45 @@ export class Edit {
         this.last.above = above
         this.updateLayers(); host.paint(); host.buzz(6)
       }
-      this.layers.append(b)
+      this.layerBtns.append(b)
     }
+    const tune = el('div', 'tune')
+    const makeBar = (label, cls, opts) => {
+      const row = el('div', 'tune-row'), lbl = el('span', 'lbl', label), { reset, aria, ...props } = opts
+      const input = Object.assign(el('input', cls), { type: 'range', ...props })
+      input.setAttribute('aria-label', aria)
+      const val = reset ? el('button', 'val', '0°') : el('span', 'val', '')
+      if (reset) { val.type = 'button'; val.setAttribute('aria-label', '重置旋转角度') }
+      row.append(lbl, input, val); tune.append(row)
+      return [input, val]
+    }
+    ;[this.rotIn, this.rotVal] = makeBar('旋转', 'rot', { min: -180, max: 180, step: 1, value: 0, reset: 1, aria: '旋转角度' })
+    ;[this.sizeIn, this.sizeVal] = makeBar('大小', 'size', { min: 0, max: 1, step: .005, value: .5, aria: '贴纸大小' })
+    this.rotIn.oninput = () => {
+      if (!this.last || this.mode !== 'stick') return
+      const o = this.last, was = normDeg(o.r), deg = +this.rotIn.value, r = deg * Math.PI / 180
+      o.r = r
+      const b = this.bits.find(q => q.o === o)
+      if (b?.go) b.go.b[3] = r
+      this.syncBars(); host.paint()
+      if (deg === 0 && was !== 0) host.buzz(4)
+    }
+    this.rotVal.onclick = () => {
+      if (!this.last || this.mode !== 'stick' || !normDeg(this.last.r)) return
+      const o = this.last; o.r = 0
+      const b = this.bits.find(q => q.o === o)
+      if (b?.go) b.go.b[3] = 0
+      this.syncBars(); host.paint(); host.buzz(6)
+    }
+    this.sizeIn.oninput = () => {
+      if (!this.last || this.mode !== 'stick') return
+      const o = this.last, w = Math.exp(mix(LOG_MIN, LOG_MAX, +this.sizeIn.value))
+      o.w = w
+      const b = this.bits.find(q => q.o === o)
+      if (b?.go) b.go.b[2] = w
+      this.syncBars(); host.paint()
+    }
+    this.layers.append(this.layerBtns, tune)
     $('#tip').before(this.layers)
     tray.addEventListener('pointerdown', e => this.lift(e)); tray.addEventListener('pointermove', e => this.carry(e))
     for (const t of ['pointerup', 'pointercancel']) tray.addEventListener(t, e => this.leave(e, t === 'pointerup'))
@@ -73,10 +113,21 @@ export class Edit {
     this.updateLayers()
   }
   updateLayers() {
-    this.layers.hidden = this.mode !== 'stick' || !this.last || !!this.off
-    for (const [i, b] of Array.from(this.layers.children).entries()) {
+    const hide = this.mode !== 'stick' || !this.last || !!this.off, changed = this.layers.hidden !== hide
+    this.layers.hidden = hide
+    for (const [i, b] of Array.from(this.layerBtns.children).entries()) {
       b.setAttribute('aria-pressed', !!this.last?.above === (i === 1))
     }
+    if (!hide) this.syncBars()
+    if (changed) this.host.lay()
+  }
+  syncBars() {
+    const o = this.last; if (!o) return
+    const d = normDeg(o.r)
+    this.rotIn.value = d
+    this.rotVal.textContent = d + '°'
+    this.sizeIn.value = clamp((Math.log(Math.max(o.w, .001)) - LOG_MIN) / (LOG_MAX - LOG_MIN), 0, 1)
+    this.sizeVal.textContent = Math.round(o.w * 100) + '%'
   }
   options() {
     const make = (k, text, f) => { const b = el('button', '', text); b.dataset.k = k; b.onclick = f; return b }, { host } = this
@@ -160,8 +211,8 @@ export class Edit {
     const c = l.reduce((a, p) => [a[0] + p.q[0] / l.length, a[1] + p.q[1] / l.length], [0, 0]); let k = 1, a = 0
     if (l[1] && b.d) { const d = [l[1].q[0] - l[0].q[0], l[1].q[1] - l[0].q[1]]; k = Math.hypot(...d) / Math.max(.02, Math.hypot(...b.d)); a = Math.atan2(b.d[0] * d[1] - b.d[1] * d[0], b.d[0] * d[0] + b.d[1] * d[1]) }
     if (this.hold) {
-      const o = this.hold.o, w = clamp(b.w * k, .07, 1.3); k = w / b.w; const X = b.x - b.m[0], Y = b.y - b.m[1], C = Math.cos(a), S = Math.sin(a)
-      o.x = c[0] - b.c[0] + b.m[0] + (X * C - Y * S) * k; o.y = c[1] - b.c[1] + b.m[1] + (X * S + Y * C) * k; o.w = w; o.r = b.r + a; this.edge(); return
+      const o = this.hold.o, w = clamp(b.w * k, W_MIN, W_MAX); k = w / b.w; const X = b.x - b.m[0], Y = b.y - b.m[1], C = Math.cos(a), S = Math.sin(a)
+      o.x = c[0] - b.c[0] + b.m[0] + (X * C - Y * S) * k; o.y = c[1] - b.c[1] + b.m[1] + (X * S + Y * C) * k; o.w = w; o.r = b.r + a; this.syncBars(); this.edge(); return
     }
     const t = this.card.text, z = this.card; t.k = clamp(b.k * k, .35, 4); k = t.k / b.k; t.x = clamp(c[0] - b.c[0] + b.m[0] + (b.x - b.m[0]) * k, 0, 1); t.y = clamp(c[1] - b.c[1] + b.m[1] + (b.y - b.m[1]) * k, 0, z.aspect); this.host.paint()
   }
@@ -210,7 +261,7 @@ export class Edit {
     if (!f.o) {
       const dx = e.clientX - f.x, dy = e.clientY - f.y; if (dy > -9 || -dy < Math.abs(dx) * .8 || !this.room()) return
       const [o, wait] = this.make(f.b, ...q), c = this.card; f.o = o; this.lifted = 1; try { tray.setPointerCapture(e.pointerId) } catch {}
-      wait.then(t => { if (this.from !== f || this.card !== c) return; c.stick.push(o); c.air.add(o); this.last = o; this.hold = this.bit(o, t); this.hold.new = 1; this.host.buzz(6) })
+      wait.then(t => { if (this.from !== f || this.card !== c) return; c.stick.push(o); c.air.add(o); this.last = o; this.hold = this.bit(o, t); this.hold.new = 1; this.updateLayers(); this.host.buzz(6) })
     }
     f.o.x = q[0]; f.o.y = q[1]; if (this.hold && this.inside(...q)) this.hold.new = 0; this.edge()
   }
