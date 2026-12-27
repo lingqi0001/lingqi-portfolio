@@ -49,14 +49,22 @@ function renew() {                    // 快到期了就在后台续；过没过
 // ---- 请求 ----
 function failure(status, body, token, path) {
   if (status === 401) { if (token && cur?.token === token) keep(null); return err('login', token ? '登录过期了，请重新登录' : TEXT.login, status) }
-  if (status === 404) return path.startsWith(PHOTO + 'letters/') || path.startsWith(PHOTO + 'drift/') ? err('gone', undefined, status) : err('server', path.startsWith(PHOTO) ? '寄信的服务还没开通，过些时候再试' : undefined, status)
+  if (status === 404) {
+    const isItem = /\/(?:letters|drift\/letters)\/[^/]+/.test(path)
+    return isItem ? err('gone', undefined, status) : err('server', path.startsWith(PHOTO + 'drift') ? '漂流信服务还没开通，请确认服务器已重启生效' : path.startsWith(PHOTO) ? '寄信的服务还没开通，过些时候再试' : undefined, status)
+  }
   if (status === 409) return err('conflict', '已经回过这一封了', status)
   if (status === 413) return err('server', '照片或内容太大，寄不出去', status)
-  if (status === 429) return err('busy', undefined, status)
+  if (status === 429) return err('busy', path.endsWith('drift/letters') ? '今天已经寄过 1 封漂流信了，明天再来' : undefined, status)
   if (status === 507) return err('full', undefined, status)
   if (status === 502 || status === 503 || status === 504) return err('server', '服务器暂时连不上，过一会儿再试', status)
-  if (status === 400) return err('server', '内容不对，服务器没收', status)
-  return err('server', undefined, status)
+  if (status === 400) {
+    const detail = body?.message && String(body.message).trim()
+    console.warn('API 400:', path, body)
+    return err('server', detail ? `服务器未接收：${detail}` : '内容不对，服务器没收', status)
+  }
+  console.warn('API error:', status, path, body)
+  return err('server', `服务器出了点问题（${status}），过一会儿再试`, status)
 }
 const parse = text => { try { return JSON.parse(text) } catch { return null } }
 
@@ -220,7 +228,7 @@ export async function sendDrift(L, onProgress) {
   const form = new FormData()
   form.append('client_id', L.client_id)
   form.append('data', data)
-  form.append('from_place', String(L.from_place || '').trim().slice(0, 24))
+  form.append('from_place', letters(String(L.from_place || '').trim()).slice(0, 24).join(''))
   form.append('skin', L.skin)
   form.append('open', L.open)
   form.append('age_confirmed', L.age_confirmed ? 'true' : 'false')

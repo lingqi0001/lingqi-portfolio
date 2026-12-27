@@ -438,7 +438,7 @@ async function posting(m) {
 function unsent(m, e) {
   go('unsent'); if (e.kind === 'login') api.logout()
   const again = async () => { const me = run; if (!await need() || me !== run) return; ui(); upload(m); posting(m) }
-  ui({ tip: why(e, '没寄出去，再试一次'), main: ['再寄一次', again], side: e.kind === 'full' ? ['我的信', () => showLetters()] : null })
+  ui({ tip: why(e, '没寄出去，再试一次'), main: ['再寄一次', again], side: e.kind === 'full' ? ['我的信', () => showLetters()] : ['回首页', () => { clear(); home() }] })
 }
 
 // ---------- 收 ----------
