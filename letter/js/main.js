@@ -173,7 +173,7 @@ const STEPS = ['look', 'write', 'choose', 'address']
 function jot(step) { if (!work) return; if (step) work.step = step; clearTimeout(jotting); jotting = setTimeout(flush, step ? 0 : 400) }
 function flush() {
   clearTimeout(jotting); if (!work?.photo || !work.step) return
-  kept = { photo: work.photo, step: work.step, theme: s.next || s.theme, skin: env.skin, open: env.open, wax: work.step === 'address' && env.gear.wax?.mark() || null, note: ink.note.data, to: ink.to.data }
+  kept = { photo: work.photo, step: work.step, theme: s.next || s.theme, skin: env.skin, open: env.open, wax: work.step === 'address' && env.gear.wax?.mark() || null, note: ink.note.data, to: ink.to.data, drift: driftMode, driftPlace, driftAgeOk }
   keepDraft(kept).catch(e => console.warn('存稿没存上', e))
 }
 const done = () => { clearTimeout(jotting); work = kept = null; dropDraft().catch(() => {}) }
@@ -185,7 +185,7 @@ let driftMode = false, driftPlace = '', driftAgeOk = false, replyOrig = null
 const PLACES = ['来自一个下雪的地方', '来自靠海的小城', '来自刚停雨的窗口', '来自加班的夜晚']
 const mailbox = ['我的信', () => showLetters(peruse)]
 const start = () => kept
-  ? { tip: '上次那封信还没寄出去', main: ['接着做', () => resume(kept)], side: ['重新拍一张', () => { kept = null; ui(start()) }], box: mailbox }
+  ? { tip: kept.drift ? '上次那封漂流信还没寄出去' : '上次那封信还没寄出去', main: ['接着做', () => resume(kept)], side: ['重新拍一张', () => { kept = null; driftMode = false; dropDraft().catch(() => {}); ui(start()) }], box: mailbox }
   : { tip: '拍张照片，寄给朋友洗出来', main: ['拍一张', () => { driftMode = false; $('#camera').click() }], twin: ['从相册选', () => { driftMode = false; $('#album').click() }], side: ['寄给陌生人', openDriftSheet], box: mailbox }
 function askDriftPlace(defaultPlace, onDone) {
   const err = el('p', 'err'), body = el('div', 'acts')
@@ -333,6 +333,7 @@ async function reseal() {
 // 接着做上次那封
 async function resume(d) {
   const on = go('open'); ui(); const T = SKINS[d.skin]?.theme; let c
+  driftMode = !!d.drift; driftPlace = d.driftPlace || ''; driftAgeOk = !!d.driftAgeOk
   try { [c] = await on(Promise.all([open(d.photo), T && fetchArt(T), T && world.prep(d.skin, d.open !== 'tear'), T && world.prep(d.skin, 'face')])) } catch { home(); return say('没接上，再点一次') }
   const step = STEPS.includes(d.step) && T ? d.step : 'look', far = step === 'choose' || step === 'address'
   if (T && T !== s.theme) { world.warm(T); s.next = T; stageEl.style.setProperty('--main', THEMES[T].main); await on(to(s, { fade: 1 }, .55, 'soft')); s.theme = T; s.next = null; s.fade = 0; world.tidy(T) }
