@@ -1,7 +1,7 @@
 // 我的信：寄出的和收到的，一张张小照片。点一张：看看、发给朋友、删掉。
-import { thumbnails, clearThumbs } from './thumbs.js?v=1227rank1'
-import * as api from './api.js?v=1227zb'
-import { el, tap, need, paper, why } from './account.js?v=1227zb'
+import { thumbnails, clearThumbs } from './thumbs.js?v=1227zc'
+import * as api from './api.js?v=1227zc'
+import { el, tap, need, paper, why } from './account.js?v=1227zc'
 
 // 发给朋友：能分享就分享，不能就复制网址。返回要告诉人的话
 export async function share(key) {

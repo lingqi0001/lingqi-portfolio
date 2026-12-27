@@ -1,14 +1,17 @@
 // 信箱列表由服务器确认。只缓存列表中的缩略图，按账号隔离，不缓存信件内容。
 const cacheName = id => 'letter-thumbs-v1-' + id
 const memory = new Map()
-let store
+let store, storeId, cacheGen = 0
 function disk(id) {
+  if (!id) return null
+  if (storeId !== id) { storeId = id; store = null }
   try { return store ||= caches.open(cacheName(id)).catch(() => null) }
   catch { return null }
 }
 export function clearThumbs(id) {
+  cacheGen++
   memory.clear()
-  store = null
+  if (!id || storeId === id) { store = null; storeId = null }
   try { caches.delete(cacheName(id)).catch(() => {}) } catch {}
 }
 
@@ -210,9 +213,10 @@ export function thumbnails(roll, notice) {
     let response
     try {
       if (job.ticket && Date.now() >= job.deadline) release(job)
-      const options = job.ticket ? ticketRequest(job, 'poll') : { headers: { Accept: accept } }
+      const gen = cacheGen
+      const options = job.ticket ? ticketRequest(job, 'poll') : { headers: { Accept: accept }, cache: 'default' }
       response = await fetch(job.url + (job.ticket ? '/queue' : ''), {
-        credentials: 'omit', cache: 'no-store', ...options, signal: controller.signal
+        credentials: 'omit', ...options, signal: controller.signal
       })
       if (response.status === 202) {
         const data = await response.json()
@@ -228,9 +232,11 @@ export function thumbnails(roll, notice) {
       const blob = await response.blob()
       if (!jobs.has(job.button)) return
       if (!await display(job, blob)) throw Error('invalid image')
-      if (jobs.has(job.button)) {
-        // 缓存失败不影响刚显示的图片。
-        disk(job.id)?.then(cache => jobs.has(job.button) && cache?.put(job.url, new Response(blob))).catch(() => {})
+      // 只要图像成功解码且未退出/切号，就写入持久缓存（不因切 tab 或关抽屉丢弃）。
+      if (job.id && gen === cacheGen) {
+        const type = blob.type || response.headers.get('Content-Type') || 'image/jpeg'
+        const cached = new Response(blob, { headers: { 'Content-Type': type, 'Cache-Control': 'private, max-age=86400' } })
+        disk(job.id)?.then(cache => gen === cacheGen && cache?.put(job.url, cached)).catch(() => {})
       }
     } catch {
       if (!jobs.has(job.button)) return
