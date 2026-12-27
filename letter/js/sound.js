@@ -1,7 +1,7 @@
 // 声音：都是真录音（Freesound，CC0，出处见项目里的 server/声音来源.md），放在 assets/sound/。
 // play 响一下；bed 是一直在响的底子（拨水、拨雪），每帧说一次要多响，不说就慢慢静下来。
 const ONCE = ['slide', 'turn', 'grab', 'thud', 'pop', 'goo', 'drip', 'plop', 'splash', 'peg', 'crack']
-const LOOP = { pour: 2.4, ooze: 1.8, water: 3.2, snow: 1.8, rope: 1.56, tear: 1.6, pen: 2.0 }      // 底子一圈多长，秒
+const LOOP = { ooze: 1.8, water: 3.2, snow: 1.8, rope: 1.56, tear: 1.6, pen: 2.0 }      // 底子一圈多长，秒
 const raw = {}, buf = {}, on = {}, want = {}
 let ctx = null, out = null
 const fetchAll = () => { for (const n of [...ONCE, ...Object.keys(LOOP)]) raw[n] = fetch(`assets/sound/${n}.m4a`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) }

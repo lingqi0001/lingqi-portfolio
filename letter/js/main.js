@@ -15,7 +15,7 @@ import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
 import * as api from './api.js'
 import { need, why } from './account.js?v=1227d'
 import { showLetters, share, copyLink } from './letters.js?v=1227f'
-import { play, bed, tick } from './sound.js?v=1227i'
+import { play, bed, tick } from './sound.js?v=1227j'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
 const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box'), backB = $('#back'), twinB = $('#twin')
@@ -633,7 +633,6 @@ function noises(dt) {
   if (g) {
     if (h.gear !== g) Object.assign(h, { gear: g, st: g.st, wound: g.wound || 0, edge: g.edge || 0, stuck: g.stuck || 0, reach: g.wax?.reach || 0, parts: g.wax?.parts })
     const snow = stage === 'front' ? g.snow : stage === 'choose' ? g.demo : null; if (snow && drag?.at && snow.left > .05) bed('snow', Math.min(.8, v * .5), clamp(.8 + v * .15, .8, 1.2)); if (g.demo?.tilt || g.snow?.tilt) bed('snow', .22, .75)
-    if (g.st === 'pour' && g.fall >= 1) bed('pour', .55, .9 + .2 * g.full)
     if (g.st === 'press' && g.sunk > .5 && (g.touch || g.free)) bed('ooze', .20, 1 - .3 * (g.sunk - .5))
     if (g.st !== h.st) { if (g.st === 'stuck') play('thud', .8); if (g.st === 'lift') { play('pop', .5, .75); play('goo', .25, 1.1) } if (g.st === 'peel') play('pop', .4, .6); h.st = g.st }
     const d = (k, s, n, top) => { const x = Math.abs((g[k] || 0) - h[k]); h[k] = g[k] || 0; if (x > 1e-6) bed(n, Math.min(top, x / dt * s)) }; d('wound', 1.6, 'rope', .45); d('edge', 2.4, 'tear', .7); d('stuck', .5, 'rope', .15)
