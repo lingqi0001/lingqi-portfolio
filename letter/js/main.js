@@ -5,7 +5,7 @@ import { World, loadArt, TRAY, LINE, LETTER, EYE, ASPECT, onLetter, onWater, fac
 import { Sway, EMPTY, WAIT } from './hang.js'
 import { Tray, Ripple, DEV, clamp, mix, smooth } from './water.js'
 import { THEMES, SKINS, kindOf, EW, EH, front } from './letter.js'
-import { gear, fits, OPENS } from './gear.js?v=1227g'
+import { gear, fits, OPENS } from './gear.js?v=1227h'
 import { Card, NAME } from './card.js?v=1227d'
 import { Edit } from './edit.js?v=1227d'
 import { onGlyphs } from './glyphs.js'
@@ -169,7 +169,7 @@ function desk() {
 const mailbox = ['我的信', () => showLetters(peruse)]
 const start = () => ({ tip: '拍张照片，寄给朋友洗出来', main: ['拍一张', () => $('#camera').click()], side: ['从相册选', () => $('#album').click()], box: mailbox })
 const clear = () => history.replaceState(null, '', location.pathname + location.search)
-const wear = (skin, open, sealed) => Object.assign(env, { skin, open, gear: gear(skin, open, sealed), shut: sealed ? 1 : 0, curl: 0 })
+const wear = (skin, open, sealed, mark) => Object.assign(env, { skin, open, gear: gear(skin, open, sealed, mark), shut: sealed ? 1 : 0, curl: 0 })
 const blank = () => { const k = SKINS[env.skin].theme === s.theme ? env.skin : Object.keys(SKINS).find(k => SKINS[k].theme === s.theme); lid.goal = null; s.env2.on = 0; wear(k, SKINS[k].open); world.keep([k, env.gear.lid]); return Object.assign(env, lie(LETTER[1] - .015, { yaw: -.06 }), { on: 1, turn: 0, flap: 0, scale: 1, bend: 0, grip: 0 }) }
 function home(first) {
   go('home'); films?.stop(); films = null; replay = null; take = null
@@ -272,7 +272,7 @@ let mail = null, air = null
 // net：登录了，真的寄出去；不登录就只存在这台手机上
 async function send(net) {
   const on = go('lift'); ui(); const date = new Date().toLocaleDateString('sv')
-  const L = { theme: s.theme, skin: env.skin, open: env.open, note: ink.note.data, to: ink.to.data, date, photo: null }
+  const L = { theme: s.theme, skin: env.skin, open: env.open, note: { ...ink.note.data, wax: env.gear.wax?.mark() || undefined }, to: ink.to.data, date, photo: null }
   const kept = (async () => { L.photo = await jpeg(letter.canvas); return net ? '' : save(L) })().catch(e => { console.warn('没存下来', e); return '' })       // 无痕模式存不了，不影响接着玩
   mail = { L, kept, net }; const c = V.toss(), p = hover(0, 0, c); see(c, 1.05, { focus: .9, blur: .30 }); await on(glide(env, p, c, 1.05)); buzz(6)
   air = { x: 0, y: 0, vx: 0, vy: 0 }; go('toss'); ui({ tip: '往上一甩，寄出去', main: ['寄出', () => fly(.25, 2.6)] }); settle(() => { see(V.toss(), .3, { focus: .9, blur: .30 }) })
@@ -349,7 +349,7 @@ async function receive(L) {
   let c; try { c = await on(open(L.photo)) } catch { return lost('这封信打不开了') }
   letter = { ...L, ...kind, theme: T, canvas: c }; s.theme = T; s.next = null; s.fade = 0; world.setPhoto(c, sheet(c)); s.dev = new Float32Array(DEV * DEV); s.water.reset(); s.water.paper = null; replay = null; dirty = {}; mail = null
   halt(ph); halt(env); lid.goal = null; s.env2.on = 0; Object.assign(ph, { on: 0, layer: 'air', done: 0, wet: 0, hung: 0, alpha: 1, bend: 0 }); empty(); s.drops = []
-  wear(kind.skin, kind.open, true); Object.assign(env, { on: 0, flap: 0, fill: 1, paper: 0, grip: 0 }); const g = env.gear, snowy = !!g.snow; s.snowing = snowy ? 1 : 0; see(V.window(), .8, { focus: 1.2 })
+  wear(kind.skin, kind.open, true, L.note?.wax); Object.assign(env, { on: 0, flap: 0, fill: 1, paper: 0, grip: 0 }); const g = env.gear, snowy = !!g.snow; s.snowing = snowy ? 1 : 0; see(V.window(), .8, { focus: 1.2 })
   world.keep([kind.skin, g.lid], [kind.skin, 'face']); await on(Promise.all([world.prep(kind.skin, g.lid), world.prep(kind.skin, 'face'), wait(.35)]))
   ink.note = new Card(S().h / S().w, L.note); ink.to = new Card(EH / EW, L.to, NAME)
   await on(Promise.race([Promise.all([ink.note.ready(), ink.to.ready()]), wait(2.5)])); paintNote(); paintName({ post: L.date }); dirty = {}       // 字和贴纸等一等；等不到也接着走，到了会补画
