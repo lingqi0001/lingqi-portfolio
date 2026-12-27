@@ -1,5 +1,5 @@
 // 登录：从底部升起的一张纸。和晨序清单是同一个账户。
-import * as api from './api.js?v=1227x'
+import * as api from './api.js?v=1227y'
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const el = (tag, cls = '', ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n }

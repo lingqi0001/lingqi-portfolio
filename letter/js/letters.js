@@ -1,7 +1,7 @@
 // 我的信：寄出的和收到的，一张张小照片。点一张：看看、发给朋友、删掉。
 import { thumbnails, clearThumbs } from './thumbs.js?v=1227rank1'
-import * as api from './api.js?v=1227x'
-import { el, tap, need, paper, why } from './account.js?v=1227x'
+import * as api from './api.js?v=1227y'
+import { el, tap, need, paper, why } from './account.js?v=1227y'
 
 // 发给朋友：能分享就分享，不能就复制网址。返回要告诉人的话
 export async function share(key) {
@@ -53,7 +53,73 @@ const thumbs = thumbnails(roll, (text, retry, first) => {
   if (!retry && status.textContent === (text || '')) return
   status.replaceChildren(...text ? [text] : [], ...retry ? [tap('重试', retry)] : [])
 })
-const page = el('dialog', '', el('header', '', tap('返回', () => leave()), el('nav', '', ...tabs)), roll, status, el('footer', '', who, tap('退出登录', () => { api.logout(); leave() })))
+function openPasswordSheet() {
+  let busy = false
+  const form = el('form', 'login'), err = el('p', 'err'), go = Object.assign(el('button', 'go', '修改密码'), { type: 'submit' })
+  err.setAttribute('role', 'alert'); form.noValidate = true
+  const pw = (name, ph, ac) => {
+    const i = Object.assign(el('input'), { name, type: 'password', placeholder: ph, autocomplete: ac, spellcheck: false })
+    i.setAttribute('aria-label', ph); i.setAttribute('autocapitalize', 'off'); return i
+  }
+  const curPw = pw('oldPassword', '当前密码', 'current-password')
+  const newPw = pw('password', '新密码（至少 8 位）', 'new-password')
+  const repPw = pw('passwordConfirm', '再输一次新密码', 'new-password')
+  const cancel = tap('取消', () => { if (!busy) close() })
+  const sync = () => { go.disabled = cancel.disabled = curPw.readOnly = newPw.readOnly = repPw.readOnly = busy; go.textContent = busy ? '请稍候' : '修改密码' }
+  form.append(el('p', 'note', '修改密码'), curPw, newPw, repPw, err, go, el('div', 'alt', cancel))
+  form.onsubmit = async e => {
+    e.preventDefault(); if (busy) return
+    const oldP = curPw.value, nextP = newPw.value, repP = repPw.value
+    if (!oldP) { err.textContent = '还没填当前密码'; return curPw.focus() }
+    if (nextP.length < 8) { err.textContent = '新密码至少 8 位'; return newPw.focus() }
+    if (nextP !== repP) { err.textContent = '两次输入的新密码不一样'; return repPw.focus() }
+    if (nextP === oldP) { err.textContent = '新密码不能和当前密码相同'; return newPw.focus() }
+    busy = true; err.textContent = ''; sync()
+    try { await api.changePassword(oldP, nextP) } catch (x) { busy = false; sync(); err.textContent = why(x); return }
+    close()
+    const doneClose = paper('提示', el('div', 'acts', el('p', 'note', '密码已修改'), tap('好', () => doneClose(), 'go')))
+  }
+  const close = paper('修改密码', form)
+}
+function openDeleteAccountSheet() {
+  let busy = false
+  const form = el('form', 'login'), err = el('p', 'err'), go = Object.assign(el('button', 'go', '确认注销'), { type: 'submit' })
+  err.setAttribute('role', 'alert'); form.noValidate = true
+  const pw = Object.assign(el('input'), { name: 'password', type: 'password', placeholder: '输入密码确认', autocomplete: 'current-password', spellcheck: false })
+  pw.setAttribute('aria-label', '输入密码确认'); pw.setAttribute('autocapitalize', 'off')
+  const cancel = tap('取消', () => { if (!busy) close() })
+  const sync = () => { go.disabled = cancel.disabled = pw.readOnly = busy; go.textContent = busy ? '请稍候' : '确认注销' }
+  form.append(
+    el('p', 'note', '注销账号'),
+    el('p', 'signup-hint', '提交后 7 天内彻底删除账号及所有信件，期间所有设备都会退出登录'),
+    pw, err, go, el('div', 'alt', cancel),
+  )
+  form.onsubmit = async e => {
+    e.preventDefault(); if (busy) return
+    if (!pw.value) { err.textContent = '还没填密码'; return pw.focus() }
+    busy = true; err.textContent = ''; sync()
+    let after = ''
+    try { after = await api.deleteAccount(pw.value) } catch (x) { busy = false; sync(); err.textContent = why(x); return }
+    close()
+    const msg = after ? `已申请注销，将于 ${String(after).slice(0, 10)} 后彻底删除` : '已申请注销，账号已退出登录'
+    leave(() => {
+      const doneClose = paper('已申请注销', el('div', 'acts', el('p', 'note', msg), tap('好', () => doneClose(), 'go')))
+    })
+  }
+  const close = paper('注销账号', form)
+}
+const page = el('dialog', '',
+  el('header', '', tap('返回', () => leave()), el('nav', '', ...tabs)),
+  roll, status,
+  el('footer', '',
+    who,
+    el('div', 'foot-acts',
+      tap('修改密码', openPasswordSheet),
+      tap('注销账号', openDeleteAccountSheet, 'danger'),
+      tap('退出登录', () => { api.logout(); leave() }),
+    ),
+  ),
+)
 // 让信箱本身接收初始焦点，避免浏览器默认选中第一个按钮「返回」。
 page.autofocus = true
 page.id = 'letters'; page.setAttribute('aria-label', '我的信'); line.setAttribute('role', 'status')

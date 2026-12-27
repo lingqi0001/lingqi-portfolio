@@ -272,5 +272,38 @@ export async function blockDrift(key) {
 export async function removeDrift(key) {
   await authed(PHOTO + 'drift/letters/' + check(key), { method: 'DELETE' })
 }
+export async function changePassword(oldPassword, newPassword) {
+  if (!cur) throw err('login')
+  const email = cur.email
+  try {
+    await authed(USERS + 'records/' + encodeURIComponent(cur.id), {
+      method: 'PATCH',
+      json: { oldPassword, password: newPassword, passwordConfirm: newPassword },
+    })
+  } catch (e) {
+    if (e.status === 400 && (e.body?.data?.oldPassword || /oldPassword/i.test(JSON.stringify(e.body || '')))) {
+      throw err('bad', '当前密码不对', 400)
+    }
+    throw e
+  }
+  return login(email, newPassword)
+}
+export async function deleteAccount(password) {
+  if (!cur) throw err('login')
+  let r
+  try {
+    r = await authed(HOST + 'api/todo/account/delete', {
+      method: 'POST',
+      json: { password },
+    })
+  } catch (e) {
+    if (e.status === 400 && /wrong_password/i.test(JSON.stringify(e.body || ''))) {
+      throw err('bad', '密码不对', 400)
+    }
+    throw e
+  }
+  logout()
+  return r?.delete_after || ''
+}
 
 renew()

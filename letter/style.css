@@ -212,9 +212,11 @@ dialog{border:0;padding:0;margin:0;outline:0;max-width:none;max-height:none}
 .grid span{align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;font-size:14px}
 .grid em{font-style:normal;opacity:.7}
 .line{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;padding:8px 24px;text-align:center;opacity:.86}
-#letters footer{flex:none;display:flex;align-items:center;justify-content:center;padding:0 16px env(safe-area-inset-bottom);font-size:13px}
-#letters footer span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7}
-#letters footer button{flex:none;padding:0 12px}
+#letters footer{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;padding:6px 16px env(safe-area-inset-bottom);font-size:13px}
+#letters footer span{flex:1 1 100%;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.72}
+#letters footer .foot-acts{display:flex;align-items:center;justify-content:center;gap:2px}
+#letters footer button{flex:none;min-height:38px;padding:0 10px}
+#letters footer button.danger{color:#e6897c}
 @media (max-height:480px){
 #box{min-height:34px;margin:-4px 0 -6px;font-size:13px}
 .paper{max-width:620px}
