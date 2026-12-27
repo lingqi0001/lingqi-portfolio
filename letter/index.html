@@ -8,12 +8,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon.svg">
 <title>洗照片</title>
-<link rel="stylesheet" href="style.css?v=1227rank1">
+<link rel="stylesheet" href="style.css?v=1227p">
 </head>
 <body>
 <main id="stage">
   <canvas id="view" aria-label="洗照片"></canvas>
   <button id="back" hidden>返回</button>
+  <button id="more" hidden aria-label="举报或拉黑">···</button>
   <section id="ui">
     <p id="tip" role="status"></p>
     <div id="pick" hidden></div>
@@ -33,6 +34,6 @@
 </main>
 <input id="camera" tabindex="-1" aria-label="拍照" type="file" accept="image/*" capture="environment">
 <input id="album" tabindex="-1" aria-label="从相册选" type="file" accept="image/*">
-<script type="module" src="js/main.js?v=1227rank1"></script>
+<script type="module" src="js/main.js?v=1227p"></script>
 </body>
 </html>

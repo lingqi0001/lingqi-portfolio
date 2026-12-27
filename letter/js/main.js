@@ -13,12 +13,12 @@ import { onStickers } from './stickers.js'
 import { open, sheet, jpeg } from './photo.js'
 import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
 import * as api from './api.js'
-import { need, why } from './account.js?v=1227o'
-import { showLetters, share, copyLink } from './letters.js?v=1227rank1'
+import { need, why, el, tap, paper } from './account.js?v=1227o'
+import { showLetters, share, copyLink } from './letters.js?v=1227p'
 import { play, bed, tick } from './sound.js?v=1227j'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
-const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box'), backB = $('#back'), twinB = $('#twin')
+const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box'), backB = $('#back'), moreB = $('#more'), twinB = $('#twin')
 const buzz = ms => { try { navigator.vibrate?.(ms) } catch {} }
 const src = n => window.ART?.[n] || `assets/${/\.\w+$/.test(n) ? n : n + '.webp'}`
 const PI = Math.PI, OPEN = 2.86, calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -88,7 +88,7 @@ function ui(o = {}) {
   deco ? edit.open(ink[PAPER[stage][0]], PAPER[stage][1]) : edit.close(); $('#deco').hidden = !deco
   const t = deco ? edit.tip : o.tip || '', cls = deco ? `deco ${edit.mode}${edit.kb ? ' kb' : ''}` : '', relay = cls !== stageEl.className; stageEl.className = cls
   if (t !== said) tip.textContent = ''
-  say(t); show(mainB, main); show(twinB, o.twin); show(sideB, side); show($('#copy'), o.copy); $('#actions').hidden = !side && !o.copy; show(boxB, box); show(backB, o.back && ['返回', o.back]); pick.hidden = !swatches; out.hidden = !files; kindsEl.hidden = !kinds; keep()
+  say(t); show(mainB, main); show(twinB, o.twin); show(sideB, side); show($('#copy'), o.copy); $('#actions').hidden = !side && !o.copy; show(boxB, box); show(backB, o.back && ['返回', o.back]); show(moreB, o.more && ['···', o.more]); pick.hidden = !swatches; out.hidden = !files; kindsEl.hidden = !kinds; keep()
   stageEl.style.setProperty('--main', THEMES[s.next || s.theme].main); const pair = stageEl.classList.toggle('two', !!swatches) !== two; if (pair) two = !two
   to(s, { dim: t || main || side || files || swatches || kinds ? 1 : 0 }, .5, 'soft')
   if (relay) { measure(); moved = 1 } else if (pair || bare !== boxB.hidden) measure()
@@ -155,9 +155,9 @@ function paintNote(time) {
   const w = 860; noteC.width = w; noteC.height = Math.round(w * S().h / S().w); ink.note.draw(noteC.getContext('2d'), w, '#27385c', land() ? 12 : 15.5, time); world.card('note', noteC)
 }
 const paintName = (o = {}) => { posted = o; world.card('name', front(nameC, env.skin, ink.to, o)) }
-const PAPER = { write: ['note', () => [s.photo, S().w, S().h]], address: ['to', () => [s.env, EW, EH]] }
+const PAPER = { write: ['note', () => [s.photo, S().w, S().h]], reply: ['note', () => [s.photo, S().w, S().h]], address: ['to', () => [s.env, EW, EH]] }
 const unit = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width - .5, (.5 - (e.clientY - r.top) / r.height) * s.H] }
-const edit = new Edit({ s, unit, say: t => say(t), buzz, theme: () => s.theme === 'plain' ? season() : s.theme, lay: () => { measure(); moved = 1 }, change: () => { if (stage === 'write') writing(); if (stage === 'address') addressing() }, paint: () => { dirty[edit.card === ink.to ? 'name' : 'note'] = 1; if (PAPER[stage]) jot() } })
+const edit = new Edit({ s, unit, say: t => say(t), buzz, theme: () => s.theme === 'plain' ? season() : s.theme, lay: () => { measure(); moved = 1 }, change: () => { if (stage === 'write') writing(); if (stage === 'reply') replying(); if (stage === 'address') addressing() }, paint: () => { dirty[edit.card === ink.to ? 'name' : 'note'] = 1; if (stage !== 'reply' && PAPER[stage]) jot() } })
 for (const f of [onGlyphs, onStickers]) f(() => { dirty.note = 1; if (nameC.width > 300) dirty.name = 1 })      // 字形和贴纸到得晚，到了就补画
 // 写背面时纸摆在哪。键盘弹出来地方很小：纸不缩小，跟着光标那一行上下挪
 function desk() {
@@ -181,13 +181,64 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) flush
 const begin = async () => { const w = work = { photo: null, step: null }; w.photo = await jpeg(letter.canvas); if (work === w) jot() }
 
 // ---------- 寄 ----------
+let driftMode = false, driftPlace = '', driftAgeOk = false, replyOrig = null
+const PLACES = ['来自一个下雪的地方', '来自靠海的小城', '来自刚停雨的窗口', '来自加班的夜晚']
 const mailbox = ['我的信', () => showLetters(peruse)]
-const start = () => kept ? { tip: '上次那封信还没寄出去', main: ['接着做', () => resume(kept)], side: ['重新拍一张', () => { kept = null; ui(start()) }], box: mailbox } : ({ tip: '拍张照片，寄给朋友洗出来', main: ['拍一张', () => $('#camera').click()], twin: ['从相册选', () => $('#album').click()], box: mailbox })
+const start = () => kept
+  ? { tip: '上次那封信还没寄出去', main: ['接着做', () => resume(kept)], side: ['重新拍一张', () => { kept = null; ui(start()) }], box: mailbox }
+  : { tip: '拍张照片，寄给朋友洗出来', main: ['拍一张', () => { driftMode = false; $('#camera').click() }], twin: ['从相册选', () => { driftMode = false; $('#album').click() }], side: ['寄给陌生人', openDriftSheet], box: mailbox }
+function askDriftPlace(defaultPlace, onDone) {
+  const err = el('p', 'err'), body = el('div', 'acts')
+  err.setAttribute('role', 'alert')
+  const placeIn = Object.assign(el('input'), { type: 'text', maxLength: 24, value: defaultPlace || '', placeholder: '比如：来自一个下雪的地方' })
+  placeIn.setAttribute('aria-label', '来自哪里')
+  const chips = el('div', 'drift-chips', ...PLACES.map(t => tap(t, () => { placeIn.value = t })))
+  const confirm = tap('继续', () => {
+    const v = placeIn.value.trim()
+    if (!v) { err.textContent = '写一句来自哪里吧'; return placeIn.focus() }
+    driftPlace = v; close(); onDone(v)
+  }, 'go')
+  body.append(el('p', 'note', '写一句「来自哪里」'), el('p', 'signup-hint', '对方会看到你的昵称和这句话，不读定位、不暴露邮箱'), placeIn, chips, err, confirm, tap('取消', () => close()))
+  const close = paper('来自哪里', body)
+}
+function openDriftSheet() {
+  let on = false, age = driftAgeOk
+  const err = el('p', 'err'), body = el('div', 'acts'), inboxSlot = el('div')
+  err.setAttribute('role', 'alert')
+  const sw = Object.assign(el('input'), { type: 'checkbox', checked: on })
+  const ageBox = Object.assign(el('input'), { type: 'checkbox', checked: age })
+  const camBtn = tap('拍一张', () => { if (!on || !age) return; driftMode = true; driftAgeOk = true; close(); $('#camera').click() }, 'go')
+  const albBtn = tap('从相册选', () => { if (!on || !age) return; driftMode = true; driftAgeOk = true; close(); $('#album').click() })
+  const sync = () => { camBtn.disabled = albBtn.disabled = !(on && age) }
+  sw.onchange = () => { on = sw.checked; sync() }
+  ageBox.onchange = () => { age = ageBox.checked; sync() }
+  sync()
+  body.append(
+    inboxSlot,
+    el('label', 'drift-toggle', el('span', '', '开启寄给陌生人（默认关闭）'), sw),
+    el('div', 'drift-rules',
+      el('div', '', '· 寄出一封，窗外才会飘来一封（每天限 1 封）'),
+      el('div', '', '· 别拍到脸、住址、车牌和证件；位置信息会自动去掉'),
+      el('div', '', '· 照片和文字先过审核，通过后才会寄出'),
+    ),
+    el('label', 'drift-toggle', el('span', '', '我已满 18 岁，了解内容会经审核'), ageBox),
+    err, camBtn, albBtn, tap('我的漂流信', () => { close(); showLetters(peruse, 'drift') }), tap('取消', () => close()),
+  )
+  const close = paper('寄给陌生人', body)
+  if (api.me()) api.driftInbox().then(items => {
+    const waiting = items.find(x => x.status === 'delivered' && !x.opened_at)
+    if (!waiting || !body.isConnected) return
+    inboxSlot.replaceChildren(el('div', 'drift-inbox-card',
+      el('span', '', `飘来一封信：${waiting.sender_name || '陌生人'} · ${waiting.from_place || '远方'}`),
+      tap('拆开看看', () => { close(); knock(waiting.key, api.getDrift(waiting.key), false, true) }),
+    ))
+  }).catch(() => {})
+}
 const clear = () => history.replaceState(null, '', location.pathname + location.search)
 const wear = (skin, open, sealed, mark) => Object.assign(env, { skin, open, gear: gear(skin, open, sealed, mark), shut: sealed ? 1 : 0, curl: 0 })
 const blank = () => { const k = SKINS[env.skin].theme === s.theme ? env.skin : Object.keys(SKINS).find(k => SKINS[k].theme === s.theme); lid.goal = null; s.env2.on = 0; wear(k, SKINS[k].open); world.keep([k, env.gear.lid]); return Object.assign(env, lie(LETTER[1] - .015, { yaw: -.06 }), { on: 1, turn: 0, flap: 0, scale: 1, bend: 0, grip: 0 }) }
 function home(first) {
-  flush(); work = null
+  flush(); work = null; driftMode = false; replyOrig = null
   go('home'); films?.stop(); films = null; replay = null; take = null
   letter = null; ink.note = new Card(1); ink.to = new Card(EH / EW, null, NAME); s.dev = new Float32Array(DEV * DEV); s.water.paper = null; world.setPhoto(null, { w: .1573, h: .2028, m: .0088 }); world.card('note', Object.assign(noteC, { width: 8, height: 8 }))
   halt(env); halt(ph); empty(); s.drops = []; s.snowing = 0; mail = null
@@ -327,14 +378,22 @@ function nameIt() {
   go('address'); jot('address'); addressing(); settle(() => { see(V.hand(), .3, { focus: near(env), blur: .75 }); to(env, held(EW, EH, { wide: .92 }), .3) })
 }
 function addressing() { ui({ deco: 1, back: reseal, main: [ink.to.empty ? '先不写' : '写好了', toSend] }) }
-async function toSend() { const me = run, r = await need({ skip: '不登录，自己给自己寄' }); if (r && me === run) send(r !== 'skip') }
+async function toSend() {
+  const me = run
+  if (driftMode) {
+    if (!await need() || me !== run) return
+    return askDriftPlace(driftPlace, () => { if (me === run) send(true, true) })
+  }
+  const r = await need({ skip: '不登录，自己给自己寄' })
+  if (r && me === run) send(r !== 'skip', false)
+}
 let mail = null, air = null
-// net：登录了，真的寄出去；不登录就只存在这台手机上
-async function send(net) {
+// net：登录了，真的寄出去；不登录就只存在这台手机上；isDrift：陌生人漂流信
+async function send(net, isDrift = false) {
   const on = go('lift'); ui(); const date = new Date().toLocaleDateString('sv')
-  const L = { theme: s.theme, skin: env.skin, open: env.open, note: { ...ink.note.data, wax: env.gear.wax?.mark() || undefined }, to: ink.to.data, date, photo: null }
-  L.photo = work?.photo || await on(jpeg(letter.canvas)); mail = { L, net }; const c = V.toss(), p = hover(0, 0, c); see(c, 1.05, { focus: .9, blur: .30 }); await on(glide(env, p, c, 1.05)); buzz(6)
-  air = { x: 0, y: 0, vx: 0, vy: 0 }; go('toss'); ui({ back: unsend, tip: '往上一甩，寄出去', main: ['寄出', () => fly(.25, 2.6)] }); settle(() => { see(V.toss(), .3, { focus: .9, blur: .30 }) })
+  const L = { theme: s.theme, skin: env.skin, open: env.open, note: { ...ink.note.data, wax: env.gear.wax?.mark() || undefined }, to: ink.to.data, date, photo: null, ...(isDrift ? { from_place: driftPlace, age_confirmed: true } : {}) }
+  L.photo = work?.photo || await on(jpeg(letter.canvas)); mail = { L, net, isDrift }; const c = V.toss(), p = hover(0, 0, c); see(c, 1.05, { focus: .9, blur: .30 }); await on(glide(env, p, c, 1.05)); buzz(6)
+  air = { x: 0, y: 0, vx: 0, vy: 0 }; go('toss'); ui({ back: unsend, tip: isDrift ? '往上一甩，交去审核' : '往上一甩，寄出去', main: [isDrift ? '交去审核' : '寄出', () => fly(.25, 2.6)] }); settle(() => { see(V.toss(), .3, { focus: .9, blur: .30 }) })
 }
 async function unsend() { const on = go('unsend'), p = held(EW, EH, { wide: .92 }); ui(); inHand(.9, near(p)); await on(to(env, { ...p, bend: 0 }, .9, 'io')); nameIt() }
 // 拿在窗前：dx dy 是被手指带开多少，以画面宽为 1
@@ -362,14 +421,15 @@ async function fly(vx, vy) {
   ui({ tip: '寄给自己了', main: ['我来当朋友，拆开看看', visit], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
 // 信飞出去就开始传；飞完还没传完，原地等着看进度
-const upload = m => { m.at = 0; m.up = api.send(m.L, p => { m.at = p; m.seen?.() }).then(r => r.key); m.up.catch(() => {}) }
+const upload = m => { m.at = 0; const fn = m.isDrift ? api.sendDrift : api.send; m.up = fn(m.L, p => { m.at = p; m.seen?.() }).then(r => r.key); m.up.catch(() => {}) }
 async function posting(m) {
   const on = go('posting'), t = () => `正在寄 ${Math.min(99, Math.round(m.at * 100))}%`; let key; see({ ...V.window(), pitch: rad(-14) }, 1.4, { focus: 1.2 })
   try {
     key = await on(Promise.race([m.up, wait(.15)]))                                             // 已经传完了就不闪一下进度
     if (!key) { ui({ tip: t() }); m.seen = () => { if (stage === 'posting' && mail === m) { said = shown.tip = t(); tip.textContent = said; tip.classList.add('on') } }; key = await on(m.up) }
   } catch (e) { return unsent(m, e) }
-  done(); history.replaceState(null, '', '#' + key); go('sent')
+  done(); if (m.isDrift) { driftMode = false; go('sent'); return ui({ tip: '已交去审核，通过后会飘给陌生人', main: ['看我的漂流信', () => showLetters(peruse, 'drift')], side: ['回首页', () => { clear(); home() }] }) }
+  history.replaceState(null, '', '#' + key); go('sent')
   const sendLink = action => async () => { const t = await action(key); if (t && stage === 'sent') say(t) }
   ui({ tip: '寄出去了', main: ['发给朋友', sendLink(share)], copy: ['复制网址', sendLink(copyLink)], side: ['再寄一张', () => { clear(); home() }], box: mailbox })
 }
@@ -383,15 +443,57 @@ function unsent(m, e) {
 // ---------- 收 ----------
 const fetchLetter = id => id.length === 6 ? load(id) : api.get(id).then(L => ({ ...L, key: id }))      // 6 位是以前只存在这台手机上的
 const inbox = ['我的信', () => showLetters(peruse, 'received')]
-const peruse = key => { history.replaceState(null, '', '#' + key); knock(key) }
+const peruse = (key, opts) => {
+  if (opts?.drift) return knock(key, api.getDrift(key), false, true)
+  history.replaceState(null, '', '#' + key); knock(key)
+}
+function openSafetySheet(key, stageName) {
+  const err = el('p', 'err'), body = el('div', 'acts')
+  err.setAttribute('role', 'alert')
+  const put = (...l) => { err.textContent = ''; body.replaceChildren(...l); body.parentNode.focus() }
+  const reasons = [['inappropriate', '不适或违规内容'], ['ads', '广告、引流或二维码'], ['harassment', '骚扰或恶意文字'], ['privacy', '泄露脸部、地址或证件']]
+  const showReasons = () => {
+    let chosen = ''
+    const submit = tap('提交举报', async () => {
+      if (!chosen || submit.disabled) return
+      submit.disabled = true
+      try { await api.reportDrift(key, chosen, stageName); close(); say('已举报，这封信已停止流转'); clear(); home() }
+      catch (x) { submit.disabled = false; err.textContent = why(x) }
+    }, 'go')
+    submit.disabled = true
+    const btns = reasons.map(([code, label]) => {
+      const b = tap(label, () => {
+        chosen = code
+        for (const q of btns) q.setAttribute('aria-pressed', String(q === b))
+        submit.disabled = false
+      }, 'reason')
+      b.setAttribute('aria-pressed', 'false')
+      return b
+    })
+    put(el('p', 'note', '选择举报原因'), el('p', 'signup-hint', '收到后会立刻停止这封信流转'), ...btns, err, submit, tap('取消', () => close()))
+  }
+  const blockIt = async () => {
+    try { await api.blockDrift(key); close(); say('已拉黑，不会再收到对方的信'); clear(); home() }
+    catch (x) { err.textContent = why(x) }
+  }
+  put(
+    el('p', 'note', stageName === 'before_open' ? '这封信来自陌生人' : '对这封信有疑虑？'),
+    err,
+    tap('举报这封信', showReasons, 'danger'),
+    tap('不再收这个人的信', blockIt),
+    tap('取消', () => close()),
+  )
+  const close = paper('安全操作', body)
+}
 // 朋友打开网址：先停在桌前，信在后台取；点得快就等一下
-async function knock(id, got = fetchLetter(id), first) {
+async function knock(id, got = fetchLetter(id), first, isDrift = false) {
   let L, tapped; const tap = new Promise(r => { tapped = r })
   home(first); const on = go('knock'); halt(env); halt(ph); env.on = ph.on = 0
   const visit = async () => { const me = run; ui(); if (motion.ask) await motion.ask(); if (me !== run) return; if (!L) ui({ tip: '信还在路上，等一下' }); tapped() }      // 和 fly 里一样，权限要在点按钮的那一下问
-  ui({ tip: '你有一封信', main: ['拆开看看', visit], box: inbox }); see(V.home(), first ? 1.9 : 1.3); settle(() => see(V.home(), .3))
+  ui({ tip: isDrift ? '窗外飘来一封陌生人的信' : '你有一封信', main: ['拆开看看', visit], box: inbox, more: isDrift ? () => openSafetySheet(id, 'before_open') : null }); see(V.home(), first ? 1.9 : 1.3); settle(() => see(V.home(), .3))
   try { L = await on(got) } catch (e) { return missing(id, e) }
   if (!L) return missing(id)
+  if (isDrift && (L.sender_name || L.from_place)) ui({ tip: [L.sender_name, L.from_place].filter(Boolean).join(' · '), main: ['拆开看看', visit], box: inbox, more: () => openSafetySheet(id, 'before_open') })
   const T = SKINS[kindOf(L).skin].theme
   if (T !== s.theme) try { await on(fetchArt(T)); world.warm(T); s.next = T; stageEl.style.setProperty('--main', THEMES[T].main); await on(to(s, { fade: 1 }, .55, 'soft')); s.theme = T; s.next = null; s.fade = 0; world.tidy(T) } catch {}      // 屋子换成寄信人选的样子；图没读到，receive 里会再读
   await on(tap); receive(L)
@@ -420,7 +522,7 @@ async function receive(L) {
   }))
   buzz(18); play('thud', .5, 1.2); play('slide', .8, .8, .05); g.snow?.puff(calm ? 30 : 130); to(env, { pitch: 0, roll: 0, turn: PI }, .10, 'in').then(() => buzz(10)); to(env, { z: .0015 }, .09, 'in'); to(env, { bend: 1.1 }, .07, 'out').then(() => to(env, { bend: 0 }, .34, 'back')); if (!calm) to(look, { pitch: look.pitch - .006 }, .07, 'out').then(() => to(look, V.home(), .45, 'soft'))
   to(env, { yaw: .045 }, .62, 'out'); await on(to(env, { x: 0, y: LETTER[1] - .008 }, .50, 'fric')); if (snowy) { to(s, { snowing: 0 }, 2.5, 'soft', 1); see(V.near(), 1.0) }
-  go('front'); ui({ tip: snowy ? '用手指把雪拨开' : '你有一封信' }); settle(() => see(snowy ? V.near() : V.home(), .3))
+  go('front'); ui({ tip: snowy ? '用手指把雪拨开' : '你有一封信', more: L.drift ? () => openSafetySheet(L.key, 'before_open') : null }); settle(() => see(snowy ? V.near() : V.home(), .3))
 }
 async function pickUp() {
   const on = go('lifting'), g = env.gear; ui(); play('grab', .5); const p = held(EW, EH, { wide: .92 }); inHand(1.05, near(p)); to(env, { grip: 1 }, .8); if (g.snow) to(g.snow, { tilt: 3 }, .7, 'soft')      // 剩下的雪自己滑下去
@@ -502,7 +604,7 @@ async function hangUp() {
   // 先记下拆信，打开收件箱时再等它完成，不挡照片动画。
   if (letter.key) {
     letter.openedBy = api.me()?.id
-    letter.recording = api.opened(letter.key)
+    letter.recording = letter.drift ? api.openDrift(letter.key) : api.opened(letter.key)
   }
   sway.start(); replay = ink.note.timing().total ? { wait: 1 } : null; if (replay) paintNote(-1)      // 背面的字等真的转过来再写
   const me = go('hung'); settle(() => see(V.line(), .3, { focus: .64, blur: .35 })); await me(wait(1.1))
@@ -519,7 +621,90 @@ async function viewReceived() {
   await photo.recording
   if (photo === letter && stage === 'hung') showLetters(peruse, 'received')
 }
-const shelf = () => ui({ tip: ink.note.empty ? '' : '点一下照片，看背面', files: 1, main: ['回寄一张', reply], box: letter.key && !letter.mine ? ['我的信', viewReceived] : mailbox })
+const viewReplies = () => {
+  const list = letter.replies || []
+  const body = el('div', 'acts', el('div', 'reply-view', ...list.map(r =>
+    el('div', 'reply-item',
+      el('em', '', r.sender_name || (r.mine ? '我' : '朋友')),
+      r.data?.text?.s || '（手写或贴纸回信）',
+    ),
+  )), tap('关闭', () => close()))
+  const close = paper('回信', body)
+}
+async function startReply() {
+  if (!await need() || !letter?.key || stage !== 'hung') return
+  replyOrig = ink.note
+  ink.note = new Card(S().h / S().w)
+  paintNote()
+  const on = go('turning'); ui()
+  await on(to(ph, { turn: PI }, .75, 'io'))
+  go('reply'); replying()
+}
+function replying() {
+  ui({ deco: 1, back: cancelReply, main: [ink.note.empty ? '先不写' : '寄出回信', submitReply] })
+}
+async function cancelReply() {
+  const on = go('turning'); ui()
+  if (replyOrig) { ink.note = replyOrig; replyOrig = null; paintNote() }
+  await on(to(ph, { turn: 0 }, .6, 'io'))
+  go('hung'); shelf()
+}
+async function sendReplyNow(wantContinue = false, fromPlace = '') {
+  const cur = letter, data = ink.note.data
+  if (!cur?.key || ink.note.empty) return cancelReply()
+  ui({ tip: '正在寄出回信…' })
+  try {
+    if (cur.drift) {
+      await api.replyDrift(cur.key, { data, from_place: fromPlace || driftPlace || '来自远方', skin: cur.skin, open: cur.open, want_continue: wantContinue })
+      say('回信已交去审核')
+    } else {
+      await api.replyLetter(cur.key, { data, skin: cur.skin, open: cur.open })
+      cur.replies = [...(cur.replies || []), { mine: true, sender_name: api.me()?.name || '我', data }]
+      say('回信寄出去了')
+    }
+  } catch (e) {
+    say(why(e, '回信没寄出去'))
+    return replying()
+  }
+  if (replyOrig) { ink.note = replyOrig; replyOrig = null; paintNote() }
+  await to(ph, { turn: 0 }, .6, 'io')
+  go('hung'); shelf()
+}
+function submitReply() {
+  if (ink.note.empty) return cancelReply()
+  if (!letter?.drift) return sendReplyNow()
+  let want = false
+  const body = el('div', 'acts')
+  const sw = Object.assign(el('input'), { type: 'checkbox', checked: false })
+  sw.onchange = () => { want = sw.checked }
+  body.append(
+    el('label', 'drift-toggle', el('span', '', '愿意继续慢寄吗？（双方都同意才可再写）'), sw),
+    tap('送审并寄出', () => { close(); sendReplyNow(want) }, 'go'),
+    tap('再改改', () => close()),
+  )
+  const close = paper('回一封漂流信', body)
+}
+const shelf = () => {
+  if (letter.drift) {
+    const label = [letter.sender_name, letter.from_place].filter(Boolean).join(' · ')
+    return ui({
+      tip: label || '陌生人的信',
+      files: 1,
+      main: (letter.can_reply || letter.mutual_continue) ? ['回一封信', startReply] : ['再寄一张', reply],
+      side: ['我的信', () => showLetters(peruse, 'drift')],
+      more: () => openSafetySheet(letter.key, 'after_open'),
+    })
+  }
+  const hasKey = !!letter.key
+  const sideBtn = letter.replies?.length ? ['看回信', viewReplies] : hasKey ? ['回寄一张新照片', reply] : null
+  ui({
+    tip: ink.note.empty ? '' : '点一下照片，看背面',
+    files: 1,
+    main: hasKey ? ['写回信', startReply] : ['回寄一张', reply],
+    side: sideBtn,
+    box: hasKey && !letter.mine ? ['我的信', viewReceived] : mailbox,
+  })
+}
 // 先问要哪种，小图就是存下来的样子；背面写了字就两张一起存
 function saving([kinds, name]) {
   for (const i of kindsEl.querySelectorAll('img')) URL.revokeObjectURL(i.src)

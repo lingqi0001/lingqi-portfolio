@@ -30,9 +30,10 @@ export async function copyLink(key) {
   return ''
 }
 
-const NONE = { sent: '寄出去的信会放在这里', received: '朋友寄来的信，洗好以后会放在这里' }
+const NONE = { sent: '寄出去的信会放在这里', received: '朋友寄来的信，洗好以后会放在这里', drift: '还没有漂流信，回首页点「寄给陌生人」试试' }
+const DRIFT_STATUS = { pending_review: '审核中', queued: '等待匹配', delivered: '已送达', rejected: '未通过审核', stopped: '已停止流转' }
 const grid = el('div', 'grid'), line = el('p', 'line'), roll = el('div', 'roll', grid, line), who = el('span')
-const tabs = [['sent', '寄出的'], ['received', '收到的']].map(([k, name]) => Object.assign(tap(name, () => k !== box && flip(k)), { value: k }))
+const tabs = [['sent', '寄出的'], ['received', '收到的'], ['drift', '漂流']].map(([k, name]) => Object.assign(tap(name, () => k !== box && flip(k)), { value: k }))
 const status = el('div', 'thumb-status'), position = el('div', 'thumb-status')
 status.setAttribute('role', 'status')
 position.setAttribute('role', 'status')
@@ -91,7 +92,14 @@ const fill = () => { if (page.open && !end && !busy && roll.scrollTop + roll.cli
 roll.addEventListener('scroll', fill, { passive: true })
 async function more() {
   if (busy || end) return; busy = true; const me = turn, slow = setTimeout(() => { if (me === turn) tell('正在取信') }, 500); let r
-  try { r = await api.history(box, next) } catch (e) {
+  try {
+    if (box === 'drift') {
+      const items = await api.driftInbox()
+      r = { items: items.map(o => ({ ...o, drift: true })), next: '' }
+    } else {
+      r = await api.history(box, next)
+    }
+  } catch (e) {
     if (me !== turn) return; busy = false; end = true; const again = () => { end = false; tell(); more() }
     if (e.kind !== 'login') return tell(why(e), again)
     api.logout(); const ok = await need(); if (me !== turn) return; if (!ok) return leave(); const u = api.me(); who.textContent = u.name ? `${u.name} · ${u.email}` : u.email; return flip(box)
@@ -99,16 +107,48 @@ async function more() {
   if (me !== turn) return
   busy = false; next = r.next; end = !next; grid.append(...r.items.map(print)); tell(grid.firstChild || !end ? '' : NONE[box]); fill()
 }
-const day = d => { const [y, m, q] = d.slice(0, 10).split('-').map(Number); return `${y === new Date().getFullYear() ? '' : y + '年'}${m}月${q}日` }
+const day = d => { const [y, m, q] = String(d || '').slice(0, 10).split('-').map(Number); return y ? `${y === new Date().getFullYear() ? '' : y + '年'}${m}月${q}日` : '' }
 function print(o) {
-  const img = Object.assign(new Image(), { alt: '', decoding: 'async' }), b = tap('', () => choose(o, b)), when = el('span', '', day(o.date || o.created)); if (box === 'sent') when.append(el('em', '', o.opened ? '拆开了' : '还没拆'))
+  const img = Object.assign(new Image(), { alt: '', decoding: 'async' }), b = tap('', () => choose(o, b))
+  if (o.drift) {
+    const label = o.from_place || day(o.created) || '漂流信'
+    const st = o.mutual_continue ? '可继续慢寄' : (DRIFT_STATUS[o.status] || '')
+    const when = el('span', '', label, ...(st ? [el('em', '', st)] : []))
+    b.className = 'on blank'
+    if (o.status === 'delivered' && !o.opened_at) b.classList.add('has-reply')
+    b.append(el('i', '', img), when)
+    return b
+  }
+  const when = el('span', '', day(o.date || o.created))
+  if (box === 'sent') when.append(el('em', '', o.has_reply ? '已回信' : o.opened ? '拆开了' : '还没拆'))
+  else if (o.sender_name) when.append(el('em', '', o.sender_name))
+  if (o.has_reply) b.classList.add('has-reply')
   b.append(el('i', '', img), when)
   thumbs.add(b, img, o.thumb, owner)
   return b
 }
 function choose(o, b) {
-  const sent = box === 'sent', err = el('p', 'err'), body = el('div', 'acts'), close = paper('这封信', body); err.setAttribute('role', 'alert')
+  const sent = box === 'sent', isDrift = !!o.drift, err = el('p', 'err'), body = el('div', 'acts'), close = paper(isDrift ? '漂流信' : '这封信', body); err.setAttribute('role', 'alert')
   const put = (...l) => { err.textContent = ''; body.replaceChildren(...l); body.parentNode.focus() }
+  if (isDrift) {
+    const dropDrift = async e => {
+      const k = e.currentTarget; if (k.disabled) return; k.disabled = true; err.textContent = ''
+      try { await api.removeDrift(o.key) } catch (x) { k.disabled = false; err.textContent = why(x); return }
+      close(); b.remove(); if (!grid.firstChild && end) tell(NONE[box]); fill()
+    }
+    const list = [
+      el('p', 'note', [o.sender_name, o.from_place].filter(Boolean).join(' · ') || '漂流信'),
+      err,
+    ]
+    if (visit && o.status === 'delivered') list.push(tap('拆开 / 看看', () => { const f = visit; close(); leave(() => f(o.key, { drift: true })) }, 'go'))
+    if (o.status !== 'stopped') list.push(tap('举报这封信', async () => {
+      try { await api.reportDrift(o.key, 'inappropriate', o.opened_at ? 'after_open' : 'before_open'); close(); b.remove(); if (!grid.firstChild && end) tell(NONE[box]) }
+      catch (x) { err.textContent = why(x) }
+    }, 'danger'))
+    list.push(tap('删除', () => put(el('p', 'note', '删除这封漂流信？'), err, tap('删除', dropDrift, 'go'), tap('留着', close))))
+    put(...list)
+    return
+  }
   const drop = async e => {
     const k = e.currentTarget; if (k.disabled) return; k.disabled = true; err.textContent = ''
     try { await api.remove(o.key) } catch (x) { k.disabled = false; err.textContent = why(x); return }

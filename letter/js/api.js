@@ -49,7 +49,8 @@ function renew() {                    // 快到期了就在后台续；过没过
 // ---- 请求 ----
 function failure(status, body, token, path) {
   if (status === 401) { if (token && cur?.token === token) keep(null); return err('login', token ? '登录过期了，请重新登录' : TEXT.login, status) }
-  if (status === 404) return path.startsWith(PHOTO + 'letters/') ? err('gone', undefined, status) : err('server', path.startsWith(PHOTO) ? '寄信的服务还没开通，过些时候再试' : undefined, status)
+  if (status === 404) return path.startsWith(PHOTO + 'letters/') || path.startsWith(PHOTO + 'drift/') ? err('gone', undefined, status) : err('server', path.startsWith(PHOTO) ? '寄信的服务还没开通，过些时候再试' : undefined, status)
+  if (status === 409) return err('conflict', '已经回过这一封了', status)
   if (status === 413) return err('server', '照片或内容太大，寄不出去', status)
   if (status === 429) return err('busy', undefined, status)
   if (status === 507) return err('full', undefined, status)
@@ -112,16 +113,25 @@ export async function signup(email, password, name = '') {
 
 // ---- 寄信 ----
 const LIMIT = 600 * 1024
-async function shrink(photo) {        // 重新画一遍：顺带去掉定位等信息
-  const url = URL.createObjectURL(new Blob([photo], { type: 'image/jpeg' }))
+async function shrink(photo) {        // 重新画一遍：顺带去掉定位等信息，并按 EXIF 摆正竖拍方向
+  const blob = new Blob([photo], { type: 'image/jpeg' })
+  const url = URL.createObjectURL(blob)
+  let bmp = null
   try {
-    const i = new Image()
-    await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = url })
-    const c = document.createElement('canvas'), W = i.naturalWidth, H = i.naturalHeight
+    let src, W, H
+    if (typeof createImageBitmap === 'function') {
+      try { bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }); src = bmp; W = bmp.width; H = bmp.height } catch {}
+    }
+    if (!src) {
+      const i = new Image()
+      await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = url })
+      src = i; W = i.naturalWidth; H = i.naturalHeight
+    }
+    const c = document.createElement('canvas')
     for (let side = Math.min(1400, Math.max(W, H)); ; side *= .85) {
       const k = side / Math.max(W, H)
       c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k))
-      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height)
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height)
       for (const q of [.88, .82, .76, .7, .65, .6]) {
         const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', q))
         if (!b) throw Error('toBlob')
@@ -129,12 +139,12 @@ async function shrink(photo) {        // 重新画一遍：顺带去掉定位等
       }
       if (side < 64) throw Error('压不下去')
     }
-  } catch { throw err('server', '这张照片处理不了') } finally { URL.revokeObjectURL(url) }
+  } catch { throw err('server', '这张照片处理不了') } finally { bmp?.close?.(); URL.revokeObjectURL(url) }
 }
 const random = n => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; let s = ''; while (s.length < n) for (const b of crypto.getRandomValues(new Uint8Array(n))) if (b < 248 && s.length < n) s += a[b % 62]; return s }
 
-const upload = (form, token, progress) => new Promise((ok, no) => {
-  const x = new XMLHttpRequest(), path = PHOTO + 'letters', lost = () => no(err('net'))
+const upload = (form, token, progress, path = PHOTO + 'letters') => new Promise((ok, no) => {
+  const x = new XMLHttpRequest(), lost = () => no(err('net'))
   x.open('POST', path); x.timeout = 60e3; x.setRequestHeader('Authorization', token)
   x.upload.onprogress = e => { if (e.lengthComputable) progress(e.loaded / e.total) }
   x.onerror = x.onabort = x.ontimeout = lost
@@ -179,18 +189,80 @@ export async function get(key) {
   renew()
   const [r, photo] = await Promise.all([open(path), request(path + '/photo', { as: 'bytes' })])
   const d = (typeof r.data === 'string' ? parse(r.data) : r.data) || {}
-  return { theme: d.theme, skin: d.skin, open: d.open, photo, note: d.note, to: d.to, date: d.date, mine: !!r.mine }
+  return { theme: d.theme, skin: d.skin, open: d.open, photo, note: d.note, to: d.to, date: d.date, mine: !!r.mine, sender_name: r.sender_name || '', replies: Array.isArray(r.replies) ? r.replies : [] }
+}
+export async function replyLetter(key, { data, skin, open: op }) {
+  return authed(PHOTO + 'letters/' + check(key) + '/reply', { method: 'POST', json: { data, skin, open: op } })
 }
 export async function opened(key) {
   try { await open(PHOTO + 'letters/' + check(key) + '/open', { method: 'POST' }) } catch (e) { console.warn('没记上拆开', e.message) }
 }
 export async function history(box, before = '') {
   const r = await authed(PHOTO + 'history?' + new URLSearchParams({ box, limit: 30, ...(before && { before }) }))
-  const items = (r.items || []).filter(o => /^[A-Za-z0-9]{1,64}$/.test(o?.key)).map(o => ({ key: o.key, created: o.created, opened: o.opened, theme: o.theme, skin: o.skin, open: o.open, date: o.date, thumb: PHOTO + 'letters/' + o.key + '/thumb' }))
+  const items = (r.items || []).filter(o => /^[A-Za-z0-9]{1,64}$/.test(o?.key)).map(o => ({ key: o.key, created: o.created, opened: o.opened, theme: o.theme, skin: o.skin, open: o.open, date: o.date, sender_name: o.sender_name || '', has_reply: !!o.has_reply, thumb: PHOTO + 'letters/' + o.key + '/thumb' }))
   return { items, next: r.next || '' }
 }
 export async function remove(key) {
   await authed(PHOTO + 'letters/' + check(key), { method: 'DELETE' })
+}
+
+// ---- 陌生人漂流信 ----
+export async function sendDrift(L, onProgress) {
+  if (!cur) throw err('login')
+  renew()
+  const token = cur.token
+  const data = JSON.stringify({ v: 1, theme: L.theme, skin: L.skin, open: L.open, note: L.note, to: L.to, date: L.date })
+  if (new TextEncoder().encode(data).length > 256 * 1024) throw err('server', '字和贴纸太多了，删掉一些再寄')
+  const photo = await shrink(L.photo)
+  L.client_id ||= random(24)
+  let done = 0
+  const progress = p => { if (p > done) { done = p; try { onProgress?.(p) } catch (e) { console.warn(e) } } }
+  const form = new FormData()
+  form.append('client_id', L.client_id)
+  form.append('data', data)
+  form.append('from_place', String(L.from_place || '').trim().slice(0, 24))
+  form.append('skin', L.skin)
+  form.append('open', L.open)
+  form.append('age_confirmed', L.age_confirmed ? 'true' : 'false')
+  form.append('photo', photo, 'photo.jpg')
+  const r = await upload(form, token, p => progress(p * .99), PHOTO + 'drift/letters')
+  progress(1)
+  return { key: check(r.key), status: r.status }
+}
+export async function driftInbox() {
+  const r = await authed(PHOTO + 'drift/inbox')
+  return Array.isArray(r) ? r : (Array.isArray(r?.items) ? r.items : [])
+}
+export async function getDrift(key) {
+  if (!cur) throw err('login')
+  const path = PHOTO + 'drift/letters/' + check(key)
+  renew()
+  const [r, photo] = await Promise.all([
+    authed(path),
+    request(path + '/photo', { as: 'bytes', token: cur.token }),
+  ])
+  const d = (typeof r.data === 'string' ? parse(r.data) : r.data) || {}
+  return {
+    key, drift: true, theme: d.theme, skin: r.skin || d.skin, open: r.open || d.open,
+    photo, note: d.note, to: d.to, date: d.date, mine: !!r.mine,
+    sender_name: r.sender_name || '', from_place: r.from_place || '',
+    status: r.status, can_reply: !!r.can_reply, mutual_continue: !!r.mutual_continue,
+  }
+}
+export async function openDrift(key) {
+  try { await authed(PHOTO + 'drift/letters/' + check(key) + '/open', { method: 'POST' }) } catch (e) { console.warn('没记上拆开漂流信', e.message) }
+}
+export async function replyDrift(key, { data, from_place, skin, open: op, want_continue }) {
+  return authed(PHOTO + 'drift/letters/' + check(key) + '/reply', { method: 'POST', json: { data, from_place, skin, open: op, want_continue: !!want_continue } })
+}
+export async function reportDrift(key, reason, stage) {
+  return authed(PHOTO + 'drift/letters/' + check(key) + '/report', { method: 'POST', json: { reason, stage } })
+}
+export async function blockDrift(key) {
+  return authed(PHOTO + 'drift/letters/' + check(key) + '/block', { method: 'POST' })
+}
+export async function removeDrift(key) {
+  await authed(PHOTO + 'drift/letters/' + check(key), { method: 'DELETE' })
 }
 
 renew()
