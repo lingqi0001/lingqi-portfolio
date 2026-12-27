@@ -1,7 +1,7 @@
 // 我的信：寄出的和收到的，一张张小照片。点一张：看看、发给朋友、删掉。
 import { thumbnails, clearThumbs } from './thumbs.js?v=1227rank1'
-import * as api from './api.js?v=1227z'
-import { el, tap, need, paper, why } from './account.js?v=1227z'
+import * as api from './api.js?v=1227za'
+import { el, tap, need, paper, why } from './account.js?v=1227za'
 
 // 发给朋友：能分享就分享，不能就复制网址。返回要告诉人的话
 export async function share(key) {
@@ -164,6 +164,15 @@ async function more() {
       r = { items: items.map(o => ({ ...o, drift: true })), next: '' }
     } else {
       r = await api.history(box, next)
+      if (box === 'received' && !next) {
+        try {
+          const driftItems = (await api.driftInbox()).filter(o => !o.mine && (o.status === 'delivered' || o.is_reply)).map(o => ({ ...o, drift: true }))
+          if (driftItems.length) {
+            const seen = new Set(r.items.map(x => x.key))
+            r = { ...r, items: [...driftItems.filter(x => !seen.has(x.key)), ...r.items].sort((a, b) => String(b.created || b.date || '').localeCompare(String(a.created || a.date || ''))) }
+          }
+        } catch {}
+      }
     }
   } catch (e) {
     if (me !== turn) return; busy = false; end = true; const again = () => { end = false; tell(); more() }
@@ -178,12 +187,13 @@ function print(o) {
   const img = Object.assign(new Image(), { alt: '', decoding: 'async' }), b = tap('', () => choose(o, b))
   if (o.drift) {
     const mineDrift = !!o.mine
-    const label = o.from_place || day(o.created) || '漂流信'
-    const st = o.mutual_continue ? '可继续慢寄' : (mineDrift && o.status === 'delivered' ? '已寄出' : (DRIFT_STATUS[o.status] || ''))
-    const tag = o.status === 'pending_review' || o.status === 'queued' || o.status === 'rejected' || o.status === 'stopped' ? st : (mineDrift ? st : (!o.opened_at ? '待拆开' : ''))
+    const pendingSt = ['pending_review', 'queued', 'rejected', 'stopped'].includes(o.status) ? DRIFT_STATUS[o.status] : ''
+    const label = o.from_place || (o.is_reply ? o.sender_name : '') || day(o.created) || (o.is_reply ? '陌生人回信' : '漂流信')
+    const st = pendingSt || (o.mutual_continue ? '可继续慢寄' : (o.is_reply ? (mineDrift ? '已回信' : '陌生人回信') : (o.has_reply ? '已回信' : (mineDrift && o.status === 'delivered' ? '已寄出' : (DRIFT_STATUS[o.status] || '')))))
+    const tag = pendingSt || (mineDrift ? st : (!o.opened_at ? (o.is_reply ? '新回信' : '待拆开') : (o.is_reply ? '陌生人回信' : '')))
     const when = el('span', '', label, ...(st ? [el('em', '', st)] : []))
     b.className = 'on blank'
-    if (!mineDrift && o.status === 'delivered' && !o.opened_at) b.classList.add('has-reply')
+    if (!mineDrift && (o.status === 'delivered' || o.is_reply) && (!o.opened_at || o.has_reply)) b.classList.add('has-reply')
     const slot = el('i', '', img)
     if (tag) slot.dataset.label = tag
     b.append(slot, when)
@@ -198,7 +208,7 @@ function print(o) {
   return b
 }
 function choose(o, b) {
-  const sent = box === 'sent', isDrift = !!o.drift, err = el('p', 'err'), body = el('div', 'acts'), close = paper(isDrift ? '漂流信' : '这封信', body); err.setAttribute('role', 'alert')
+  const sent = box === 'sent', isDrift = !!o.drift, err = el('p', 'err'), body = el('div', 'acts'), close = paper(isDrift ? (o.is_reply ? '陌生人回信' : '漂流信') : '这封信', body); err.setAttribute('role', 'alert')
   const put = (...l) => { err.textContent = ''; body.replaceChildren(...l); body.parentNode.focus() }
   if (isDrift) {
     const mineDrift = !!o.mine

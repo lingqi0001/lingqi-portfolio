@@ -207,7 +207,7 @@ export async function opened(key) {
 }
 export async function history(box, before = '') {
   const r = await authed(PHOTO + 'history?' + new URLSearchParams({ box, limit: 30, ...(before && { before }) }))
-  const items = (r.items || []).filter(o => /^[A-Za-z0-9]{1,64}$/.test(o?.key)).map(o => ({ key: o.key, created: o.created, opened: o.opened, theme: o.theme, skin: o.skin, open: o.open, date: o.date, sender_name: o.sender_name || '', has_reply: !!o.has_reply, thumb: PHOTO + 'letters/' + o.key + '/thumb' }))
+  const items = (r.items || []).filter(o => /^[A-Za-z0-9]{1,64}$/.test(o?.key)).map(o => ({ key: o.key, created: o.created, opened: o.opened, opened_at: o.opened_at || '', theme: o.theme, skin: o.skin, open: o.open, date: o.date, sender_name: o.sender_name || '', has_reply: !!o.has_reply, drift: !!o.drift, is_reply: !!o.is_reply, mine: !!o.mine, from_place: o.from_place || '', status: o.status || '', mutual_continue: !!o.mutual_continue, can_reply: !!o.can_reply, thumb: PHOTO + 'letters/' + o.key + '/thumb' }))
   return { items, next: r.next || '' }
 }
 export async function remove(key) {
@@ -273,6 +273,8 @@ export async function getDrift(key) {
     photo, note: d.note, to: d.to, date: d.date, mine: !!r.mine,
     sender_name: r.sender_name || '', from_place: r.from_place || '',
     status: r.status, can_reply: !!r.can_reply, mutual_continue: !!r.mutual_continue,
+    is_reply: !!r.is_reply, has_reply: !!r.has_reply,
+    replies: Array.isArray(r.replies) ? r.replies : [],
   }
 }
 export async function openDrift(key) {

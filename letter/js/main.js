@@ -12,9 +12,9 @@ import { onGlyphs } from './glyphs.js'
 import { onStickers } from './stickers.js'
 import { open, sheet, jpeg } from './photo.js'
 import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
-import * as api from './api.js?v=1227z'
-import { need, why, el, tap, paper } from './account.js?v=1227z'
-import { showLetters, share, copyLink } from './letters.js?v=1227z'
+import * as api from './api.js?v=1227za'
+import { need, why, el, tap, paper } from './account.js?v=1227za'
+import { showLetters, share, copyLink } from './letters.js?v=1227za'
 import { play, bed, tick } from './sound.js?v=1227j'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
@@ -634,12 +634,12 @@ async function viewReceived() {
 }
 const viewReplies = () => {
   const list = letter.replies || []
-  const body = el('div', 'acts', el('div', 'reply-view', ...list.map(r =>
-    el('div', 'reply-item',
-      el('em', '', r.sender_name || (r.mine ? '我' : '朋友')),
-      r.data?.text?.s || '（手写或贴纸回信）',
-    ),
-  )), tap('关闭', () => close()))
+  const body = el('div', 'acts', el('div', 'reply-view', ...list.map(r => {
+    const d = typeof r.data === 'string' ? (() => { try { return JSON.parse(r.data) } catch { return {} } })() : (r.data || {})
+    const text = d?.text?.s || d?.note?.text?.s || '（手写或贴纸回信）'
+    const who = [r.sender_name || (r.mine ? '我' : (letter.drift ? '陌生人' : '朋友')), r.from_place].filter(Boolean).join(' · ')
+    return el('div', 'reply-item', el('em', '', who), text)
+  })), tap('关闭', () => close()))
   const close = paper('回信', body)
 }
 async function startReply() {
@@ -666,8 +666,11 @@ async function sendReplyNow(wantContinue = false, fromPlace = '') {
   ui({ tip: '正在寄出回信…' })
   try {
     if (cur.drift) {
-      await api.replyDrift(cur.key, { data, from_place: fromPlace || driftPlace || '来自远方', skin: cur.skin, open: cur.open, want_continue: wantContinue })
-      say('回信已交去审核')
+      const place = String(fromPlace || driftPlace || '来自远方').trim()
+      await api.replyDrift(cur.key, { data, from_place: place, skin: cur.skin, open: cur.open, want_continue: wantContinue })
+      cur.can_reply = false
+      cur.replies = [...(cur.replies || []), { mine: true, sender_name: api.me()?.name || '我', from_place: place, data }]
+      say('回信已交去审核，通过后会寄到对方「收到的」')
     } else {
       await api.replyLetter(cur.key, { data, skin: cur.skin, open: cur.open })
       cur.replies = [...(cur.replies || []), { mine: true, sender_name: api.me()?.name || '我', data }]
@@ -686,12 +689,16 @@ function submitReply() {
   if (!letter?.drift) return sendReplyNow()
   let want = false
   const body = el('div', 'acts')
+  const place = Object.assign(el('input'), { type: 'text', placeholder: '署名来自哪里（可留空）', value: driftPlace || '', maxLength: 24 })
+  place.setAttribute('aria-label', '署名来自哪里')
   const sw = Object.assign(el('input', 'drift-switch'), { type: 'checkbox', checked: false })
   sw.setAttribute('role', 'switch')
   sw.onchange = () => { want = sw.checked }
   body.append(
+    el('p', 'signup-hint', '审核通过后，会显示在对方「收到的」里'),
+    place,
     el('label', 'drift-toggle', el('span', '', '愿意继续慢寄吗？（双方都同意才可再写）'), sw),
-    tap('送审并寄出', () => { close(); sendReplyNow(want) }, 'go'),
+    tap('送审并寄出', () => { const p = place.value.trim(); if (p) driftPlace = p; close(); sendReplyNow(want, p) }, 'go'),
     tap('再改改', () => close()),
   )
   const close = paper('回一封漂流信', body)
@@ -699,12 +706,15 @@ function submitReply() {
 const shelf = () => {
   if (letter.drift) {
     const label = [letter.sender_name, letter.from_place].filter(Boolean).join(' · ')
+    const canReply = !letter.mine && (letter.can_reply || letter.mutual_continue)
+    const sideBtn = letter.replies?.length ? ['看回信', viewReplies] : (canReply ? ['再寄一张', reply] : null)
     return ui({
-      tip: label || '陌生人的信',
+      tip: label || (letter.is_reply ? '陌生人的回信' : '陌生人的信'),
       files: 1,
-      main: (letter.can_reply || letter.mutual_continue) ? ['回一封信', startReply] : ['再寄一张', reply],
-      side: ['我的信', () => showLetters(peruse, 'drift')],
-      more: () => openSafetySheet(letter.key, 'after_open'),
+      main: canReply ? ['回一封信', startReply] : ['再寄一张', reply],
+      side: sideBtn,
+      box: ['我的信', () => showLetters(peruse, letter.is_reply ? 'received' : 'drift')],
+      more: !letter.mine ? () => openSafetySheet(letter.key, 'after_open') : null,
     })
   }
   const hasKey = !!letter.key
