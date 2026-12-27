@@ -216,11 +216,11 @@ function openDriftSheet() {
   sync()
   body.append(
     inboxSlot,
-    el('label', 'drift-toggle', el('span', '', '开启寄给陌生人（默认关闭）'), sw),
+    el('label', 'drift-toggle', el('span', '', '开启寄给陌生人'), sw),
     el('div', 'drift-rules',
       el('div', '', '· 寄出一封，窗外才会飘来一封（每天限 1 封）'),
-      el('div', '', '· 别拍到脸、住址、车牌和证件；位置信息会自动去掉'),
-      el('div', '', '· 照片和文字先过审核，通过后才会寄出'),
+      el('div', '', '· 请记得给住址、车牌、证件等隐私信息打码；位置信息会自动去掉'),
+      el('div', '', '· 照片和文字经审核通过后才会被寄出'),
     ),
     el('label', 'drift-toggle', el('span', '', '我已满 18 岁，了解内容会经审核'), ageBox),
     err, camBtn, albBtn, tap('我的漂流信', () => { close(); showLetters(peruse, 'drift') }), tap('取消', () => close()),
@@ -452,7 +452,7 @@ function openSafetySheet(key, stageName) {
   const err = el('p', 'err'), body = el('div', 'acts')
   err.setAttribute('role', 'alert')
   const put = (...l) => { err.textContent = ''; body.replaceChildren(...l); body.parentNode.focus() }
-  const reasons = [['inappropriate', '不适或违规内容'], ['ads', '广告、引流或二维码'], ['harassment', '骚扰或恶意文字'], ['privacy', '泄露脸部、地址或证件']]
+  const reasons = [['inappropriate', '不适或违规内容'], ['ads', '广告、引流或二维码'], ['harassment', '骚扰或恶意文字'], ['privacy', '泄露住址、车牌或证件等隐私']]
   const showReasons = () => {
     let chosen = ''
     const submit = tap('提交举报', async () => {
