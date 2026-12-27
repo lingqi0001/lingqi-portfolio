@@ -108,6 +108,9 @@ input[type=file]{position:fixed;left:-99px;width:1px;height:1px;opacity:0}
 .layers .tune input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:rgba(244,232,211,.34)}
 .layers .tune input[type=range].rot::-moz-range-track{background:linear-gradient(90deg,rgba(244,232,211,.34) 0%,rgba(244,232,211,.34) calc(50% - 1px),rgba(244,232,211,.85) calc(50% - 1px),rgba(244,232,211,.85) calc(50% + 1px),rgba(244,232,211,.34) calc(50% + 1px),rgba(244,232,211,.34) 100%)}
 .layers .tune input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#f4e8d3;box-shadow:0 1px 3px rgba(20,8,2,.55)}
+.layers.is-trash{padding:8px 12px;border:1.5px dashed rgba(244,232,211,.42);background:rgba(36,19,9,.68)}
+.layers-trash{width:100%;min-height:68px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#f6e2c6;border-radius:14px;transition:background .15s,color .15s}
+.layers-trash.hot{background:rgba(169,47,43,.86);color:#fff8ee}
 .bit{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
 .kb #ui,.kb #back{visibility:hidden}
 #back,#more{position:absolute;top:max(4px,env(safe-area-inset-top));font-size:16px;font-weight:500;text-shadow:0 0 1px rgba(40,20,8,.5),0 1px 6px rgba(40,20,8,.6);animation:dim .4s both}

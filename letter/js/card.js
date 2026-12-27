@@ -21,10 +21,10 @@ export class Card {
     const d = Array.isArray(data) ? { ink: data } : data || {}, t = d.text || {}                 // 旧信只有笔画
     Object.assign(this, { aspect, kind, air: new Set(), caret: null, fresh: null })              // air：正拿在手里、画在外面的贴纸；fresh：刚打进来的字，写给人看
     this.ink = new Ink(aspect, Array.isArray(d.ink) ? d.ink : [])
-    this.text = { s: letters(String(t.s || '').replace(/\r/g, '')).slice(0, kind.max).join(''), f: HANDS[t.f] ? t.f : 'pen', x: num(t.x, kind.x, 0, 1), y: num(t.y, kind.y * aspect, 0, aspect), k: num(t.k, 1, .3, 4) }
+    this.text = { s: letters(String(t.s || '').replace(/\r/g, '')).slice(0, kind.max).join(''), f: HANDS[t.f] ? t.f : 'pen', x: num(t.x, kind.x, 0, 1), y: num(t.y, kind.y * aspect, 0, aspect), k: num(t.k, 1, .3, 4), r: num(t.r, 0, -99, 99) }
     this.stick = (Array.isArray(d.stick) ? d.stick : []).filter(o => /^\w{1,16}$/.test(o?.n)).slice(0, FULL).map(o => ({ n: o.n, x: num(o.x, .5), y: num(o.y, .5), w: num(o.w, .3, .02, 1.6), r: num(o.r, 0, -99, 99), above: o.above === true }))
   }
-  get data() { const r = v => +v.toFixed(4), t = this.text; return { ink: this.ink.strokes, text: this.has ? { s: t.s, f: t.f, x: r(t.x), y: r(t.y), k: r(t.k) } : null, stick: this.stick.map(o => ({ n: o.n, x: r(o.x), y: r(o.y), w: r(o.w), r: r(o.r), ...(o.above ? { above: true } : {}) })) } }
+  get data() { const r = v => +v.toFixed(4), t = this.text; return { ink: this.ink.strokes, text: this.has ? { s: t.s, f: t.f, x: r(t.x), y: r(t.y), k: r(t.k), ...(t.r ? { r: r(t.r) } : {}) } : null, stick: this.stick.map(o => ({ n: o.n, x: r(o.x), y: r(o.y), w: r(o.w), r: r(o.r), ...(o.above ? { above: true } : {}) })) } }
   get has() { return !!this.text.s.trim() }
   get empty() { return !this.has && this.ink.empty && !this.stick.length }
   get full() { return this.stick.length >= FULL }
@@ -68,11 +68,17 @@ export class Card {
     return out
   }
   spot(i) { const a = this.stops().filter(o => !o.soft); return a.find(o => o.i >= i) || a.at(-1) }
-  index(x, y) {
-    const { rows, em } = this.lay(), j = clamp(Math.round((y - rows[0].y) / em / LEAD), 0, rows.length - 1)
-    return this.stops().filter(o => o.j === j).reduce((a, b) => Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a).i
+  local(x, y) {
+    const b = this.lay(), r = this.text.r
+    if (!r) return [x, y]
+    const c = Math.cos(r), s = Math.sin(r), dx = x - b.x, dy = y - b.y
+    return [b.x + dx * c + dy * s, b.y + dy * c - dx * s]
   }
-  over(x, y, pad = .03) { const b = this.lay(); return this.text.s && Math.abs(x - b.x) < b.w / 2 + pad && Math.abs(y - b.y) < b.h / 2 + pad }
+  index(x, y) {
+    const [lx, ly] = this.local(x, y), { rows, em } = this.lay(), j = clamp(Math.round((ly - rows[0].y) / em / LEAD), 0, rows.length - 1)
+    return this.stops().filter(o => o.j === j).reduce((a, b) => Math.abs(b.x - lx) < Math.abs(a.x - lx) ? b : a).i
+  }
+  over(x, y, pad = .03) { const [lx, ly] = this.local(x, y), b = this.lay(); return this.text.s && Math.abs(lx - b.x) < b.w / 2 + pad && Math.abs(ly - b.y) < b.h / 2 + pad }
   hit(x, y) {                                                                                  // 点到的最上面一张贴纸；小的也好点中
     const contains = o => { const i = picture(o.n), q = i ? i.naturalHeight / i.naturalWidth : 1, c = Math.cos(o.r), s = Math.sin(o.r), dx = x - o.x, dy = y - o.y, pad = .02; return Math.abs(dx * c + dy * s) < o.w / 2 + pad && Math.abs(dy * c - dx * s) < o.w * q / 2 + pad }
     return this.stick.findLast(o => o.above && contains(o)) || this.stick.findLast(contains)
@@ -88,7 +94,8 @@ export class Card {
   // ---------- 画 ----------
   words(c, w, color, time) {
     if (!this.text.s) return
-    const { rows, em } = this.lay(), E = em * w, p = time < Infinity ? this.pace() : null, f = this.fresh
+    const b = this.lay(), { rows, em } = b, E = em * w, p = time < Infinity ? this.pace() : null, f = this.fresh, tr = this.text.r
+    if (tr) { c.save(); c.translate(b.x * w, b.y * w); c.rotate(tr); c.translate(-b.x * w, -b.y * w) }
     for (const r of rows) for (const o of r.cells) {
       let u = 1; const n = Math.round(o.i)
       if (p) { const k = this.order(o.i); u = (time - p.at[k]) / (p.k * 1.5) } else if (f && o.i >= f.a && o.i < f.b) u = (f.t - (o.i - f.a) * f.gap) / 170
@@ -100,6 +107,7 @@ export class Card {
       else { c.scale(1 / 100, 1 / 100); c.font = `92px ${SYS}`; c.textBaseline = 'alphabetic'; c.fillText(o.s, 0, 0) }
       c.restore()
     }
+    if (tr) c.restore()
   }
   order(i) { const b = this.lay(); b.nth ||= new Map(b.rows.flatMap(r => r.cells.concat(r.hard || [])).map((o, k) => [o.i, k])); return b.nth.get(i) }
   write(c, w, color, width, time) {
@@ -132,7 +140,9 @@ export class Card {
   // 打字时的光标、选中的字、拼音下面的线
   select(c, w, color) {
     const k = this.caret; if (!k) return
-    const { em, rows } = this.lay(), h = em * 1.08 * w; c.save(); c.fillStyle = color
+    const b = this.lay(), { em, rows } = b, h = em * 1.08 * w, tr = this.text.r; c.save()
+    if (tr) { c.translate(b.x * w, b.y * w); c.rotate(tr); c.translate(-b.x * w, -b.y * w) }
+    c.fillStyle = color
     const band = (a, b, f) => { for (const r of rows) { const q = r.cells.filter(o => o.i >= a && o.i < b); if (q.length) f((r.x + q[0].x * em) * w, r.y * w, (q.at(-1).x + q.at(-1).a - q[0].x) * em * w) } }
     if (k.b > k.a) { c.globalAlpha = .16; band(k.a, k.b, (x, y, l) => c.fillRect(x, y - h / 2, l, h)) }
     if (k.m) { c.globalAlpha = .5; band(...k.m, (x, y, l) => c.fillRect(x, y + h * .52, l, w * .0028)) }

@@ -1,5 +1,5 @@
 // 和服务器说话：登录、寄信、取信、历史记录。接口约定见 server/接口.md。本机只存 token、id、email、name，绝不存密码。
-import { letters } from './card.js?v=1227d'
+import { letters } from './card.js?v=1227s'
 const KEY = 'photo-login', WEEK = 7 * 86400e3
 // 正式网站直接连服务器；本机试玩用相对路径，由 serve.py 转给模拟服务器
 const HOST = /(^|\.)lmo2027\.xyz$/.test(location.hostname) ? 'https://todo.lmo2027.xyz/' : ''
