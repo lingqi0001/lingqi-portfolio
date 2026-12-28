@@ -15,9 +15,10 @@ import { save, load, keepDraft, dropDraft, findDraft } from '/letter/js/post.js?
 import * as api from '/letter/js/api.js?v=1227zc'
 import { need, why, el, tap, paper } from '/letter/js/account.js?v=1227zc'
 import { showLetters, share, copyLink } from '/letter/js/letters.js?v=1227zc'
-import { play, bed, tick } from '/letter/js/sound.js?v=1228d'
+import { play, bed, tick, setAudioSession } from '/letter/js/sound.js?v=1228e'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from '/letter/js/film.js'
 
+setAudioSession('playback')
 const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box'), backB = $('#back'), moreB = $('#more'), twinB = $('#twin')
 const buzz = ms => { try { navigator.vibrate?.(ms) } catch {} }
 const src = n => window.ART?.[n] || `assets/${/\.\w+$/.test(n) ? n : n + '.webp'}`

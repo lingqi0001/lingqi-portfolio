@@ -4,6 +4,8 @@ const ONCE = ['slide', 'turn', 'grab', 'thud', 'pop', 'goo', 'drip', 'plop', 'sp
 const LOOP = { ooze: 1.8, water: 3.2, snow: 1.8, rope: 1.56, tear: 1.6, pen: 2.0 }      // 底子一圈多长，秒
 const raw = {}, buf = {}, decoding = {}, on = {}, want = {}
 let ctx = null, out = null
+let sessionType = 'ambient'
+export function setAudioSession(type) { sessionType = type }
 const fetchAll = () => { for (const n of [...ONCE, ...Object.keys(LOOP)]) raw[n] ||= fetch(`assets/sound/${n}.m4a`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) }
 'requestIdleCallback' in window ? requestIdleCallback(fetchAll, { timeout: 3000 }) : setTimeout(fetchAll, 1200)
 function decodeAll() {
@@ -20,7 +22,7 @@ function decodeAll() {
 function wake() {
   if (!ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return
-    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient' } catch {}        // 跟着静音键走，也不打断正在放的歌
+    try { if (navigator.audioSession) navigator.audioSession.type = sessionType } catch {}
     try { ctx = new C() } catch { return } out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination)
   }
   decodeAll()
