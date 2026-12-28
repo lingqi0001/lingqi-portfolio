@@ -15,7 +15,7 @@ import { save, load, keepDraft, dropDraft, findDraft } from './post.js?v=1227i'
 import * as api from './api.js?v=1227zc'
 import { need, why, el, tap, paper } from './account.js?v=1227zc'
 import { showLetters, share, copyLink } from './letters.js?v=1227zc'
-import { play, bed, tick } from './sound.js?v=1227j'
+import { play, bed, tick } from './sound.js?v=1228d'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from './film.js'
 
 const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box'), backB = $('#back'), moreB = $('#more'), twinB = $('#twin')

@@ -2,19 +2,28 @@
 // play 响一下；bed 是一直在响的底子（拨水、拨雪），每帧说一次要多响，不说就慢慢静下来。
 const ONCE = ['slide', 'turn', 'grab', 'thud', 'pop', 'goo', 'drip', 'plop', 'splash', 'peg', 'crack']
 const LOOP = { ooze: 1.8, water: 3.2, snow: 1.8, rope: 1.56, tear: 1.6, pen: 2.0 }      // 底子一圈多长，秒
-const raw = {}, buf = {}, on = {}, want = {}
+const raw = {}, buf = {}, decoding = {}, on = {}, want = {}
 let ctx = null, out = null
-const fetchAll = () => { for (const n of [...ONCE, ...Object.keys(LOOP)]) raw[n] = fetch(`assets/sound/${n}.m4a`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) }
+const fetchAll = () => { for (const n of [...ONCE, ...Object.keys(LOOP)]) raw[n] ||= fetch(`assets/sound/${n}.m4a`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null) }
 'requestIdleCallback' in window ? requestIdleCallback(fetchAll, { timeout: 3000 }) : setTimeout(fetchAll, 1200)
+function decodeAll() {
+  fetchAll()
+  for (const n in raw) {
+    if (buf[n] || decoding[n]) continue
+    decoding[n] = raw[n].then(b => {
+      if (!b) { delete raw[n]; return null }
+      return new Promise((ok, no) => { const p = ctx.decodeAudioData(b.slice(0), ok, no); p?.then?.(ok, no) })
+    }).then(b => { if (b) buf[n] = b }).catch(() => {}).finally(() => { delete decoding[n] })
+  }
+}
 // 手机只准在手指碰屏幕时开声音；来电之后也要再开一次
 function wake() {
   if (!ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return
     try { if (navigator.audioSession) navigator.audioSession.type = 'ambient' } catch {}        // 跟着静音键走，也不打断正在放的歌
     try { ctx = new C() } catch { return } out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination)
-    if (!Object.keys(raw).length) fetchAll()
-    for (const n in raw) raw[n].then(b => b && new Promise((ok, no) => { const p = ctx.decodeAudioData(b, ok, no); p?.catch?.(() => {}) })).then(b => { if (b) buf[n] = b }).catch(() => {})
   }
+  decodeAll()
   if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {})
 }
 for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, wake, { capture: true, passive: true })
