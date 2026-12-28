@@ -85,6 +85,7 @@ const show = (b, o) => { const on = !!o; if (on) { if (b.hidden || b.textContent
 const gap = $('#gap'), keep = () => { gap.className = !pick.hidden || !kindsEl.hidden ? 'none' : mainB.hidden ? sideB.hidden ? 'tall' : 'mid' : sideB.hidden && !shown.deco ? 'one' : '' }
 function ui(o = {}) {
   const { main, side, swatches, files, deco, save: kinds, box } = shown = o, bare = boxB.hidden
+  $('#demo-link').hidden = stage !== 'home'
   deco ? edit.open(ink[PAPER[stage][0]], PAPER[stage][1]) : edit.close(); $('#deco').hidden = !deco
   const t = deco ? edit.tip : o.tip || '', cls = deco ? `deco ${edit.mode}${edit.kb ? ' kb' : ''}` : '', relay = cls !== stageEl.className; stageEl.className = cls
   if (t !== said) tip.textContent = ''

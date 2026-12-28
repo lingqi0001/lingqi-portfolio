@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<base href="/letter/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
+<meta name="theme-color" content="#2c1b10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.svg">
+<title>拆信体验</title>
+<link rel="stylesheet" href="style.css?v=1228c">
+<style>.demo-panel{margin:auto;width:min(90vw,360px);border:0;border-radius:18px;padding:24px;background:#f4e8d3;color:#4a2f1d}.demo-panel::backdrop{background:#160b08bb}.demo-panel form{display:grid;gap:18px}.demo-panel h2{font-size:20px}.demo-panel label{display:flex;justify-content:space-between;align-items:center}.demo-panel select{font:inherit;padding:8px;color:inherit}.demo-panel form div{display:flex;justify-content:flex-end;gap:10px}.demo-panel button{color:inherit}</style>
+</head>
+<body>
+<main id="stage">
+  <a id="demo-link" href="/letter-demo/" hidden>Demo</a>
+  <canvas id="view" aria-label="洗照片"></canvas>
+  <button id="back" hidden>返回</button>
+  <button id="more" hidden aria-label="举报或拉黑">···</button>
+  <section id="ui">
+    <p id="tip" role="status"></p>
+    <div id="pick" hidden></div>
+    <div id="out" hidden><button data-k="still">存照片</button><button data-k="gif">动图</button><button data-k="video">视频</button></div>
+    <div id="save" hidden></div>
+    <div id="deco" hidden><nav></nav><div class="opts"></div><div class="tray" hidden></div></div>
+    <div id="pair"><button id="main" hidden></button><button id="twin" hidden></button></div>
+    <div id="actions" hidden>
+      <button id="copy" hidden></button>
+      <button id="side" hidden></button>
+    </div>
+    <button id="box" hidden></button>
+    <div id="gap"></div>
+  </section>
+  <textarea id="type" hidden tabindex="-1" aria-label="写在纸上的字" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <div id="hold" hidden><div></div><p>长按图片保存</p><button>关闭</button></div>
+</main>
+<input id="camera" tabindex="-1" aria-label="拍照" type="file" accept="image/*" capture="environment">
+<input id="album" tabindex="-1" aria-label="从相册选" type="file" accept="image/*">
+<script type="module" src="/letter-demo/main.js?v=1228c"></script>
+</body>
+</html>
