@@ -47,15 +47,17 @@ export class Snow {
   // 落到桌上那一下，边上扬起一圈雪粉
   puff(n = 120) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, c = Math.cos(a), s = Math.sin(a), k = Math.min(EW / 2 / Math.abs(c || 1e-3), EH / 2 / Math.abs(s || 1e-3)) * (.80 + Math.random() * .16); this.toss(c * k, s * k, a + (Math.random() - .5), .08 + Math.random() * .34, .06 + Math.random() * .30, .0004 + Math.random() ** 3 * .0013) } }
   push(x0, y0, x1, y1, R = .0150) {
+    let pushed = false
     const { h } = this, len = Math.hypot(x1 - x0, y1 - y0), n = Math.min(60, Math.max(1, Math.ceil(len / (R * .3)))), ux = len ? (x1 - x0) / len : 0, uy = len ? (y1 - y0) / len : 0
     for (let s = 1; s <= n; s++) {
       const cx = x0 + (x1 - x0) * s / n, cy = y0 + (y1 - y0) * s / n, at = (v, S, M) => clamp((v / S + .5) * M, 0, M - 1), i0 = Math.floor(at(cx - R, W, NX)), i1 = Math.ceil(at(cx + R, W, NX)), j0 = Math.floor(at(cy - R, H, NY)), j1 = Math.ceil(at(cy + R, H, NY)); let v = 0
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const d = Math.hypot(X(i) - cx, Y(j) - cy) / R; if (d > 1) continue; const k = j * NX + i, keep = .00002 + .0070 * Math.max(0, d - .70) ** 1.5, t = Math.max(0, h[k] - keep) * .82; h[k] -= t; v += t }
-      if (v <= 0) continue; const m = 26
+      if (v <= 0) continue; pushed = true; const m = 26
       for (let q = 0; q < m; q++) { const a = Math.random() * 6.283, c = Math.cos(a), z = Math.sin(a), w = Math.max(0, c * ux + z * uy), g = R * (1.02 + Math.random() * .42); if (Math.random() > .18 + w) { q -= .55; continue } this.add(cx + c * g, cy + z * g, v * .66 / m) }
       if (len > .001) for (let q = 0; q < Math.min(5, 1 + v * 60); q++) { const a = Math.atan2(uy, ux) + (Math.random() - .5) * 2.2; this.toss(cx + Math.cos(a) * R, cy + Math.sin(a) * R, a, .05 + Math.random() * .22, .10 + Math.random() * .34, .0003 + Math.random() ** 3 * .0012) }
     }
     this.dirty = 1
+    return pushed && len > 0
   }
   // 太陡就滑：一格一格和邻居比，超过安息角就往低处挪。tilt 是信封被拿起来时往下滑的力
   step(dt) {

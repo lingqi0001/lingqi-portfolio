@@ -15,7 +15,7 @@ function decodeAll() {
     decoding[n] = raw[n].then(b => {
       if (!b) { delete raw[n]; return null }
       return new Promise((ok, no) => { const p = ctx.decodeAudioData(b.slice(0), ok, no); p?.then?.(ok, no) })
-    }).then(b => { if (b) buf[n] = b }).catch(() => {}).finally(() => { delete decoding[n] })
+    }).then(b => { if (b) buf[n] = b }).catch(() => { delete raw[n] }).finally(() => { delete decoding[n] })
   }
 }
 // 手机只准在手指碰屏幕时开声音；来电之后也要再开一次
@@ -30,7 +30,14 @@ function wake() {
   try { if (navigator.audioSession) navigator.audioSession.type = sessionType } catch {}
   prepareAudio()
   if (!ctx) return
-  if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {})
+  if (ctx.state !== 'running' && !document.hidden) return ctx.resume().catch(() => {})
+}
+// 在一次完整的轻点里唤醒声音，不能等到第一笔扫雪松手时才开始。
+export async function enableAudio(name) {
+  const resumed = wake()
+  if (!ctx) return false
+  await Promise.all([resumed, decoding[name]])
+  return ready() && !!buf[name]
 }
 for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, wake, { capture: true, passive: true })
 document.addEventListener('visibilitychange', () => { if (!ctx) return; document.hidden ? ctx.suspend().catch(() => {}) : ctx.resume().catch(() => {}) })
@@ -41,10 +48,27 @@ export function play(n, gain = 1, rate = 1, delay = 0) {
   s.connect(g).connect(out); s.start(ctx.currentTime + delay)
 }
 export const bed = (n, level, rate = 1) => { if (level > (want[n]?.[0] || 0)) want[n] = [Math.min(1, level), rate] }
+function startLoop(n) {
+  const s = ctx.createBufferSource(), g = ctx.createGain()
+  s.buffer = buf[n]; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + LOOP[n]
+  g.gain.value = 0; s.connect(g).connect(out)
+  s.start(ctx.currentTime, .15 + Math.random() * LOOP[n] * .9)
+  return on[n] = { s, g }
+}
+// 推动雪时立刻起音。用音频时钟保持短划的声音，避免下一帧或松手把它清掉。
+let snowUntil = 0
+export function sweep() {
+  if (!ready() || !buf.snow) return
+  snowUntil = ctx.currentTime + .085
+  const o = on.snow || startLoop('snow')
+  o.g.gain.setTargetAtTime(.85, ctx.currentTime, .006)
+  o.quiet = 0
+}
 export function tick() {
   if (ready()) for (const n in LOOP) {
+    if (n === 'snow' && ctx.currentTime < snowUntil) continue
     const [level, rate] = want[n] || [0, 0]; let o = on[n]
-    if (level > .01 && !o && buf[n]) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf[n]; s.loop = true; s.loopStart = .15; s.loopEnd = .15 + LOOP[n]; g.gain.value = 0; s.connect(g).connect(out); s.start(0, .15 + Math.random() * LOOP[n] * .9); o = on[n] = { s, g } }
+    if (level > .01 && !o && buf[n]) o = startLoop(n)
     if (!o) continue
     o.g.gain.setTargetAtTime(level, ctx.currentTime, level > .01 ? .035 : .09); if (level > .01) { o.s.playbackRate.setTargetAtTime(rate, ctx.currentTime, .08); o.quiet = 0 }
     else { o.quiet ||= ctx.currentTime; if (ctx.currentTime - o.quiet > 1) { o.s.stop(); o.g.disconnect(); delete on[n] } }

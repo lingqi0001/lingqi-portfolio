@@ -7,7 +7,7 @@ import { EW, EH, FLAP, SKINS, PINK, BLUSH, flake } from './letter.js'
 import { board, random, petal, daisy, leaf, plum, star4, circle, P2 } from './press.js'
 import { Tube, smoothPts } from './tube.js'
 import { Wax, FULL } from './wax.js?v=1227i'
-import { Snow } from './snow.js?v=1227i'
+import { Snow } from './snow.js?v=1228g'
 import { clamp, mix, smooth } from './water.js'
 const { PI, sin, cos, abs, min, max, hypot, random: any } = Math, tubes = w => w.tool('tube', gl => new Tube(gl))
 export const OPENS = [['snow', '拨雪'], ['string', '绕绳'], ['wax', '火漆'], ['tear', '撕口']]
@@ -118,7 +118,7 @@ class SnowGear extends WaxGear {
   pack() { if (this.demo) this.demo.tilt = 8; this.packed = 1 }
   over(w, F) { super.over(w, F); this.demo?.draw(w, F.Q, F.P, F.k) }
   cover(k) { this.snow ||= new Snow(0); this.snow.grow(k) }                                     // 寄出去的路上慢慢落满
-  brush(a, b) { if (a && b) this.snow?.push(...a, ...b) }
+  brush(a, b) { if (a && b) return this.snow?.push(...a, ...b) }
   get swept() { return !this.snow || this.snow.left < .42 }
   step(dt, hand) { super.step(dt, hand); if (this.st === 'idle' && !this.packed && !this.snow && (hand.pick || this.demo && !this.demo.tilt)) this.show(dt); else if (this.demo) { this.demo.step(dt); if (this.demo.left < .03 && !this.demo.bits.length) this.demo = null }
     const s = this.snow; if (!s) return; s.step(dt); if (s.tilt && !s.bits.length && s.left < .02) this.snow = null }

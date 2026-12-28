@@ -5,7 +5,7 @@ import { World, loadArt, TRAY, LINE, LETTER, EYE, ASPECT, onLetter, onWater, fac
 import { Sway, EMPTY, WAIT } from '/letter/js/hang.js'
 import { Tray, Ripple, DEV, clamp, mix, smooth } from '/letter/js/water.js'
 import { THEMES, SKINS, kindOf, EW, EH, front } from '/letter/js/letter.js'
-import { gear, fits, OPENS } from '/letter/js/gear.js?v=1227i'
+import { gear, fits, OPENS } from '/letter/js/gear.js?v=1228g'
 import { Card, NAME, letters } from '/letter/js/card.js?v=1227s'
 import { Edit } from '/letter/js/edit.js?v=1227t'
 import { onGlyphs } from '/letter/js/glyphs.js'
@@ -15,7 +15,7 @@ import { save, load, keepDraft, dropDraft, findDraft } from '/letter/js/post.js?
 import * as api from '/letter/js/api.js?v=1227zc'
 import { need, why, el, tap, paper } from '/letter/js/account.js?v=1227zc'
 import { showLetters, share, copyLink } from '/letter/js/letters.js?v=1227zc'
-import { play, bed, tick, setAudioSession, prepareAudio } from '/letter/js/sound.js?v=1228f'
+import { play, bed, tick, setAudioSession, prepareAudio, enableAudio, sweep } from '/letter/js/sound.js?v=1228g'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from '/letter/js/film.js'
 
 setAudioSession('playback')
@@ -842,7 +842,6 @@ canvas.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse' && !e.buttons) return release(false)
   const p = unit(e), dx = p[0] - drag.p[0], dy = p[1] - drag.p[1], mx = p[0] - drag.q[0], my = p[1] - drag.q[1]; drag.far = Math.max(drag.far, Math.hypot(dx, dy)); drag.q = p; drag.v = mix(drag.v, my, .5)
   if (Math.hypot(mx, my) > .001) {
-    if (stage === 'front' && env.gear?.snow && drag.at && spot(p)) { bed('snow', .8); tick() }
     if (stage === 'wash') { bed('water', .75); tick() }
     if ((stage === 'pull' || stage === 'flap' || stage === 'reading') && now - paperSoundAt > .3) { paperSoundAt = now; play('slide', .5, 1.1) }
   }
@@ -852,7 +851,12 @@ canvas.addEventListener('pointermove', e => {
   }
   if (stage === 'flap') { const q = clamp(drag.from + dy * 3.1, 0, OPEN); spring(env.gear.hold ? env.gear.hold(q, buzz) : q, 700, 38) }
   if (stage === 'choose') { const b = spot(p); env.gear.play1?.(drag.at, b); drag.at = b }
-  if (stage === 'front') { const b = spot(p); env.gear.brush?.(drag.at, b); drag.at = b; if (drag.far > .3 && said) say('') }
+  if (stage === 'front') {
+    const b = spot(p)
+    if (env.gear.brush?.(drag.at, b)) sweep()
+    drag.at = b
+    if (drag.far > .3 && said) say('')
+  }
   if (stage === 'seal' || stage === 'play') { const b = spot(p); env.gear.drag(drag.at, b, buzz); drag.at = b; if (stage === 'play' && drag.far > .25 && said) say('') }
   if (stage === 'ready' && ph.layer === 'air') { raise(clamp(drag.up + dy * 1.9, 0, 1.25), dx * .06); to(look, { pitch: V.tray().pitch + Math.min(1, ph.up) * .10 }, .25, 'out') }
   if (stage === 'hung') sway.move(reachX(p[0]), reachX(dy))
@@ -861,7 +865,7 @@ canvas.addEventListener('pointermove', e => {
 function release(ok) {
   const d = drag; if (!d) return
   const dy = d.q[1] - d.p[1], fast = ok && d.v > .012, tap = ok && d.far < .06 && dy < .05; drag = null
-  if (stage === 'front') return ok && (d.far < .03 || !env.gear.snow || env.gear.swept) && pickUp()
+  if (stage === 'front') return ok && (!env.gear.snow || env.gear.swept) && pickUp()
   if (stage === 'reading') { if (flip.goal !== PI) return; const u = env.turn + flip.v * .16 - PI; flip.goal = ok && d.far < .03 ? d.p[0] < 0 ? 0 : 2 * PI : ok && Math.abs(u) > .95 ? u < 0 ? 0 : 2 * PI : PI; if (d.far < .03 && ok) flip.v += d.p[0] < 0 ? -3 : 3; return }
   if (stage === 'seal') return env.gear.lift()
   if (stage === 'play') { env.gear.lift(); if (ok && d.far < .03) env.gear.nudge(buzz); return }
@@ -903,7 +907,7 @@ function noises(dt) {
   if (stage === 'wash') bed('water', Math.min(.9, v * .55 + clamp(Math.hypot(...motion.f) * 1.2 - .06, 0, .7)), clamp(.85 + v * .12, .85, 1.2))
   if (g) {
     if (h.gear !== g) Object.assign(h, { gear: g, st: g.st, wound: g.wound || 0, edge: g.edge || 0, stuck: g.stuck || 0, reach: g.wax?.reach || 0, parts: g.wax?.parts })
-    const snow = stage === 'front' ? g.snow : stage === 'choose' ? g.demo : null; if (snow && drag?.at && snow.left > .05 && v > .01) bed('snow', Math.min(.85, .45 + v * .5), clamp(.8 + v * .15, .8, 1.2)); if (g.demo?.tilt || g.snow?.tilt) bed('snow', .22, .75)
+    if (g.snow?.tilt) bed('snow', .22, .75)
     if (g.st === 'press' && g.sunk > .5 && (g.touch || g.free)) bed('ooze', .20, 1 - .3 * (g.sunk - .5))
     if (g.st !== h.st) { if (g.st === 'stuck') play('thud', .8); if (g.st === 'lift') { play('pop', .5, .75); play('goo', .25, 1.1) } if (g.st === 'peel') play('pop', .4, .6); h.st = g.st }
     const d = (k, s, n, top) => { const x = Math.abs((g[k] || 0) - h[k]); h[k] = g[k] || 0; if (x > 1e-6) bed(n, Math.min(top, x / dt * s)) }; d('wound', 1.6, 'rope', .45); d('edge', 2.4, 'tear', .7); d('stuck', .5, 'rope', .15)
@@ -1036,12 +1040,35 @@ async function checkNewLetters() {
   )
   const close = paper('收到新信了', body)
 }
+function waitForSound() {
+  const listen = $('#listen'), skip = $('#skip-audio')
+  listen.hidden = false
+  return new Promise(resolve => {
+    function finish() {
+      listen.remove(); skip.remove(); resolve()
+    }
+    skip.onclick = finish
+    listen.onclick = async () => {
+      listen.disabled = true; skip.hidden = true
+      listen.textContent = '正在准备声音…'
+      let timer
+      const timeout = new Promise(done => { timer = setTimeout(() => done(false), 5000) })
+      const ready = await Promise.race([enableAudio('snow'), timeout])
+      clearTimeout(timer)
+      if (ready) return finish()
+      listen.textContent = '声音未能启动，轻点重试'
+      listen.disabled = false; skip.hidden = false
+    }
+  })
+}
 async function boot() {
+  s.theme = SKINS.night.theme
   try { await fetchArt(s.theme) } catch { return say('图片没加载出来，请刷新重试') }
   world = new World(context(canvas, { alpha: false, antialias: true }), art); resize(); requestAnimationFrame(frame)
   const blankPhoto = document.createElement('canvas'); blankPhoto.width = 600; blankPhoto.height = 800
   const ctx = blankPhoto.getContext('2d'); ctx.fillStyle = '#f6f1e8'; ctx.fillRect(0, 0, 600, 800)
   const photo = await new Promise(resolve => blankPhoto.toBlob(resolve, 'image/jpeg', .9))
+  await waitForSound()
   let skin = 'night', opening = 'snow', taps = 0, lastTap = 0
   const panel = document.createElement('dialog'); panel.className = 'demo-panel'
   panel.innerHTML = `<form method="dialog"><h2>切换信封</h2><label>信封 <select name="skin"><option value="night">雪夜</option><option value="plum">梅枝</option><option value="ivory">素白</option><option value="flower">压花</option></select></label><label>拆封方式 <select name="opening"><option value="snow">拨雪</option><option value="string">绕绳</option><option value="wax">火漆</option><option value="tear">撕口</option></select></label><div><button value="cancel">取消</button><button value="start">开始体验</button></div></form>`
