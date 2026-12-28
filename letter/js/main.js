@@ -104,7 +104,10 @@ function measure() {                                                            
 function fitScreen() {
   const v = window.visualViewport
   if (document.activeElement?.matches('input,textarea') || v?.scale > 1.01) return
-  const height = v?.height || innerHeight
+  // iOS 主屏幕应用使用透明状态栏，画面要覆盖整个屏幕；可视视口可能不含底部区域。
+  const height = navigator.standalone
+    ? (innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height))
+    : v?.height || innerHeight
   if (height > 0) document.body.style.setProperty('--screen-height', height + 'px')
 }
 for (const event of ['resize', 'pageshow']) addEventListener(event, fitScreen)

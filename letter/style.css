@@ -2,8 +2,6 @@
 html,body{height:100%;overflow:hidden;background:#2c1b10;overscroll-behavior:none;touch-action:manipulation}
 /* 浏览器工具栏展开、收起时，画面随可见区域变化，安全区只给控件留位。 */
 body{position:relative;height:100vh;height:100dvh;height:var(--screen-height,100dvh)}
-/* 主屏幕 Web App 的 visualViewport 可能短于全屏区域，画面应铺到屏幕底部。 */
-@media (display-mode:standalone){body{height:100vh;height:100dvh}}
 body{font:400 17px/1.45 -apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif;color:#fff3e0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
 #stage{position:relative;height:100%;margin:0 auto;overflow:hidden;--main:#b8513a;--foot:187}
@@ -185,7 +183,6 @@ dialog{border:0;padding:0;margin:0;outline:0;max-width:none;max-height:none}
 .grid .has-reply i{position:relative}
 .grid .has-reply i::before{content:"";position:absolute;top:2px;right:8%;width:10px;height:10px;border-radius:50%;background:var(--main);box-shadow:0 0 0 2px #2c1b10;z-index:2}
 #letters{position:fixed;inset:0;width:100%;height:var(--screen-height,100%);background:#2c1b10;color:#fff3e0;animation:dim .22s both}
-@media (display-mode:standalone){#letters{height:100%}}
 #letters[open]{display:flex;flex-direction:column}
 #letters header{position:relative;flex:none;display:flex;justify-content:center;padding:calc(6px + env(safe-area-inset-top)) 0 6px}
 #letters header>button{position:absolute;left:env(safe-area-inset-left);font-size:16px}
