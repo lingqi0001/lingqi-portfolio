@@ -15,10 +15,11 @@ import { save, load, keepDraft, dropDraft, findDraft } from '/letter/js/post.js?
 import * as api from '/letter/js/api.js?v=1227zc'
 import { need, why, el, tap, paper } from '/letter/js/account.js?v=1227zc'
 import { showLetters, share, copyLink } from '/letter/js/letters.js?v=1227zc'
-import { play, bed, tick, setAudioSession } from '/letter/js/sound.js?v=1228e'
+import { play, bed, tick, setAudioSession, prepareAudio } from '/letter/js/sound.js?v=1228f'
 import { makeAll, hand, rad, lens, aim, spin, above, laid, lifted, inTray, lineView, toEye, fromEye } from '/letter/js/film.js'
 
 setAudioSession('playback')
+prepareAudio()
 const $ = q => document.querySelector(q), stageEl = $('#stage'), canvas = $('#view'), tip = $('#tip'), mainB = $('#main'), sideB = $('#side'), pick = $('#pick'), out = $('#out'), kindsEl = $('#save'), hold = $('#hold'), boxB = $('#box'), backB = $('#back'), moreB = $('#more'), twinB = $('#twin')
 const buzz = ms => { try { navigator.vibrate?.(ms) } catch {} }
 const src = n => window.ART?.[n] || `assets/${/\.\w+$/.test(n) ? n : n + '.webp'}`
@@ -820,6 +821,7 @@ function dangle(dt) {
 
 // ---------- 手 ----------
 const spot = p => onLetter(s, ...p, s.env, stage === 'front' ? .006 : .003, stage === 'front')     // 手指按在信封的哪里（米）
+let paperSoundAt = 0
 canvas.addEventListener('pointerdown', e => {
   if (e.button > 0) return
   if (PAPER[stage]) { try { canvas.setPointerCapture(e.pointerId) } catch {} return edit.down(e) }
@@ -839,6 +841,11 @@ canvas.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return
   if (e.pointerType === 'mouse' && !e.buttons) return release(false)
   const p = unit(e), dx = p[0] - drag.p[0], dy = p[1] - drag.p[1], mx = p[0] - drag.q[0], my = p[1] - drag.q[1]; drag.far = Math.max(drag.far, Math.hypot(dx, dy)); drag.q = p; drag.v = mix(drag.v, my, .5)
+  if (Math.hypot(mx, my) > .001) {
+    if (stage === 'front' && env.gear?.snow && drag.at && spot(p)) { bed('snow', .8); tick() }
+    if (stage === 'wash') { bed('water', .75); tick() }
+    if ((stage === 'pull' || stage === 'flap' || stage === 'reading') && now - paperSoundAt > .3) { paperSoundAt = now; play('slide', .5, 1.1) }
+  }
   if (stage === 'wash') {
     const a = drag.at, b = onWater(s, ...p); drag.mx = (drag.mx || 0) + (b[0] - a[0]) * TRAY.a * 2; drag.my = (drag.my || 0) + (b[1] - a[1]) * TRAY.b * 2; drag.at = b
     if ((drag.run = (drag.run || 0) + Math.hypot(mx, my)) > .045) { drag.run = 0; s.ripple.drop(...b, -.0036, 3.1) }
@@ -896,7 +903,7 @@ function noises(dt) {
   if (stage === 'wash') bed('water', Math.min(.9, v * .55 + clamp(Math.hypot(...motion.f) * 1.2 - .06, 0, .7)), clamp(.85 + v * .12, .85, 1.2))
   if (g) {
     if (h.gear !== g) Object.assign(h, { gear: g, st: g.st, wound: g.wound || 0, edge: g.edge || 0, stuck: g.stuck || 0, reach: g.wax?.reach || 0, parts: g.wax?.parts })
-    const snow = stage === 'front' ? g.snow : stage === 'choose' ? g.demo : null; if (snow && drag?.at && snow.left > .05) bed('snow', Math.min(.8, v * .5), clamp(.8 + v * .15, .8, 1.2)); if (g.demo?.tilt || g.snow?.tilt) bed('snow', .22, .75)
+    const snow = stage === 'front' ? g.snow : stage === 'choose' ? g.demo : null; if (snow && drag?.at && snow.left > .05 && v > .01) bed('snow', Math.min(.85, .45 + v * .5), clamp(.8 + v * .15, .8, 1.2)); if (g.demo?.tilt || g.snow?.tilt) bed('snow', .22, .75)
     if (g.st === 'press' && g.sunk > .5 && (g.touch || g.free)) bed('ooze', .20, 1 - .3 * (g.sunk - .5))
     if (g.st !== h.st) { if (g.st === 'stuck') play('thud', .8); if (g.st === 'lift') { play('pop', .5, .75); play('goo', .25, 1.1) } if (g.st === 'peel') play('pop', .4, .6); h.st = g.st }
     const d = (k, s, n, top) => { const x = Math.abs((g[k] || 0) - h[k]); h[k] = g[k] || 0; if (x > 1e-6) bed(n, Math.min(top, x / dt * s)) }; d('wound', 1.6, 'rope', .45); d('edge', 2.4, 'tear', .7); d('stuck', .5, 'rope', .15)

@@ -19,13 +19,17 @@ function decodeAll() {
   }
 }
 // 手机只准在手指碰屏幕时开声音；来电之后也要再开一次
-function wake() {
+export function prepareAudio() {
   if (!ctx) {
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return
-    try { if (navigator.audioSession) navigator.audioSession.type = sessionType } catch {}
     try { ctx = new C() } catch { return } out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination)
   }
   decodeAll()
+}
+function wake() {
+  try { if (navigator.audioSession) navigator.audioSession.type = sessionType } catch {}
+  prepareAudio()
+  if (!ctx) return
   if (ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {})
 }
 for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, wake, { capture: true, passive: true })
